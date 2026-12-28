@@ -2,3 +2,6 @@
 *.gif binary
 *.zip binary
 *.pdb -text
+*.mp4 binary
+*.png binary
+*.jpg binary
