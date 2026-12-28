@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/cover.jpg" width="100%" alt="Glint Inertia · Molecular print studio for PyMOL and WebGL 2. Detail of GFP, PDB 1EMA.">
+  <a href="#form-colour-depth-motion"><img src="docs/cover.jpg" width="100%" alt="Glint Inertia · GFP in close-up. Jump to the 15-second film."></a>
 </p>
 
 <p align="center">
@@ -22,7 +22,7 @@
 
 <p align="center">
   <em>Click a print to open its style file.</em><br>
-  <a href="#quick-start">Quick start</a> &nbsp; · &nbsp; <a href="#inside-the-studio">Studio controls</a>
+  <a href="#form-colour-depth-motion">Watch the film</a> &nbsp; · &nbsp; <a href="#quick-start">Quick start</a> &nbsp; · &nbsp; <a href="#inside-the-studio">Studio controls</a>
 </p>
 
 <details>
@@ -40,6 +40,15 @@ Download the JSON from the selected print with GitHub’s **Download raw file** 
 The nucleosome view trims the histone tails by residue range. The GroEL view isolates one ring of a larger assembly. Each print rotates fixed coordinates over six seconds. The gallery adds captions and colour samples to the rendered frames.
 
 </details>
+
+## Form. Colour. Depth. Motion.
+
+https://github.com/user-attachments/assets/6e6e16ef-a401-4500-ac7c-bd51f69643b5
+
+<p align="center">
+  <a href="https://github.com/spicmaff/glint-inertia/raw/refs/heads/main/docs/media/Glint-Inertia.mp4"><strong>Download Full HD</strong></a> &nbsp; 1080p · 48 fps · 22.4 MB<br>
+  <a href="https://github.com/spicmaff/glint-inertia/raw/refs/heads/main/docs/media/Glint-Inertia-Web.mp4">Smaller file</a> &nbsp; 720p · 24 fps · 9.3 MB
+</p>
 
 ## Quick start
 
@@ -128,7 +137,15 @@ The build writes to `dist/`. Run `python3 build.py --publish-files` to refresh b
 ---
 
 <p align="center">
-  <img src="docs/glint.svg" width="38" alt="Glint Inertia"><br>
-  <strong>Glint Inertia</strong> &nbsp; · &nbsp; <a href="README.ru.md">По-русски</a> &nbsp; · &nbsp; <a href="https://pymolwiki.org/index.php/PluginArchitecture">PyMOL plugins</a><br>
+  <a href="docs/media/Glint-Inertia.svg">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/media/Glint-Inertia-dark.svg">
+      <img src="docs/media/Glint-Inertia.svg" width="284" alt="Glint Inertia">
+    </picture>
+  </a>
+</p>
+
+<p align="center">
+  Logo &nbsp; <a href="docs/media/Glint-Inertia.svg">SVG</a> · <a href="docs/media/Glint-Inertia.png">PNG</a> &nbsp; · &nbsp; <a href="README.ru.md">По-русски</a> &nbsp; · &nbsp; <a href="https://pymolwiki.org/index.php/PluginArchitecture">PyMOL plugins</a><br>
   Protein Data Bank &nbsp; <a href="https://www.rcsb.org/structure/1EMA">1EMA</a> · <a href="https://www.rcsb.org/structure/2HHB">2HHB</a> · <a href="https://www.rcsb.org/structure/1KX5">1KX5</a> · <a href="https://www.rcsb.org/structure/1AON">1AON</a>
 </p>

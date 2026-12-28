@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/cover.jpg" width="100%" alt="Glint Inertia · Графический редактор для PyMOL и WebGL 2. Крупный план GFP, PDB 1EMA.">
+  <a href="#form-colour-depth-motion"><img src="docs/cover.jpg" width="100%" alt="Glint Inertia · GFP крупным планом. Перейти к видео, 15 секунд."></a>
 </p>
 
 <p align="center">
@@ -22,7 +22,7 @@
 
 <p align="center">
   <em>Нажмите на иллюстрацию, чтобы открыть файл стиля.</em><br>
-  <a href="#быстрый-старт">Быстрый старт</a> &nbsp; · &nbsp; <a href="#в-редакторе">Управление</a>
+  <a href="#form-colour-depth-motion">Смотреть ролик</a> &nbsp; · &nbsp; <a href="#быстрый-старт">Быстрый старт</a> &nbsp; · &nbsp; <a href="#в-редакторе">Управление</a>
 </p>
 
 <details>
@@ -40,6 +40,15 @@
 В нуклеосоме оставлены ДНК и остатки 30–120 гистонов. Из комплекса GroEL/GroES выделено одно кольцо GroEL. Координаты атомов при вращении фиксированы. Каждый цикл длится шесть секунд. Подписи и образцы цветов добавлены при оформлении галереи.
 
 </details>
+
+## Form. Colour. Depth. Motion.
+
+https://github.com/user-attachments/assets/6e6e16ef-a401-4500-ac7c-bd51f69643b5
+
+<p align="center">
+  <a href="https://github.com/spicmaff/glint-inertia/raw/refs/heads/main/docs/media/Glint-Inertia.mp4"><strong>Скачать Full HD</strong></a> &nbsp; 1080p · 48 fps · 22,4 МБ<br>
+  <a href="https://github.com/spicmaff/glint-inertia/raw/refs/heads/main/docs/media/Glint-Inertia-Web.mp4">Лёгкая версия</a> &nbsp; 720p · 24 fps · 9,3 МБ
+</p>
 
 ## Быстрый старт
 
@@ -128,7 +137,15 @@ node tests/core.cjs
 ---
 
 <p align="center">
-  <img src="docs/glint.svg" width="38" alt="Glint Inertia"><br>
-  <strong>Glint Inertia</strong> &nbsp; · &nbsp; <a href="README.md">English</a> &nbsp; · &nbsp; <a href="https://pymolwiki.org/index.php/PluginArchitecture">Плагины PyMOL</a><br>
+  <a href="docs/media/Glint-Inertia.svg">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/media/Glint-Inertia-dark.svg">
+      <img src="docs/media/Glint-Inertia.svg" width="284" alt="Glint Inertia">
+    </picture>
+  </a>
+</p>
+
+<p align="center">
+  Логотип &nbsp; <a href="docs/media/Glint-Inertia.svg">SVG</a> · <a href="docs/media/Glint-Inertia.png">PNG</a> &nbsp; · &nbsp; <a href="README.md">English</a> &nbsp; · &nbsp; <a href="https://pymolwiki.org/index.php/PluginArchitecture">Плагины PyMOL</a><br>
   Protein Data Bank &nbsp; <a href="https://www.rcsb.org/structure/1EMA">1EMA</a> · <a href="https://www.rcsb.org/structure/2HHB">2HHB</a> · <a href="https://www.rcsb.org/structure/1KX5">1KX5</a> · <a href="https://www.rcsb.org/structure/1AON">1AON</a>
 </p>
