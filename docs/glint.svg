@@ -1,56 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="174" viewBox="0 0 1120 174" role="img" aria-labelledby="name">
-  <title id="name">Glint Inertia — Molecular print studio for PyMOL</title>
-  <defs>
-    <pattern id="screen" patternUnits="userSpaceOnUse" width="12" height="12">
-      <path d="M0 0h6v6H0zM6 6h6v6H6z" fill="#fff5c8" opacity=".19"/>
-    </pattern>
-    <pattern id="etch" patternUnits="userSpaceOnUse" width="32" height="32" patternTransform="rotate(-14)">
-      <path d="M2 3h7v7H2zM19 18h10v10H19z" fill="none" stroke="#fff1d2" stroke-width="1.3" opacity=".45"/>
-    </pattern>
-    <radialGradient id="t" cx=".28" cy=".2" r=".89">
-      <stop stop-color="#98d4be"/><stop offset=".57" stop-color="#368e82"/><stop offset="1" stop-color="#1b5b59"/>
-    </radialGradient>
-    <radialGradient id="r" cx=".25" cy=".28" r=".8">
-      <stop stop-color="#ffb88a"/><stop offset=".69" stop-color="#ec7951"/><stop offset="1" stop-color="#bb482b"/>
-    </radialGradient>
-    <radialGradient id="g" cx=".33" cy=".23" r=".81">
-      <stop stop-color="#fff3cd"/><stop offset=".78" stop-color="#eac082"/><stop offset="1" stop-color="#c88d57"/>
-    </radialGradient>
-  </defs>
-  <rect width="1120" height="174" fill="#faf7ed"/>
-  <g transform="translate(40 43) scale(2.23)">
-    <path d="M22 4H4V34H34V18H19V24" fill="none" stroke="#262620" stroke-width="4"/>
-    <path fill="#d55a34" d="M26 2H36V12H26z"/><path fill="#28736c" d="M11 10H19V18H11z"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" role="img" aria-labelledby="name">
+  <title id="name">Glint Inertia</title>
+  <rect width="48" height="48" fill="#fbf8ef" rx="5"/>
+  <g transform="translate(5 5)">
+    <path d="M22 4H4V34H34V18H19V24" fill="none" stroke="#201d19" stroke-width="4.5"/>
+    <path d="M26 2h10v10H26z" fill="#d85b35"/>
+    <path d="M11 10h8v8h-8z" fill="#156b62"/>
   </g>
-  <text x="152" y="95" font-family="Helvetica,Arial,sans-serif" font-weight="700" font-size="78" letter-spacing="-4" fill="#242620">Glint</text>
-  <text x="330" y="95" font-family="Georgia,'Times New Roman',serif" font-size="80" font-style="italic" letter-spacing="-2" fill="#242620">Inertia</text>
-  <text x="156" y="132" font-family="Helvetica,Arial,sans-serif" font-weight="600" font-size="14" letter-spacing="3.3" fill="#26685d">MOLECULAR PRINT STUDIO</text>
-  <g stroke="#29271e" stroke-width="3.2" stroke-linejoin="round">
-    <circle cx="887" cy="-18" r="79" fill="url(#g)"/>
-    <circle cx="927" cy="69" r="73" fill="url(#r)"/>
-    <circle cx="927" cy="69" r="73" fill="url(#screen)"/>
-    <circle cx="1061" cy="29" r="94" fill="url(#g)"/>
-    <circle cx="1061" cy="29" r="94" fill="url(#etch)"/>
-    <circle cx="845" cy="165" r="100" fill="url(#t)"/>
-    <circle cx="845" cy="165" r="100" fill="url(#screen)"/>
-    <circle cx="1096" cy="159" r="81" fill="url(#t)"/>
-    <circle cx="1096" cy="159" r="81" fill="url(#screen)"/>
-    <circle cx="974" cy="166" r="59" fill="url(#r)"/>
-    <circle cx="741" cy="114" r="36" fill="url(#g)"/>
-    <circle cx="814" cy="28" r="49" fill="url(#r)"/>
-    <circle cx="814" cy="28" r="49" fill="url(#screen)"/>
-    <circle cx="817" cy="209" r="66" fill="url(#g)"/>
-    <path d="M781 142Q810 60 898 103M865 37Q893 -3 937 5M1038 126Q1053 89 1113 99" stroke="#fff4cc" stroke-width="1.6" opacity=".7" fill="none"/>
-    <g fill="none" stroke-width="4">
-      <path d="M787 20h17v17h-17z" transform="rotate(-12 795 28)"/>
-      <path d="M827 18h8v8h-8zM812 47h13v13h-13z" transform="rotate(8 824 36)"/>
-      <path d="M831 99h32v32h-32z" transform="rotate(9 847 115)"/>
-      <path d="M877 117h15v15h-15z" stroke="#ffe387" transform="rotate(-8 884 125)"/>
-      <path d="M904 29h9v9h-9zM888 48h14v14h-14z" transform="rotate(17 901 48)"/>
-      <path d="M1041 55h23v23h-23z" transform="rotate(-23 1053 67)"/>
-      <path d="M692 49h17v17h-17zM646 86h12v12h-12z" transform="rotate(14 671 76)"/>
-    </g>
-  </g>
-  <path d="M741 37h13v13h-13zM691 146h10v10h-10z" fill="#29766e"/>
-  <path d="M617 118h7v7h-7zM674 64h10v10h-10z" fill="#df643a"/>
 </svg>
