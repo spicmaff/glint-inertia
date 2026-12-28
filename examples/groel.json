@@ -1,0 +1,40 @@
+{
+  "glint": 1,
+  "settings": {
+    "sand": "#ffc463",
+    "coral": "#99c288",
+    "teal": "#33877b",
+    "ink": "#152924",
+    "gold": "#ffcc6d",
+    "paper": "#edf2e8",
+    "radius": 1.18,
+    "line": 0.45,
+    "ghost": 0.35,
+    "relief": 1,
+    "contrast": 0.95,
+    "flow": 0.92,
+    "pixel": 3,
+    "strength": 0.64,
+    "squares": 0.4,
+    "size": 1,
+    "gain": 1,
+    "grid": 1,
+    "strain": 1,
+    "dye": 1,
+    "fine": 1,
+    "period": 6,
+    "mode": "chains",
+    "overrides": {
+      "H": "#246e68",
+      "I": "#3b9682",
+      "J": "#87cfa3",
+      "K": "#e1cf84",
+      "L": "#ffa65d",
+      "M": "#87bfa1",
+      "N": "#3f9f92"
+    },
+    "water": false,
+    "hydrogen": false,
+    "hetero": true
+  }
+}

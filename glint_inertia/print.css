@@ -1,0 +1,77 @@
+:root{--border:#deddd6;--ink:#252722;--teal:#206d63;--white:#fffefa;--paper:#fbf8ef;--accent:#cf532b;color:var(--ink);font:14px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body,h1,h2{margin:0}
+body{background:var(--white)}
+header,button,.row,#heading,.foot,#transport{display:flex;align-items:center}
+header{height:74px;padding:0 28px;border-bottom:1px solid var(--border);gap:10px}
+h1{font-size:26px;letter-spacing:-1.3px;font-weight:650;white-space:nowrap}h1 em{font:italic 27px Georgia,serif;letter-spacing:-1.2px}
+h2{font-size:18px;font-weight:600;letter-spacing:-.55px}
+.tag{margin-left:10px;border-left:1px solid var(--border);padding-left:18px;color:#686b63;font-size:13px}
+.grow{flex:1}
+button,select{background:var(--white);font:inherit;border:1px solid var(--border);border-radius:8px;color:inherit;cursor:pointer;height:36px;padding:0 11px;font-size:13px}
+button{gap:7px;justify-content:center;white-space:nowrap;font-weight:500;transition:background .15s}
+button:hover,select:hover{background:#eeeee7}
+button.primary,#play{background:var(--ink);color:white;border-color:transparent;padding:0 16px}
+button.primary:hover,#play:hover{background:var(--teal)}
+button.link{border:none;background:none;color:var(--teal);height:26px;padding:0}
+button.link:hover{text-decoration:underline}
+button svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+main{display:grid;grid-template-columns:minmax(0,1fr) 336px;height:calc(100dvh - 74px)}
+#stage{background:var(--paper);position:relative;min-width:0;min-height:0;color:var(--caption,#413a31);overflow:hidden}
+canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}
+#caption{position:absolute;top:31px;left:34px;max-width:60%;pointer-events:none}
+#caption strong{font:500 19px/1.35 Georgia,serif;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+small,.help,output,#zoom,#status{font:12px/1.6 ui-monospace,"SFMono-Regular",Consolas,monospace}
+#caption small{opacity:.79;font-size:11px}
+.ticks{position:absolute;inset:20px;pointer-events:none;opacity:.38}
+i{border:solid currentColor;width:10px;height:10px;position:absolute}
+i:first-child{top:0;left:0;border-width:1px 0 0 1px}
+i:nth-child(2){top:0;right:0;border-width:1px 1px 0 0}
+i:nth-child(3){bottom:0;left:0;border-width:0 0 1px 1px}
+i:last-child{bottom:0;right:0;border-width:0 1px 1px 0}
+#transport,.help{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
+#transport{gap:2px;bottom:43px;background:var(--white);color:var(--ink);border:1px solid #34261425;border-radius:12px;padding:6px;box-shadow:0 3px 12px #35220d0c}
+#transport>*{border:0}
+#transport button{padding:0 8px;min-width:30px}
+#transport #play{min-width:80px;padding:0 10px}
+#transport button[aria-pressed=true]{background:#dceddf;color:var(--teal)}
+#transport select{padding:0 6px}
+#play svg{fill:currentColor;stroke-width:1}
+#in,#out{font-size:19px}
+#zoom{letter-spacing:-.4px}
+.help{bottom:16px;opacity:.76;font-family:inherit;font-size:12px;pointer-events:none}
+.rule{margin:0 5px;width:1px;height:22px;background:var(--border)}
+aside{border-left:1px solid var(--border);overflow:auto;scrollbar-width:thin}
+#heading,.row,.foot,summary{justify-content:space-between}
+#heading{padding:23px 23px 0}
+.body{padding:12px 23px 20px;display:grid;gap:14px}
+label,summary{font-size:13px}
+.row{gap:9px}
+.row select{min-width:0;max-width:172px;height:32px}
+#palette{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+#palette label{display:grid;text-align:center;gap:6px;font-size:10px;color:#5e6057}
+input[type=color]{padding:0;cursor:pointer;width:100%;background:transparent;height:36px;overflow:hidden;border:0;border-radius:6px}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+input[type=color]::-webkit-color-swatch{border-radius:6px;border:1px solid #3b2d222b}
+#chroma{width:36px;height:28px}
+input{accent-color:var(--teal)}
+input[type=range]{margin:0;width:100%;cursor:pointer;height:14px}
+input[type=checkbox]{vertical-align:middle}
+.slider{display:grid;grid-template-columns:1fr 42%;gap:10px;align-items:center}
+.slider label{display:flex;justify-content:space-between;align-items:center}
+output{color:var(--teal);font-size:11px}
+details,.foot{border-top:1px solid var(--border)}
+summary{display:flex;align-items:center;cursor:pointer;list-style:none;padding:17px 23px;font-size:14px;font-weight:600;letter-spacing:-.15px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"＋";color:#54554f;font-weight:400}
+details[open] summary:after{content:"−";font-size:18px;line-height:14px}
+details .body{padding-top:2px;gap:12px}
+.foot{padding:17px 23px;gap:10px}.foot button{flex:1}
+dialog{background:var(--white);color:var(--ink);border-radius:15px;border:1px solid var(--border);width:min(360px,92vw);padding:24px}
+dialog form{display:grid;gap:16px}
+dialog::backdrop{background:#271e1250}
+#alert{position:fixed;left:15px;bottom:15px;padding:12px 18px;background:var(--ink);color:white;border-radius:10px;max-width:90vw;white-space:pre-wrap;z-index:9}
+@media(max-width:850px){.tag,.help{display:none}header{height:60px;padding:0 14px}main{height:calc(100dvh - 60px);grid-template-columns:minmax(0,1fr) 300px}#transport{bottom:16px}.body{padding-left:16px;padding-right:16px}}
+@media(max-width:730px){main{display:block;height:auto}#stage{height:57dvh;min-height:330px;position:sticky;top:0;z-index:1;border-bottom:1px solid var(--border)}aside{border-left:0}#palette label{font-size:11px}#heading{padding:16px 16px 0}#logo{width:25px}h1,h1 em{font-size:21px}header{gap:6px;padding:0 10px}header button,header button.primary{font-size:12px;padding:0 8px}header button svg{display:none}#caption{top:15px;left:18px}.ticks{inset:9px}#transport{gap:0;max-width:98%;padding:4px}#transport #play{min-width:35px;padding:0 8px}#play span{display:none}#transport select{font-size:12px;padding:0}#transport button{padding:0 5px}#meta{font-size:10px}}
+.closeup #caption,.closeup .help,.closeup .ticks{visibility:hidden}

@@ -1,0 +1,32 @@
+{
+  "glint": 1,
+  "settings": {
+    "sand": "#e0b57c",
+    "coral": "#d85b35",
+    "teal": "#24786f",
+    "ink": "#211c17",
+    "gold": "#ffbf43",
+    "paper": "#fbf8ef",
+    "radius": 1,
+    "line": 1,
+    "ghost": 1,
+    "relief": 1,
+    "contrast": 1,
+    "flow": 0.92,
+    "pixel": 4,
+    "strength": 0.88,
+    "squares": 1.35,
+    "size": 1.1,
+    "gain": 1,
+    "grid": 1,
+    "strain": 1,
+    "dye": 1,
+    "fine": 1,
+    "period": 6,
+    "mode": "segments",
+    "overrides": {},
+    "water": false,
+    "hydrogen": false,
+    "hetero": true
+  }
+}

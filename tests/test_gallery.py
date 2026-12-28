@@ -1,0 +1,38 @@
+"""Ensure download assets and README gallery links survive a source update."""
+from pathlib import Path
+from zipfile import ZipFile
+from tempfile import TemporaryDirectory
+import json
+import re
+import sys
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from build import build
+
+
+class GalleryTests(unittest.TestCase):
+    def test_examples(self):
+        for name in ('README.md', 'README.ru.md'):
+            readme = (ROOT/name).read_text('utf-8')
+            paths = set(re.findall(r'docs/gallery/([a-z]+)\.gif', readme))
+            self.assertEqual(paths, {'gfp', 'hemoglobin', 'groel', 'nucleosome'})
+            for slug in paths:
+                gif = (ROOT/'docs/gallery'/f'{slug}.gif').read_bytes()
+                self.assertEqual(gif[:6], b'GIF89a')
+                self.assertIn(b'NETSCAPE2.0', gif)
+                preset = ROOT/'examples'/f'{slug}.json'
+                self.assertIn('examples/' + preset.name, readme)
+                self.assertEqual(json.loads(preset.read_text('utf-8'))['glint'], 1)
+
+    def test_downloads(self):
+        with TemporaryDirectory() as d:
+            build(d)
+            name = 'Glint-Inertia.html'
+            self.assertEqual((Path(d)/name).read_bytes(), (ROOT/'downloads'/name).read_bytes())
+            with ZipFile(Path(d)/'glint-inertia.zip') as a, ZipFile(ROOT/'downloads/glint-inertia.zip') as b:
+                self.assertEqual(a.namelist(), b.namelist())
+                for name in a.namelist():
+                    self.assertEqual(a.read(name), b.read(name))
+                    self.assertEqual(a.read(name), (ROOT/name).read_bytes())

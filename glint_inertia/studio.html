@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Glint Inertia · Molecular print studio</title>
+<style><!--print.css--></style>
+</head>
+<body>
+<header>
+ <svg id="logo" width="38" height="38" viewBox="0 0 38 38" fill="none" aria-hidden="true">
+ <path stroke="currentColor" stroke-width="4" d="M22 4H4V34H34V18H19V24"/><path fill="#d55a34" d="M26 2H36V12H26z"/><path fill="#28736c" d="M11 10H19V18H11z"/>
+ </svg>
+ <h1>Glint <em>Inertia</em></h1>
+ <span class="tag">Molecular print studio</span>
+ <div class="grow"></div>
+ <button id="open"><svg viewBox="0 0 24 24"><path d="M2 19V5h7l3 3h10v11z M2 11h20"/></svg>Open PDB</button>
+ <input hidden type="file" id="file" accept=".pdb,.ent,.pdb1,.txt">
+ <button class="primary" id="export"><svg viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Export</button>
+</header>
+<main>
+ <section id="stage">
+  <canvas id="canvas" aria-label="Interactive molecular model"></canvas>
+  <div id="caption"><strong id="name"></strong><small id="meta"></small></div>
+  <div class="ticks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div id="transport">
+   <button id="play" title="Play or pause (space)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4L20 12 7 20Z"/></svg><span>Play</span></button>
+   <select id="track" aria-label="Motion"><option value="turn">Turn &amp; stop</option><option value="steady">Steady orbit</option><option value="shift">Shift &amp; stop</option></select>
+   <div class="rule"></div>
+   <button id="drag" aria-label="Toggle pan" title="Pan (or hold Shift and drag)" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M8 6l4-4 4 4m-8 12 4 4 4-4M6 8l-4 4 4 4m12-8 4 4-4 4"/></svg></button>
+   <button id="out" aria-label="Zoom out">−</button><button id="fit" title="Reset camera"><span id="zoom">100%</span></button><button id="in" aria-label="Zoom in">+</button>
+  </div>
+  <div class="help">Drag to rotate &nbsp; · &nbsp; Shift + drag to pan &nbsp; · &nbsp; Scroll to zoom</div>
+ </section>
+ <aside>
+  <div id="heading"><h2>Appearance</h2><button class="link" id="reset">Reset</button></div>
+  <div class="body">
+   <div class="row"><label for="preset">Palette</label><select id="preset"></select></div>
+   <div id="palette"></div>
+   <div class="row"><label for="mode">Colour by</label>
+    <select id="mode">
+     <option value="segments">Sequence bands</option><option value="domains">Spatial patches</option><option value="chains">Chains</option><option value="element">Element groups</option><option value="mono">One pigment</option><option value="pymol">PyMOL colours</option>
+    </select>
+   </div>
+   <div class="row" id="chains" hidden><label for="chain">Chain</label><select id="chain"></select><input type="color" id="chroma" aria-label="Chain colour"><button class="link" id="unset">Clear</button></div>
+  </div>
+  <div id="params"></div>
+  <details><summary>Structure</summary><div class="body">
+   <label><input id="hetero" type="checkbox"> Include ligands &amp; ions</label>
+   <label><input id="water" type="checkbox"> Water</label>
+   <label><input id="hydrogen" type="checkbox"> Hydrogen</label>
+  </div></details>
+  <div class="foot"><button id="save">Save style</button><button id="load">Load style</button><input id="json" type="file" hidden accept=".json"></div>
+ </aside>
+</main>
+<dialog id="download"><form method="dialog">
+ <div class="row"><h2>Export print</h2><button id="close" class="link" aria-label="Close">✕</button></div>
+ <div class="row"><label for="format">Format</label><select id="format"><option>PNG</option><option>GIF</option></select></div>
+ <div class="row"><label for="res">Long edge</label><select id="res"></select></div>
+ <div class="row"><label for="shape">Aspect</label><select id="shape"><option value="screen">Current view</option><option value="1">Square · 1:1</option><option value="1.777778">Wide · 16:9</option><option value=".8">Portrait · 4:5</option></select></div>
+ <label id="alphaLine"><input type="checkbox" id="alpha"> Transparent background</label>
+ <div id="movie" hidden><div class="row"><label for="fps">Frames / s</label><select id="fps"><option>12</option><option selected>20</option><option>25</option></select></div>
+ <small id="time"></small></div>
+ <div class="row"><span id="status"></span><button type="button" class="primary" id="render">Save PNG</button></div>
+</form></dialog>
+<div id="alert" role="alert" hidden></div>
+<script id="data" type="application/json"><!--scene--></script>
+<script id="vert" type="x-shader/x-vertex"><!--sphere.vert--></script>
+<script id="frag" type="x-shader/x-fragment"><!--sphere.frag--></script>
+<script id="print" type="x-shader/x-fragment"><!--print.frag--></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+<!--structure.js-->
+<!--inertia.js-->
+<!--renderer.js-->
+<!--gif.js-->
+<!--studio.js-->
+</script></body></html>
