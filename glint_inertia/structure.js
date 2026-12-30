@@ -38,15 +38,20 @@ function filterAtoms(scene,opts){
   }
   if(!uniq.size)throw Error('No atoms left. Enable water, hydrogen or ligands under Structure.');
   const result=[];
-  const lo=[Infinity,Infinity,Infinity], hi=lo.map(v=>-v);
   for(const a of uniq.values()){
     const ch=(objects.size>1?a[10]+'/':'')+(a[4]||a[12]||'–');
     const key=JSON.stringify([a[10],a[12],a[4],a[5],a[6]]);
     if(!residues.has(key))residues.set(key,residues.size);
     chains.add(ch);
-    for(let i=0;i<3;i++){lo[i]=Math.min(lo[i],a[i]);hi[i]=Math.max(hi[i],a[i]);}
     result.push({xyz:a.slice(0,3),radius:radii.get(a[3])||1.7,element:a[3],
       ch,res:residues.get(key),resi:a[5],colour:a[11],isHet:a[9]});
+  }
+  return centreModel(result,[...chains],residues.size);
+}
+function centreModel(result,chains,residues){
+  const lo=[Infinity,Infinity,Infinity], hi=lo.map(v=>-v);
+  for(const {xyz} of result){
+    for(let i=0;i<3;i++){lo[i]=Math.min(lo[i],xyz[i]);hi[i]=Math.max(hi[i],xyz[i]);}
   }
   const center=lo.map((x,i)=>(x+hi[i])/2);
   let extent=0;
@@ -54,13 +59,14 @@ function filterAtoms(scene,opts){
     a.xyz=a.xyz.map((x,j)=>x-center[j]);
     extent=Math.max(extent,Math.hypot(...a.xyz)+a.radius);
   }
-  return {atoms:result,extent,chains:[...chains],residues:residues.size};
+  return {atoms:result,extent,chains,residues};
 }
 function random2(x,y=0){
   let w=(Math.imul(x,0x7d36fd95)^Math.imul(y,0xab93c51f))+0x6265ac5f|0;
   w^=w>>>16;w=Math.imul(w,0x7feb352d);w^=w>>>15;w=Math.imul(w,0x846ca68b);
   return ((w^(w>>>16))&0xffffff)/16777216;
 }
+const hex=values=>'#'+values.map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('');
 function rgb(hex){return [1,3,5].map(k=>parseInt(hex.slice(k,k+2),16)/255);}
 // Four RGBA texels per atom. No limits on residue numbering or chain letters.
 function atomData(model,opt){
@@ -74,7 +80,9 @@ function atomData(model,opt){
     const [x,y,z]=a.xyz, t=a.res/Math.max(1,model.residues);
     let col=bands.find(stop=>t<stop[0])[1];
     let base=null;
-    if(opt.mode==='chains'){
+    if(opt.mode==='reference'){
+      col=a.slot;
+    }else if(opt.mode==='chains'){
       const j=chains.get(a.ch);col=j%3;
       if(Object.hasOwn(opt.overrides,a.ch))base=rgb(opt.overrides[a.ch]);
     }else if(opt.mode==='domains'){
@@ -84,7 +92,8 @@ function atomData(model,opt){
     }else if(opt.mode==='element'){
       col=a.element==='C'?0:a.element==='O'?1:2;
     }else if(opt.mode==='pymol' && a.colour){
-      base=a.colour.map(v=>v/255);
+      const value=hex(a.colour.map(v=>v/255));
+      base=rgb(opt.remap?.[value]||value);
       col=0;
     }else if(opt.mode==='mono'){col=0;}
     const lum=.078*(random2(a.res+121)-.5)+.058*(random2(i+35)-.5)-

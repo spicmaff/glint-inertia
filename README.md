@@ -63,6 +63,28 @@ Save the [standalone HTML](https://github.com/spicmaff/glint-inertia/raw/refs/he
 
 Both routes run locally in a **WebGL 2** browser. The plugin requires PyMOL with Python 3 and the Qt interface.
 
+## Riso and Raster
+
+[![One full GFP view with indigo and rose inks on the left and a black screen on yellow paper on the right](docs/finishes.jpg)](downloads/Glint-360.html)
+
+The plugin, the [standalone studio](downloads/Glint-Inertia.html) and the [comparison shortcut](downloads/Glint-360.html) use the same editor. The first two open in **Glint**. The comparison starts with **Riso + Raster**. Use **Download raw file** on GitHub and open the saved HTML in a WebGL 2 browser.
+
+Choose the current structure or one of [28 gallery entries](examples/orbit/README.md) at the top. Arrow buttons step through the examples. **Open PDB** keeps the original scene available in the list. The PyMOL menu also offers **Gallery · 28 proteins** without a selection.
+
+| Control | Effect |
+| --- | --- |
+| **View** | **Single** shows one finish. **Riso + Raster** shares one camera between prints. Click a title to edit that side. **ML off / on** compares one print with and without the lighting correction. |
+| **Glint**, **+ Riso**, **+ Raster** | Each finish keeps its own colours when you switch proteins. The defaults are the original Glint pigments, indigo and rose Riso, and a dark Raster screen on yellow. |
+| **Style** | Choose any of the 36 built-in atlas presets. Entries 01–12 use Riso, 13–24 Raster and 25–36 Glint. A choice selects the finish and keeps the camera, motion and atom filters. Each side of the Riso + Raster view keeps its own style. Manual edits show **Custom**. |
+| **Palette** | Six starting palettes. The first three swatches set pigments, the others set outlines, foil and paper. **Transitions & light** controls the three transition colours, shadows, highlights and finish-specific tints. **Auto** restores automatic transitions. |
+| **Inks and background** | Edit either Riso ink or the Raster dot ink, stock and lit paper. **Background** overrides the colour outside the molecule. **Auto background** restores the paper mix. Raster also has a separately tinted circle and two switches for the circle and grain. Turn both off for a flat background. |
+| **Highlights** in Raster | **Paper** shrinks dots, **Matte** removes the glint and **Gloss** adds a reflection. |
+| **Save style / Load style** | One JSON stores all three palettes. Older styles supply the starting colours for each. **Reset colours** affects only the selected finish. **Reset all** restores all three. Export uses the selected finish, including in comparison view. |
+
+For an exact atlas view, select a gallery entry before choosing a style. Styles based on gallery groups use sequence bands on PDB and PyMOL imports. The style list is also available in compact scenes with the gallery omitted.
+
+**Use gallery settings** restores the selected palette and size-dependent print settings. **ML lighting** runs locally in Riso and Raster. It adjusts brightness from a 48 × 48 depth and coverage map. The renderer controls pigment, dots and motion. [Model, training and validation](training/README.md)
+
 ## Inside the studio
 
 <img src="docs/studio.png" width="100%" alt="GFP at 690% in the Indigo palette. The studio shows the pixel grid, hollow squares and inertia controls.">
@@ -82,7 +104,7 @@ Inertia responds to **acceleration**. A steady orbit produces no new impulses. T
 <details>
 <summary><strong>Palette, print and motion settings</strong></summary>
 
-- **Palette** offers six starting points. Edit three pigments, ink, foil and paper. Colour by sequence, spatial patches, chains, element groups (C, O, other), a single pigment or imported PyMOL colours.
+- **Colour by** offers sequence bands, spatial patches, chains, element groups (C, O, other), one pigment and imported PyMOL colours. In PyMOL mode select a source colour to remap it. The example set provides fixed gallery groups instead of chain names and imported colours.
 - **Print** adjusts atom radius, contour weight, fine lines, relief, contrast and pigment crossover. Set **Pigment** to zero in single-pigment mode for a uniform hue.
 - **Pixel & squares** sets cell size, pixelation, density and square size. The shader checks atom identity before sampling a cell so colours stay within each atom.
 - **Inertia** controls response, grid delay, compression, pigment and line delays, and loop duration from 4 to 18 seconds.
@@ -102,7 +124,7 @@ glint (chain A or chain B) and polymer.protein
 glint all, 1, my-print.html, 0
 ```
 
-The arguments are selection (default `enabled`), state (default `-1` for current), optional new HTML filename and launch (1 or 0). The last command saves a portable snapshot of state 1 without opening a browser. Existing files are never overwritten.
+The arguments are selection (default `enabled`), state (default `-1` for current), optional new HTML filename and launch (1 or 0). The last command saves a portable snapshot of state 1 without opening a browser. Existing files are never overwritten. The optional fifth argument controls the bundled examples. Use `glint all, 1, compact.html, 0, 0` for a smaller scene without the gallery.
 
 The plugin copies the camera rotation and recentres the selected atoms. Rerun the command to refresh the snapshot after changing the structure or state. The original PyMOL scene remains unchanged.
 
@@ -128,9 +150,12 @@ Python 3.9+ builds the plugin and standalone demo with the standard library. The
 python3 build.py
 python3 -m unittest discover -s tests -v
 node tests/core.cjs
+node tests/finishes.cjs
 ```
 
-The build writes to `dist/`. Run `python3 build.py --publish-files` to refresh both files in `downloads/` locally.
+For a browser check, run `python3 tests/browser.py /path/to/chrome` after building. This opens a temporary headless profile and compares rendered pixels in WebGL 2.
+
+The build writes to `dist/`. Run `python3 build.py --publish-files` to refresh all three files in `downloads/` locally.
 
 </details>
 

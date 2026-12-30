@@ -1,4 +1,4 @@
-# Version: 0.1.0
+# Version: 0.3.1
 """Glint Inertia. Send one PyMOL selection to a local interactive print studio."""
 import atexit
 import json
@@ -12,11 +12,27 @@ LIMIT = 200000
 _sessions = []
 
 
-def studio(scene=None):
+def gallery_file():
+    """The ZIP keeps a copy of the public examples alongside the renderer."""
+    bundled = ROOT / 'gallery.json'
+    return bundled if bundled.is_file() else ROOT.parent / 'examples' / 'orbit' / 'structures.json'
+
+
+def studio(scene=None, gallery=True):
     """Assemble a portable file. Never interpolate molecular data as executable JS."""
     html = (ROOT / 'studio.html').read_text(encoding='utf-8')
-    for resource in ('print.css', 'structure.js', 'inertia.js', 'renderer.js',
-                     'sphere.vert', 'sphere.frag', 'print.frag', 'gif.js', 'studio.js'):
+    # Keep examples separate from private scene data. The studio expands one display model at a time.
+    library = gallery_file().read_text('utf-8') if gallery else '[]'
+    html = assemble(html, scene)
+    return html.replace('<!--gallery-->', library.replace('<', r'\u003c').replace('>', r'\u003e'))
+
+
+def assemble(html, scene):
+    """Share the offline renderer between the plugin, demo and comparison viewer."""
+    for resource in ('print.css', 'structure.js', 'inertia.js', 'lighting.js', 'light.json',
+                     'colours.js', 'gallery.js', 'presets.json', 'presets.js', 'renderer.js', 'sphere.vert', 'sphere.frag', 'print.frag', 'gif.js', 'studio.js'):
+        if '<!--' + resource + '-->' not in html:
+            continue
         html = html.replace('<!--' + resource + '-->', (ROOT / resource).read_text(encoding='utf-8'))
     data = json.dumps(scene, ensure_ascii=True, separators=(',', ':'), allow_nan=False)
     return html.replace('<!--scene-->', data.replace('<', r'\u003c').replace('>', r'\u003e').replace('&', r'\u0026'))
@@ -56,14 +72,18 @@ def snapshot(api, selection, state):
     return dict(name=' + '.join(sorted(objects)), view=view, atoms=rows, state=state)
 
 
-def glint(selection='enabled', state=-1, filename='', launch=1):
-    """glint [selection [, state [, filename [, launch]]]]
+def glint(selection='enabled', state=-1, filename='', launch=1, gallery=1):
+    """glint [selection [, state [, filename [, launch [, gallery]]]]]
 
     Snapshot the selection into a private temporary HTML file or a new explicit
     file. Explicit exports contain coordinates and are kept after PyMOL exits.
     """
     from pymol import cmd
-    html = studio(snapshot(cmd, selection, state))
+    # An empty selection string opens the example collection without reading PyMOL.
+    if not selection.strip() and not int(gallery):
+        raise ValueError('Select atoms or enable the gallery.')
+    scene = snapshot(cmd, selection, state) if selection.strip() else None
+    html = studio(scene, bool(int(gallery)))
     if filename:
         path = Path(filename).expanduser().resolve()
         if path.suffix.lower() not in ('.html', '.htm'):
@@ -85,11 +105,12 @@ def _launch():
     from pymol.Qt import QtWidgets as Q
     choices = list(dict.fromkeys(cmd.get_names('selections', enabled_only=1) +
                                 ['enabled'] + cmd.get_names('objects') + ['all']))
+    choices.append('Gallery · 28 proteins')
     selection, ok = Q.QInputDialog.getItem(None, 'Glint Inertia',
         'PyMOL selection · current state', choices, 0, True)
     if ok and selection.strip():
         try:
-            glint(selection.strip())
+            glint('' if selection == choices[-1] else selection.strip())
         except Exception as exc:
             Q.QMessageBox.warning(None, 'Glint Inertia', str(exc))
 
