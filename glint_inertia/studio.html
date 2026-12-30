@@ -58,6 +58,9 @@
     <button id="fxRibbon" aria-pressed="false">04 Ribbon</button>
    </div>
    <div id="ribbonOptions" hidden>
+    <div class="row"><label for="ribbonStyle">Style</label>
+     <select id="ribbonStyle" title="Ribbon colours, background and ligands"><option value="" disabled>Custom</option></select>
+    </div>
     <div class="row"><label for="ligands">Ligands &amp; ions</label>
      <select id="ligands"><option value="copper">Copper</option><option value="jade">Jade</option><option value="hidden">Hide</option></select>
     </div>
@@ -146,6 +149,7 @@ const ribbonRanges=<!--ribbon.json-->;
 <!--renderer.js-->
 <!--gif.js-->
 const atlasStyles=<!--presets.json-->;
+const ribbonPresets=<!--ribbon-presets.json-->;
 <!--presets.js-->
 <!--studio.js-->
 </script></body></html>

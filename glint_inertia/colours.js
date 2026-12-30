@@ -165,6 +165,10 @@ function mountPalette(){
     syncColours();wake();
   };
   $('clearPalette').onclick=()=>{
+    if(opt.press===3){
+      applyRibbonStyle(opt,defaultRibbon);
+      syncColours();wake();return;
+    }
     opt.palettes[opt.press]=readPalette(null,opt.press);applyOptions();
   };
   for(const k of ['showDisc','showGrain'])$(k).onchange=()=>{

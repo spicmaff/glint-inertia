@@ -65,7 +65,9 @@ Both routes run locally in a **WebGL 2** browser. The plugin requires PyMOL with
 
 ## 04 Ribbon
 
-Select **Appearance → 04 Ribbon** in the plugin or either offline studio. **Ligands & ions** starts on **Copper**. Select **Jade** for green rims with warm highlights, or **Hide** to remove this layer without moving the camera. The six ribbon swatches run from shadows to highlights. **Ligand colours** and **Background** are independent. Save the choice with **Save style**, or export the active view as PNG or GIF.
+Open **Appearance → 04 Ribbon → Style** in the plugin or either offline studio. Ribbon starts with its original **Default** palette and copper ligands. The six additional presets change ribbon colours, background and ligands together while keeping the camera and motion. Кобальт (Cobalt), Лишайник (Lichen) and Прилив (Tide) use copper. Гранат (Pomegranate), Перламутр (Pearl) and Закат (Dusk) use jade.
+
+Use **Ligands & ions** to select **Copper**, **Jade** or **Hide**. Hidden ligands and ions stay hidden across palette changes. The six ribbon swatches run from shadows to highlights. **Ligand colours** and **Background** are independent. Manual edits show **Custom**. Select **Default** or **Reset colours** to restore the original Ribbon colours. Save the choice with **Save style**, or export the active view as PNG or GIF.
 
 The 28 gallery models use fixed secondary structure ranges in `glint_inertia/ribbon.json`. These index the displayed Cα traces, starting at zero. GFP uses the 1EMA sheet and helix records. Other gallery ranges were estimated from backbone geometry. Imports use PyMOL secondary structure or PDB HELIX/SHEET records, with a geometric approximation for unannotated chains. Include Cα atoms in the selection. Ribbon omits water and hydrogen. Ligands are schematic. Heme is a flat ring around iron, and small side groups may be omitted. Use PyMOL for bond-level inspection.
 
@@ -87,7 +89,7 @@ Choose the current structure or one of [28 gallery entries](examples/orbit/READM
 | **Highlights** in Raster | **Paper** shrinks dots, **Matte** removes the glint and **Gloss** adds a reflection. |
 | **Save style / Load style** | One JSON stores all four palettes. Earlier styles retain their original finishes. **Reset colours** affects only the selected finish. **Reset all** restores all three. Export uses the selected finish, including in comparison view. |
 
-For an exact atlas view, select a gallery entry before choosing a style. Styles based on gallery groups use sequence bands on PDB and PyMOL imports. The style list is also available in compact scenes with the gallery omitted.
+For an exact atlas view, select a gallery entry before choosing a style. Styles based on gallery groups use sequence bands on PDB and PyMOL imports. All 36 atlas styles and six Ribbon presets are also available in compact scenes with the gallery omitted.
 
 **Use gallery settings** restores the selected palette and size-dependent print settings. **ML lighting** runs locally in Riso and Raster. It adjusts brightness from a 48 × 48 depth and coverage map. The renderer controls pigment, dots and motion. [Model, training and validation](training/README.md)
 

@@ -1,4 +1,4 @@
-# Version: 0.4.0
+# Version: 0.4.1
 """Glint Inertia. Send one PyMOL selection to a local interactive print studio."""
 import atexit
 import json
@@ -30,7 +30,7 @@ def studio(scene=None, gallery=True):
 def assemble(html, scene):
     """Share the offline renderer between the plugin, demo and comparison viewer."""
     for resource in ('print.css', 'structure.js', 'inertia.js', 'lighting.js', 'light.json',
-                     'colours.js', 'gallery.js', 'presets.json', 'presets.js',
+                     'colours.js', 'gallery.js', 'presets.json', 'ribbon-presets.json', 'presets.js',
                      'ribbon.json', 'ribbon.js', 'ribbon-renderer.js', 'renderer.js', 'sphere.vert', 'sphere.frag', 'print.frag', 'gif.js', 'studio.js'):
         if '<!--' + resource + '-->' not in html:
             continue

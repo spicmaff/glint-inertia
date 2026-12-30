@@ -45,7 +45,35 @@ function styleKey(o){
   return JSON.stringify([o.press,...printKeys.map(k=>o[k]),o.palettes[o.press]]);
 }
 const presetIds=new Map();
+// Ribbon has its own palette bank. Derive the selection from the colours so
+// older JSON files and manual edits work without a saved preset identifier.
+const defaultRibbon={id:'default',title:'Default',ligands:'copper'};
+const ribbonStyles=[defaultRibbon,...ribbonPresets];
+function applyRibbonStyle(o,entry){
+  o.palettes[3]=readPalette(entry,3);
+  if(o.ligands!=='hidden')o.ligands=entry.ligands;
+}
+function ribbonKey(palette){
+  const o={...palette,press:3};
+  return [...keys,'background',...Object.keys(Ribbon.fields)].map(k=>swatch(o,k)).join('');
+}
+const ribbonIds=new Map(ribbonStyles.map(entry=>[ribbonKey(readPalette(entry,3)),entry]));
+function ribbonStyleId(o){
+  const entry=ribbonIds.get(ribbonKey(o.palettes[3]));
+  return entry&&(o.ligands==='hidden'||o.ligands===entry.ligands)?entry.id:'';
+}
 function mountStylePresets(){
+  const ribbon=$('ribbonStyle');
+  for(const entry of ribbonStyles){
+    const label=entry===defaultRibbon?entry.title:entry.id+' · '+entry.title;
+    ribbon.append(new Option(label,entry.id));
+  }
+  ribbon.onchange=()=>{
+    const entry=ribbonStyles.find(e=>e.id===ribbon.value);
+    if(!entry)return;
+    applyRibbonStyle(opt,entry);
+    syncColours();wake();
+  };
   const select=$('stylePreset');
   for(const press of [1,2,0]){
     const group=document.createElement('optgroup');
@@ -71,5 +99,6 @@ function mountStylePresets(){
   };
 }
 function syncStylePreset(){
-  $('stylePreset').value=presetIds.get(styleKey(opt))||'';
+  if(opt.press===3)$('ribbonStyle').value=ribbonStyleId(opt);
+  else $('stylePreset').value=presetIds.get(styleKey(opt))||'';
 }

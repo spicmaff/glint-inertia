@@ -216,6 +216,9 @@ aside.ribbon #palette label{font-size:10px}
     <button id="fxRibbon" aria-pressed="false">04 Ribbon</button>
    </div>
    <div id="ribbonOptions" hidden>
+    <div class="row"><label for="ribbonStyle">Style</label>
+     <select id="ribbonStyle" title="Ribbon colours, background and ligands"><option value="" disabled>Custom</option></select>
+    </div>
     <div class="row"><label for="ligands">Ligands &amp; ions</label>
      <select id="ligands"><option value="copper">Copper</option><option value="jade">Jade</option><option value="hidden">Hide</option></select>
     </div>
@@ -1671,6 +1674,10 @@ function mountPalette(){
     syncColours();wake();
   };
   $('clearPalette').onclick=()=>{
+    if(opt.press===3){
+      applyRibbonStyle(opt,defaultRibbon);
+      syncColours();wake();return;
+    }
     opt.palettes[opt.press]=readPalette(null,opt.press);applyOptions();
   };
   for(const k of ['showDisc','showGrain'])$(k).onchange=()=>{
@@ -2222,6 +2229,15 @@ const atlasStyles=[
   {"id":"36","title":"Сигнальные огни","settings":{"mode":"segments","press":0,"line":1.05,"ghost":0.55,"relief":0.65,"contrast":1.2,"flow":0.35,"pixel":8,"strength":1,"squares":0.8,"pressMix":0.87,"pressDots":1,"pressInk":1,"rasterLight":2,"lighting":null,"sand":"#f4da4b","coral":"#ed663b","teal":"#4352a8","ink":"#101429","gold":"#fff5cc","paper":"#f4eddb","paint":{"cream":"#fffbe7","shadeTint":"#574f7c","warmth":"#090503","fade0":"#fff18e","fade1":"#ff937a","fade2":"#7886ef"},"showDisc":true,"showGrain":true}}
 ]
 ;
+const ribbonPresets=[
+  {"id":"01","title":"Кобальт","ligands":"copper","sand":"#171c40","coral":"#253b70","teal":"#3262b2","ink":"#639ada","gold":"#a4cfe4","paper":"#f8eab9","paint":{"amber0":"#b13c26","amber1":"#e05e31","amber2":"#ff9951","amber3":"#ffe194","copper0":"#3c2533","copper1":"#833947","copper2":"#c65840","copper3":"#f19353","copper4":"#ffe9a0","background":"#f4ecd8"}},
+  {"id":"02","title":"Гранат","ligands":"jade","sand":"#291833","coral":"#5a2542","teal":"#9a3655","ink":"#d75d67","gold":"#ee9671","paper":"#ffe09d","paint":{"amber0":"#196861","amber1":"#449e84","amber2":"#7fd19a","amber3":"#d6f4a6","jade0":"#183142","jade1":"#195157","jade2":"#2e8480","jade3":"#74bd9c","jade4":"#e3edba","background":"#f1dfd4"}},
+  {"id":"03","title":"Лишайник","ligands":"copper","sand":"#182833","coral":"#2a4740","teal":"#536f50","ink":"#949d55","gold":"#c7c76d","paper":"#f9df99","paint":{"amber0":"#902d3a","amber1":"#c64a3f","amber2":"#fa8154","amber3":"#ffd78c","copper0":"#472333","copper1":"#8c3941","copper2":"#bd5348","copper3":"#e7825c","copper4":"#ffd99a","background":"#edebd9"}},
+  {"id":"04","title":"Перламутр","ligands":"jade","sand":"#282745","coral":"#42486b","teal":"#706488","ink":"#a38fab","gold":"#d7b8ad","paper":"#f5dcac","paint":{"amber0":"#315a53","amber1":"#4c9282","amber2":"#9aca96","amber3":"#f5efb7","jade0":"#173447","jade1":"#325760","jade2":"#478786","jade3":"#80bca2","jade4":"#cde8b0","background":"#e3ebeb"}},
+  {"id":"05","title":"Прилив","ligands":"copper","sand":"#283e57","coral":"#2b5b71","teal":"#278491","ink":"#4fb5b0","gold":"#99e0c3","paper":"#f9f3c1","paint":{"amber0":"#bf4354","amber1":"#e76340","amber2":"#ff9951","amber3":"#ffdfa6","copper0":"#462941","copper1":"#974456","copper2":"#e3744f","copper3":"#ffa167","copper4":"#ffe091","background":"#0c1625"}},
+  {"id":"06","title":"Закат","ligands":"jade","sand":"#4b365f","coral":"#72446e","teal":"#a9556f","ink":"#dc786e","gold":"#f7ad74","paper":"#ffe2a3","paint":{"amber0":"#368a80","amber1":"#6acbaa","amber2":"#a3e4b7","amber3":"#f3f4bf","jade0":"#28414c","jade1":"#386963","jade2":"#4fa695","jade3":"#98dbac","jade4":"#e8f8c3","background":"#1c172b"}}
+]
+;
 // Atlas presets change the print, never the source, atom filters, camera or motion.
 const printKeys=['radius','line','ghost','relief','contrast','flow','pixel','strength','squares','size',
                  'pressMix','pressInk','pressDots','rasterLight','lighting','autoML','mode'];
@@ -2269,7 +2285,35 @@ function styleKey(o){
   return JSON.stringify([o.press,...printKeys.map(k=>o[k]),o.palettes[o.press]]);
 }
 const presetIds=new Map();
+// Ribbon has its own palette bank. Derive the selection from the colours so
+// older JSON files and manual edits work without a saved preset identifier.
+const defaultRibbon={id:'default',title:'Default',ligands:'copper'};
+const ribbonStyles=[defaultRibbon,...ribbonPresets];
+function applyRibbonStyle(o,entry){
+  o.palettes[3]=readPalette(entry,3);
+  if(o.ligands!=='hidden')o.ligands=entry.ligands;
+}
+function ribbonKey(palette){
+  const o={...palette,press:3};
+  return [...keys,'background',...Object.keys(Ribbon.fields)].map(k=>swatch(o,k)).join('');
+}
+const ribbonIds=new Map(ribbonStyles.map(entry=>[ribbonKey(readPalette(entry,3)),entry]));
+function ribbonStyleId(o){
+  const entry=ribbonIds.get(ribbonKey(o.palettes[3]));
+  return entry&&(o.ligands==='hidden'||o.ligands===entry.ligands)?entry.id:'';
+}
 function mountStylePresets(){
+  const ribbon=$('ribbonStyle');
+  for(const entry of ribbonStyles){
+    const label=entry===defaultRibbon?entry.title:entry.id+' · '+entry.title;
+    ribbon.append(new Option(label,entry.id));
+  }
+  ribbon.onchange=()=>{
+    const entry=ribbonStyles.find(e=>e.id===ribbon.value);
+    if(!entry)return;
+    applyRibbonStyle(opt,entry);
+    syncColours();wake();
+  };
   const select=$('stylePreset');
   for(const press of [1,2,0]){
     const group=document.createElement('optgroup');
@@ -2295,7 +2339,8 @@ function mountStylePresets(){
   };
 }
 function syncStylePreset(){
-  $('stylePreset').value=presetIds.get(styleKey(opt))||'';
+  if(opt.press===3)$('ribbonStyle').value=ribbonStyleId(opt);
+  else $('stylePreset').value=presetIds.get(styleKey(opt))||'';
 }
 
 const controls={
