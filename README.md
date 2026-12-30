@@ -63,6 +63,16 @@ Save the [standalone HTML](https://github.com/spicmaff/glint-inertia/raw/refs/he
 
 Both routes run locally in a **WebGL 2** browser. The plugin requires PyMOL with Python 3 and the Qt interface.
 
+## Riso and Raster
+
+[![One full GFP view with indigo and rose inks on the left and a black screen on yellow paper on the right](docs/finishes.jpg)](downloads/Glint-360.html)
+
+[Open the offline comparison file](downloads/Glint-360.html) and choose **Download raw file**. Open the saved HTML in a WebGL 2 browser. It contains [28 structures](examples/orbit/README.md). Each pair shares one camera throughout a full turn. The viewer controls are in Russian. **Два стиля** compares finishes. The two **Свет ML** tabs compare the same finish with ordinary lighting on the left and adjustable neural lighting on the right. Drag either view to pause and rotate both.
+
+In the regular studio and PyMOL snapshots, **Appearance → Glint** keeps the original print and existing styles. Select **+ Riso** for offset indigo and rose screens or **+ Raster** for a black screen on yellow. **Paper** lightens the print by shrinking the dots. **Matte** removes the highlight and **Gloss** draws a warm reflection. **Use gallery settings** restores the Reef palette and detail settings for the current atom count. The current view and colour grouping stay in place. Element and PyMOL colours pause the print finish.
+
+**ML lighting** adjusts brightness from a 48 × 48 depth and coverage map. The model runs offline when the view changes. Colour choices, dots and motion are procedural. [Model, training and validation](training/README.md)
+
 ## Inside the studio
 
 <img src="docs/studio.png" width="100%" alt="GFP at 690% in the Indigo palette. The studio shows the pixel grid, hollow squares and inertia controls.">
@@ -128,9 +138,12 @@ Python 3.9+ builds the plugin and standalone demo with the standard library. The
 python3 build.py
 python3 -m unittest discover -s tests -v
 node tests/core.cjs
+node tests/finishes.cjs
 ```
 
-The build writes to `dist/`. Run `python3 build.py --publish-files` to refresh both files in `downloads/` locally.
+For a browser check, run `python3 tests/browser.py /path/to/chrome` after building. This opens a temporary headless profile and compares rendered pixels in WebGL 2.
+
+The build writes to `dist/`. Run `python3 build.py --publish-files` to refresh all three files in `downloads/` locally.
 
 </details>
 

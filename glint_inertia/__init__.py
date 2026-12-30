@@ -1,4 +1,4 @@
-# Version: 0.1.0
+# Version: 0.2.0
 """Glint Inertia. Send one PyMOL selection to a local interactive print studio."""
 import atexit
 import json
@@ -15,8 +15,15 @@ _sessions = []
 def studio(scene=None):
     """Assemble a portable file. Never interpolate molecular data as executable JS."""
     html = (ROOT / 'studio.html').read_text(encoding='utf-8')
-    for resource in ('print.css', 'structure.js', 'inertia.js', 'renderer.js',
-                     'sphere.vert', 'sphere.frag', 'print.frag', 'gif.js', 'studio.js'):
+    return assemble(html, scene)
+
+
+def assemble(html, scene):
+    """Share the offline renderer between the plugin, demo and comparison viewer."""
+    for resource in ('print.css', 'structure.js', 'inertia.js', 'lighting.js', 'light.json',
+                     'renderer.js', 'sphere.vert', 'sphere.frag', 'print.frag', 'gif.js', 'studio.js'):
+        if '<!--' + resource + '-->' not in html:
+            continue
         html = html.replace('<!--' + resource + '-->', (ROOT / resource).read_text(encoding='utf-8'))
     data = json.dumps(scene, ensure_ascii=True, separators=(',', ':'), allow_nan=False)
     return html.replace('<!--scene-->', data.replace('<', r'\u003c').replace('>', r'\u003e').replace('&', r'\u0026'))

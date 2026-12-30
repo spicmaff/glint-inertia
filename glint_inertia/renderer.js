@@ -1,3 +1,20 @@
+function finishDefaults(){
+  return {press:0,pressMix:.87,pressDots:1,pressInk:1,rasterLight:2,lighting:null,autoML:true};
+}
+function fixedColours(o){return o.mode==='element'||o.mode==='pymol';}
+function activePress(o){return o.pressMix>0 && !fixedColours(o) ? o.press : 0;}
+
+function printProfile(n){
+  return {
+    radius:1,
+    sand:reef[0],coral:reef[1],teal:reef[2],ink:'#211c17',gold:'#ffbf43',paper:'#fbf8ef',
+    contrast:1,flow:.48,size:1,strain:1,lighting:lightStrength(n),
+    line:n>=15000?.55:n>=5000?.65:n>=2500?.75:n<500?.95:.85,
+    ghost:n>=5000?.25:n<500?.65:.5,squares:n>5000?0:n>2000?.05:.15,
+    pixel:n<500?5:n>3000?2:3,strength:n>5000?.45:.7,relief:n>5000?.8:.95
+  };
+}
+
 class Renderer{
   constructor(canvas){
     const gl=this.gl=canvas.getContext('webgl2',{alpha:true,antialias:false,preserveDrawingBuffer:true,premultipliedAlpha:false});
@@ -27,6 +44,12 @@ class Renderer{
     this.print=program(`#version 300 es
     void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}`,$('print').textContent);
     this.fb=gl.createFramebuffer();
+    this.illum=gl.createTexture();
+    gl.activeTexture(gl.TEXTURE3);
+    gl.bindTexture(gl.TEXTURE_2D,this.illum);
+    for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR);
+    for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,48,48,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
     this.tex=[0,1,2].map(n=>{
       const t=gl.createTexture();
       gl.activeTexture(gl.TEXTURE0+n);
@@ -38,7 +61,7 @@ class Renderer{
   }
   load(model,opt){
     const gl=this.gl,data=atomData(model,opt);
-    this.model=model;
+    this.model=model;this.cloud=data;this.lightKey=null;
     gl.activeTexture(gl.TEXTURE0);
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,1024,data.length/4096,0,gl.RGBA,gl.FLOAT,data);
   }
@@ -63,6 +86,8 @@ class Renderer{
     const extent=this.model.extent;
     const scale=.417*side*p.zoom/extent;
     const rot=orientation(p.view,p.yaw,p.pitch);
+    // A zero mix and fixed element/PyMOL colours retain the original renderer.
+    const press=activePress(o);
     for(const pass of [this.depth,this.print]){
       gl.useProgram(pass.p);
       const u=pass.uniforms;
@@ -76,6 +101,29 @@ class Renderer{
         gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,this.model.atoms.length);
       }else{
         gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.disable(gl.DEPTH_TEST);
+        gl.uniform1i(u.press,press);
+        gl.uniform1f(u.pressMix,o.pressMix);
+        gl.uniform1f(u.pressDots,o.pressDots);
+        gl.uniform1f(u.pressInk,o.pressInk);
+        gl.uniform1i(u.rasterLight,o.rasterLight);
+        if(press){
+          for(const [i,key] of ['sand','coral','teal'].entries()){
+            gl.uniform3fv(u['lab'+i],okLab(rgb(o[key])));
+            gl.uniform4fv(u['pearl'+i],highlight(o[key],i));
+          }
+        }
+        gl.uniform1i(u.lightMap,3);
+        const power=press && o.autoML ? (o.lighting ?? lightStrength(this.model.atoms.length)) : 0;
+        gl.uniform1f(u.neuralLight,power);
+        if(power>0){
+          const key=rot.join(',')+':'+o.radius;
+          if(key!==this.lightKey){
+            const bytes=lightTexture(this.cloud,this.model.atoms.length,extent,rot,o.radius);
+            gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,this.illum);
+            gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,48,48,gl.RGBA,gl.UNSIGNED_BYTE,bytes);
+            this.lightKey=key;
+          }
+        }
         gl.uniform1i(u.ids,1);gl.uniform1i(u.depthMap,2);
         for(const [i,name] of ['gridLag','inkLag','fineLag','etchLag'].entries())gl.uniform4fv(u[name],p.lag[i]);
         for(const key of ['sand','coral','teal','paper','ink','gold'])gl.uniform3fv(u[key],rgb(o[key]));

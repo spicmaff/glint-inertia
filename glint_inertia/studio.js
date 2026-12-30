@@ -15,7 +15,7 @@ const controls={
     ['ghost','Fine lines',0,1.6,.05,1],
     ['relief','Relief',0,1.6,.05,1],
     ['contrast','Contrast',.35,1.6,.05,1],
-    ['flow','Pigment',0,1,.05,.92]
+    ['flow','Pigment',0,1,.01,.92]
   ],
   'Pixel & squares':[
     ['pixel','Cell size',1,16,1,4],
@@ -35,7 +35,7 @@ const controls={
 const numeric=Object.values(controls).flat();
 const flags=['hetero','water','hydrogen'];
 const defaults=()=>Object.fromEntries([...keys.map((k,i)=>[k,sets['Glint Pixel'][i]]),
-   ...numeric.map(([k,,,,,v])=>[k,v]),['mode','segments'],['overrides',Object.create(null)],
+   ...numeric.map(([k,,,,,v])=>[k,v]),['mode','segments'],...Object.entries(finishDefaults()),['overrides',Object.create(null)],
    ['water',false],['hydrogen',false],['hetero',true]]);
 let opt=defaults(),scene,model,renderer,pose;
 let playing=false,drag=null,panMode=false,rendering=false;
@@ -56,7 +56,48 @@ function download(blob,name){
 function optionList(select,names){
   select.replaceChildren(...names.map(name=>new Option(name,name)));
 }
+const finishes=['fxOriginal','fxRiso','fxRaster'];
+const finishLimits={pressMix:[0,1],pressInk:[0,1],pressDots:[.45,2],lighting:[0,1]};
+function readFinish(s){
+  const next=finishDefaults();
+  if([0,1,2].includes(s.press))next.press=s.press;
+  if([0,1,2].includes(s.rasterLight))next.rasterLight=s.rasterLight;
+  if(typeof s.autoML==='boolean')next.autoML=s.autoML;
+  for(const [key,[lo,hi]] of Object.entries(finishLimits)){
+    if(Number.isFinite(s[key]))next[key]=Math.max(lo,Math.min(hi,s[key]));
+  }
+  return next;
+}
+function syncFinish(){
+  const fixed=fixedColours(opt);
+  finishes.forEach((id,i)=>$(id).setAttribute('aria-pressed',String(i===opt.press)));
+  $('fixedNotice').hidden=!fixed||!opt.press;
+  $('finishOptions').hidden=fixed||!opt.press;
+  $('rasterOptions').hidden=opt.press!==2;
+  $('rasterLight').value=String(opt.rasterLight);
+  $('matchGallery').disabled=!model;
+  $('autoML').checked=opt.autoML;
+  $('autoPower').disabled=$('lighting').disabled=!opt.autoML;
+  for(const key of Object.keys(finishLimits)){
+    const value=Math.round(100*(opt[key] ?? lightStrength(model?.atoms.length??0)));
+    $(key).value=String(value);
+    $(key+'Val').value=value+'%';
+  }
+}
 function mount(){
+  finishes.forEach((id,i)=>$(id).onclick=()=>{opt.press=i;syncColours();wake();});
+  $('matchGallery').onclick=()=>{
+    if(!model)return;
+    const press=opt.press;
+    Object.assign(opt,finishDefaults(),printProfile(model.atoms.length),{press,lighting:null});
+    sync();wake();
+  };
+  $('rasterLight').onchange=e=>{opt.rasterLight=+e.target.value;wake();};
+  $('autoML').onchange=e=>{opt.autoML=e.target.checked;syncFinish();wake();};
+  $('autoPower').onclick=()=>{opt.lighting=null;syncFinish();wake();};
+  for(const key of Object.keys(finishLimits))$(key).oninput=e=>{
+    opt[key]=+e.target.value/100;syncColours();wake();
+  };
   optionList($('preset'),[...Object.keys(sets),'Custom']);
   $('preset').lastElementChild.disabled=true;
   $('preset').onchange=()=>{
@@ -119,6 +160,7 @@ function mount(){
       const data=JSON.parse(await f.text());
       if(data.glint!==1||!data.settings)throw Error('Expected a Glint style.');
       const s=data.settings,next=defaults(),isHex=v=>typeof v==='string'&&/^#[a-f0-9]{6}$/i.test(v);
+      Object.assign(next,readFinish(s));
       for(const key of keys)if(isHex(s[key]))next[key]=s[key];
       for(const [key,,min,max,step] of numeric)if(Number.isFinite(s[key]))next[key]=+Math.max(min,Math.min(max,Math.round(s[key]/step)*step)).toFixed(3);
       if([...$('mode').options].some(o=>o.value===s.mode&&!o.disabled))next.mode=s.mode;
@@ -129,9 +171,10 @@ function mount(){
   };
 }
 function syncColours(){
+  syncFinish();
   $('preset').value=Object.keys(sets).find(s=>keys.every((k,i)=>opt[k]===sets[s][i]))||'Custom';
   $('stage').style.setProperty('--paper',opt.paper);
-  $('stage').style.setProperty('--caption',rgb(opt.paper).reduce((a,b)=>a+b)>1.5?'#413a31':'#fff9ec');
+  $('stage').style.setProperty('--caption',(opt.press && !fixedColours(opt) && opt.pressInk*opt.pressMix>.5)||rgb(opt.paper).reduce((a,b)=>a+b)>1.5?'#413a31':'#fff9ec');
   $('chains').hidden=opt.mode!=='chains';
   const ch=$('chain').value;
   $('chroma').value=opt.overrides[ch]||opt[keys[Math.max(0,$('chain').selectedIndex)%3]];
@@ -292,7 +335,7 @@ function exportUI(){
     rendering=true;cancel=false;
     const controls=[...dialog.querySelectorAll('select,input')];
     controls.forEach(n=>n.disabled=true);
-    const name=scene.name.replace(/[^a-zA-Z0-9_-]+/g,'-').slice(0,64)+'-glint';
+    const name=scene.name.replace(/[^a-zA-Z0-9_-]+/g,'-').slice(0,64)+'-glint'+['','-riso','-raster'][activePress(opt)];
     const ratio=$('shape').value==='screen'?$('canvas').clientWidth/$('canvas').clientHeight:+$('shape').value;
     const L=+$('res').value,w=Math.max(1,Math.round(L*Math.min(ratio,1))),h=Math.max(1,Math.round(L/Math.max(ratio,1)));
     const zero=new Inertia().sample(0);

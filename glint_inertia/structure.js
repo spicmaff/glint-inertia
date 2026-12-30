@@ -38,15 +38,20 @@ function filterAtoms(scene,opts){
   }
   if(!uniq.size)throw Error('No atoms left. Enable water, hydrogen or ligands under Structure.');
   const result=[];
-  const lo=[Infinity,Infinity,Infinity], hi=lo.map(v=>-v);
   for(const a of uniq.values()){
     const ch=(objects.size>1?a[10]+'/':'')+(a[4]||a[12]||'–');
     const key=JSON.stringify([a[10],a[12],a[4],a[5],a[6]]);
     if(!residues.has(key))residues.set(key,residues.size);
     chains.add(ch);
-    for(let i=0;i<3;i++){lo[i]=Math.min(lo[i],a[i]);hi[i]=Math.max(hi[i],a[i]);}
     result.push({xyz:a.slice(0,3),radius:radii.get(a[3])||1.7,element:a[3],
       ch,res:residues.get(key),resi:a[5],colour:a[11],isHet:a[9]});
+  }
+  return centreModel(result,[...chains],residues.size);
+}
+function centreModel(result,chains,residues){
+  const lo=[Infinity,Infinity,Infinity], hi=lo.map(v=>-v);
+  for(const {xyz} of result){
+    for(let i=0;i<3;i++){lo[i]=Math.min(lo[i],xyz[i]);hi[i]=Math.max(hi[i],xyz[i]);}
   }
   const center=lo.map((x,i)=>(x+hi[i])/2);
   let extent=0;
@@ -54,7 +59,7 @@ function filterAtoms(scene,opts){
     a.xyz=a.xyz.map((x,j)=>x-center[j]);
     extent=Math.max(extent,Math.hypot(...a.xyz)+a.radius);
   }
-  return {atoms:result,extent,chains:[...chains],residues:residues.size};
+  return {atoms:result,extent,chains,residues};
 }
 function random2(x,y=0){
   let w=(Math.imul(x,0x7d36fd95)^Math.imul(y,0xab93c51f))+0x6265ac5f|0;
@@ -74,7 +79,9 @@ function atomData(model,opt){
     const [x,y,z]=a.xyz, t=a.res/Math.max(1,model.residues);
     let col=bands.find(stop=>t<stop[0])[1];
     let base=null;
-    if(opt.mode==='chains'){
+    if(opt.mode==='reference'){
+      col=a.slot;
+    }else if(opt.mode==='chains'){
       const j=chains.get(a.ch);col=j%3;
       if(Object.hasOwn(opt.overrides,a.ch))base=rgb(opt.overrides[a.ch]);
     }else if(opt.mode==='domains'){

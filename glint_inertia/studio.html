@@ -36,6 +36,26 @@
  <aside>
   <div id="heading"><h2>Appearance</h2><button class="link" id="reset">Reset</button></div>
   <div class="body">
+   <div id="finishes" role="group" aria-label="Print finish">
+    <button id="fxOriginal" aria-pressed="true">Glint</button>
+    <button id="fxRiso" aria-pressed="false">+ Riso</button>
+    <button id="fxRaster" aria-pressed="false">+ Raster</button>
+   </div>
+   <small id="fixedNotice" hidden>Print finishes are paused for fixed element or PyMOL colours.</small>
+   <div id="finishOptions" hidden>
+    <button class="link" id="matchGallery" title="Apply the Reef colours, detail and lighting for this atom count">Use gallery settings</button>
+    <div class="row" id="rasterOptions"><label for="rasterLight">Highlights</label>
+     <select id="rasterLight"><option value="2">Paper</option><option value="1">Matte</option><option value="0">Gloss</option></select>
+    </div>
+    <div class="slider"><label for="pressMix">Print mix <output id="pressMixVal"></output></label><input id="pressMix" type="range" min="0" max="100"></div>
+    <div class="slider"><label for="pressInk">Poster inks <output id="pressInkVal"></output></label><input id="pressInk" type="range" min="0" max="100"></div>
+    <div class="slider"><label for="pressDots">Dot size <output id="pressDotsVal"></output></label><input id="pressDots" type="range" min="45" max="200"></div>
+    <div class="row">
+     <label><input type="checkbox" id="autoML"> ML lighting</label>
+     <button class="link" id="autoPower" title="Use a strength based on atom count">Auto strength</button>
+    </div>
+    <div class="slider"><label for="lighting">Light strength <output id="lightingVal"></output></label><input id="lighting" type="range" min="0" max="100"></div>
+   </div>
    <div class="row"><label for="preset">Palette</label><select id="preset"></select></div>
    <div id="palette"></div>
    <div class="row"><label for="mode">Colour by</label>
@@ -74,6 +94,8 @@
 const $=id=>document.getElementById(id);
 <!--structure.js-->
 <!--inertia.js-->
+const lightNet=<!--light.json-->;
+<!--lighting.js-->
 <!--renderer.js-->
 <!--gif.js-->
 <!--studio.js-->

@@ -75,3 +75,11 @@ dialog::backdrop{background:#271e1250}
 @media(max-width:850px){.tag,.help{display:none}header{height:60px;padding:0 14px}main{height:calc(100dvh - 60px);grid-template-columns:minmax(0,1fr) 300px}#transport{bottom:16px}.body{padding-left:16px;padding-right:16px}}
 @media(max-width:730px){main{display:block;height:auto}#stage{height:57dvh;min-height:330px;position:sticky;top:0;z-index:1;border-bottom:1px solid var(--border)}aside{border-left:0}#palette label{font-size:11px}#heading{padding:16px 16px 0}#logo{width:25px}h1,h1 em{font-size:21px}header{gap:6px;padding:0 10px}header button,header button.primary{font-size:12px;padding:0 8px}header button svg{display:none}#caption{top:15px;left:18px}.ticks{inset:9px}#transport{gap:0;max-width:98%;padding:4px}#transport #play{min-width:35px;padding:0 8px}#play span{display:none}#transport select{font-size:12px;padding:0}#transport button{padding:0 5px}#meta{font-size:10px}}
 .closeup #caption,.closeup .help,.closeup .ticks{visibility:hidden}
+#finishes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#finishes button{font-size:13px;font-weight:600;letter-spacing:-.25px;padding:0 2px}
+#finishes [aria-pressed=true]{background:var(--ink);color:white;border-color:transparent}
+#fxRiso[aria-pressed=true]{background:#233d9b;box-shadow:inset 0 -4px 0 #f55a8a}
+#fxRaster[aria-pressed=true]{background:#ffcb18;color:#181917;box-shadow:inset 0 -4px 0 #222}
+#finishOptions{display:grid;gap:11px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+#finishOptions .row{justify-content:space-between}
+#autoPower{font-size:12px}

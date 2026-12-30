@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Glint Inertia · Вращение 28 белков</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--text:#1b1b19;--muted:#595a55;--line:#c7c6bb;--blue:#233999;--paper:#f2f1ec;--gap:clamp(8px,1.3vw,20px)}
+body{margin:0;color:var(--text);background:var(--paper);font:15px/1.35 Inter,Arial,Helvetica,sans-serif}
+main{width:min(1500px,96vw,max(810px,calc(200svh - 575px)));margin:auto;padding:17px 0 15px}
+header,.head,.tools,.playback,.pane,.ml,.tabs,footer{display:flex;align-items:center}
+header,footer,.head,.tools{justify-content:space-between}
+header{border-bottom:2px solid currentColor;padding-bottom:13px;gap:14px}
+.brand{font:bold clamp(25px,2.4vw,36px)/1 Arial;letter-spacing:-.05em;white-space:nowrap}
+.brand i{font:italic 1.07em/1 Georgia,serif;letter-spacing:-.04em}
+button,input,select{font:inherit;color:inherit;min-width:0}
+button,select{border:1px solid var(--line);border-radius:7px;min-height:38px;cursor:pointer;background:#fbfaf7;padding:6px 12px;font-weight:600;white-space:nowrap}
+button:hover,select:hover{border-color:var(--text)}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+button[aria-pressed=true],#run{color:#fff;background:var(--text);border-color:var(--text)}
+.head{gap:7px;min-width:0;justify-content:center;flex:1}
+.head button{padding:0 10px;font-size:21px;font-weight:400;line-height:1}
+select{max-width:min(38vw,440px);width:100%;font-size:clamp(14px,1.4vw,17px);text-align:center;text-overflow:ellipsis}
+output,.index,.code{font:500 14px/1.3 'SFMono-Regular',Consolas,monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+.index,.code{color:var(--muted)}.index{margin-left:4px}
+.tools{flex-wrap:wrap;gap:11px;padding:14px 0 10px}
+.tabs,.ml{gap:6px}
+.tabs button{font-size:14px;min-height:34px}
+.ml{font-size:14px;gap:9px}
+.ml label{font-weight:bold}.ml output{min-width:4ch;text-align:right}
+.ml button{min-height:28px;padding:4px 8px;font-size:13px;font-weight:400}
+input[type=range]{accent-color:var(--blue);cursor:pointer;height:24px;margin:0}
+#power{width:clamp(70px,10vw,145px)}
+#comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap);user-select:none;touch-action:pan-y}
+figure{margin:0;min-width:0}canvas{width:100%;height:auto;aspect-ratio:1;display:block;cursor:grab}canvas:active{cursor:grabbing}
+.pane{display:flex;gap:8px;min-height:38px;font-weight:700;font-size:clamp(14px,1.6vw,21px);line-height:1.2;padding-bottom:6px}
+.pane:before{content:'';flex-shrink:0;height:.87em;width:1.05em;background:linear-gradient(to right,#1a1814 50%,#ffcb13 50%)}
+.pane.riso{color:var(--blue)}.pane.riso:before{background:linear-gradient(to right,var(--blue) 50%,#ef5086 50%)}
+.playback{gap:14px;border-bottom:1px solid var(--line);padding:14px 0}
+#angle{flex:1;width:90px;min-width:36px}
+#degrees{min-width:4ch;text-align:right}
+#run{min-width:100px}
+footer{gap:14px;padding-top:12px;color:var(--muted);font-size:14px}
+#error{background:#ffdfca;padding:1em;font-size:15px} [hidden]{display:none!important}
+@media(max-width:850px){main{width:95vw}header{flex-wrap:wrap}.head{order:3;flex-basis:100%}select{max-width:100%}.tabs{width:100%}.tabs button{flex:1;padding:5px;font-size:13px}.ml{width:100%}#power{flex:1}footer{display:block}}
+@media(max-width:540px){main{padding-top:12px}.brand{font-size:26px}.index{font-size:13px}.playback{gap:7px}.playback button{padding:4px 8px;font-size:14px}#run{min-width:84px}.pane{align-items:flex-start;font-size:13px;gap:5px;min-height:42px;padding-top:3px}.pane:before{margin-top:2px}.tabs{gap:4px}.tabs button{font-size:12px;white-space:normal}.tools{padding-bottom:8px}footer{font-size:13px}}
+</style></head>
+<body><main>
+<header>
+<div class="brand">Glint <i>Inertia</i></div>
+<div class="head"><button id="prev" title="Предыдущий белок" aria-label="Предыдущий белок">←</button><select id="protein" aria-label="Белок"></select><button id="next" title="Следующий белок" aria-label="Следующий белок">→</button></div>
+<div class="index" id="position" aria-live="polite"></div>
+</header>
+<div class="tools">
+<div class="tabs" role="group" aria-label="Что сравнить">
+<button id="both" aria-pressed="true">Два стиля</button><button id="riso" aria-pressed="false">Свет ML · Riso</button><button id="raster" aria-pressed="false">Свет ML · Raster</button>
+</div>
+<div class="ml"><label for="power">Сила ML</label><input id="power" type="range" min="0" max="100" step="1" value="38"><output id="value" for="power">38%</output><button id="reset" title="Вернуть исходную силу света для этого белка">По умолчанию</button></div>
+</div>
+<p role="alert" id="error" hidden></p>
+<div id="comparison">
+<figure><figcaption id="name0" class="pane riso">Glint + Riso</figcaption><canvas width="640" height="640" id="left" aria-label="Левый ракурс"></canvas></figure>
+<figure><figcaption id="name1" class="pane">Glint + Raster · Paper</figcaption><canvas width="640" height="640" id="right" aria-label="Правый ракурс"></canvas></figure>
+</div>
+<div class="playback">
+<button id="run">Пауза</button>
+<input id="angle" aria-label="Угол поворота" type="range" min="0" max="360" step="0.1" value="0">
+<output id="degrees" for="angle">0°</output><button id="home">К началу</button>
+</div>
+<footer><span id="hint"></span><span class="code" id="pdb"></span></footer>
+</main>
+<script id="data" type="application/json"><!--scene--></script>
+<script id="vert" type="x-shader/x-vertex"><!--sphere.vert--></script>
+<script id="frag" type="x-shader/x-fragment"><!--sphere.frag--></script>
+<script id="print" type="x-shader/x-fragment"><!--print.frag--></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+<!--structure.js-->
+<!--inertia.js-->
+const lightNet=<!--light.json-->;
+<!--lighting.js-->
+<!--renderer.js-->
+<!--comparison.js-->
+</script>
+</body></html>
