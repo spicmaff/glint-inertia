@@ -8,7 +8,9 @@ function readReference(entry){
       atoms.push({xyz,element,radius:radii.get(element)||1.7,res,slot:row[0]});
     }
   });
-  return centreModel(atoms,[],entry.rows.length);
+  const model=centreModel(atoms,[],entry.rows.length);
+  model.galleryID=entry.id;
+  return model;
 }
 
 function frameModel(data,n,extent,view,radius=1){
@@ -116,9 +118,11 @@ function mountSources(){
   $('protein').onchange=e=>pickSource(e.target.value);
   $('prev').onclick=()=>stepSource(-1);$('next').onclick=()=>stepSource(1);
   $('layout').onchange=()=>{
-    if($('layout').value!=='single'&&!opt.press)setFinish(opt,1);
+    const leavingRibbon=opt.press===3&&$('layout').value!=='single';
+    if(leavingRibbon||($('layout').value!=='single'&&!opt.press))setFinish(opt,1);
     if($('layout').value==='light')opt.autoML=true;
-    refreshModel();sync();
+    if(leavingRibbon)reload();else refreshModel();
+    sync();
   };
   for(const i of [0,1])$('pane'+i).onclick=()=>choosePress(i+1);
   $('angle').oninput=e=>{

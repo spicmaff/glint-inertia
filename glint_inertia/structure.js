@@ -6,10 +6,14 @@ const radii = new Map(Object.entries({
   FE:1.72, MG:1.73, ZN:1.39, CA:1.94, NA:2.27, H:1.2, D:1.2
 }));
 function parsePDB(text,name){
-  const atoms=[];
+  const atoms=[],ranges=[];
   let model=false;
   for(const s of text.split(/\r?\n/)){
     const rec=s.slice(0,6).trim();
+    if(rec==='HELIX'||rec==='SHEET'){
+      const h=rec==='HELIX',start=h?21:22;
+      ranges.push({chain:s[h?19:21]?.trim(),lo:+s.slice(start,start+4),hi:+s.slice(33,37),ss:h?'H':'S'});
+    }
     if(rec==='MODEL'){if(model || atoms.length)break; model=true;}
     if(rec==='ENDMDL')break;
     if(rec!=='ATOM' && rec!=='HETATM')continue;
@@ -22,6 +26,11 @@ function parsePDB(text,name){
     if(atoms.length>LIMIT)throw Error('Over 200,000 atoms. Send a smaller selection from PyMOL.');
   }
   if(!atoms.length)throw Error('No PDB atoms found. For mmCIF use the PyMOL plugin.');
+  for(const a of atoms){
+    if(a[7]!=='CA')continue;
+    const pos=parseInt(a[5],10);
+    a[13]=ranges.find(r=>r.chain===a[4]&&pos>=r.lo&&pos<=r.hi)?.ss||'';
+  }
   return {atoms,name,view:identity};
 }
 function filterAtoms(scene,opts){
@@ -44,7 +53,8 @@ function filterAtoms(scene,opts){
     if(!residues.has(key))residues.set(key,residues.size);
     chains.add(ch);
     result.push({xyz:a.slice(0,3),radius:radii.get(a[3])||1.7,element:a[3],
-      ch,res:residues.get(key),resi:a[5],colour:a[11],isHet:a[9]});
+      ch,atomName:a[7],resName:a[6],ss:a[13],polymer:JSON.stringify([a[10],a[12],a[4]]),
+      res:residues.get(key),resi:a[5],colour:a[11],isHet:a[9]});
   }
   return centreModel(result,[...chains],residues.size);
 }

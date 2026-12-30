@@ -33,11 +33,11 @@ function readMap(input){
   for(const [k,v] of Object.entries(input||{}))if(isHex(v))out[k]=v.toLowerCase();
   return out;
 }
-function readPalette(s){
+function readPalette(s,press=0){
   const o=s&&typeof s==='object'?s:{};
-  const colours=Object.fromEntries(keys.map((k,i)=>[k,isHex(o[k])?o[k].toLowerCase():sets['Glint Pixel'][i]]));
+  const colours=Object.fromEntries(keys.map((k,i)=>[k,isHex(o[k])?o[k].toLowerCase():(press===3?Ribbon.ocean:sets['Glint Pixel'])[i]]));
   const paint={};
-  for(const k of [...Object.keys(stock),...fades,'background']){
+  for(const k of [...Object.keys(stock),...Object.keys(Ribbon.fields),...fades,'background']){
     if(isHex(o.paint?.[k]))paint[k]=o.paint[k].toLowerCase();
   }
   return {...colours,paint,showDisc:o.showDisc!==false,showGrain:o.showGrain!==false,
@@ -45,7 +45,7 @@ function readPalette(s){
 }
 function readPalettes(s){
   // Legacy styles use one flat palette. Each finish gets an independent copy.
-  return [0,1,2].map(i=>readPalette(s.palettes?.[i]??s));
+  return [0,1,2,3].map(i=>readPalette(s.palettes?.[i]??(i===3?null:s),i));
 }
 function forPress(o,press=o.press){
   const saved=press===o.press?null:o.profiles?.[press];
@@ -58,6 +58,7 @@ function transitionRGB(o,i){
 }
 function paperRGB(o){
   if(o.paint.background)return rgb(o.paint.background);
+  if(o.press===3)return rgb('#f8f7f3');
   const p=rgb(o.paper);
   if(!o.press)return p;
   const sheet=o.press===1?'risoSheet':'rasterSheet';
@@ -68,6 +69,7 @@ function swatch(o,k){
   if(k==='background')return hex(paperRGB(o));
   if(keys.includes(k))return o[k];
   if(o.paint[k])return o.paint[k];
+  if(Ribbon.fields[k])return Ribbon.fields[k];
   if(fades.includes(k))return hex(transitionRGB(o,fades.indexOf(k)));
   return hex(stock[k]);
 }
@@ -97,7 +99,10 @@ const paintLabels={
   risoA:'Ink A',risoB:'Ink B',risoSheet:'Stock',screenA:'Screen A',screenB:'Screen B',
   keyInk:'Dot ink',rasterSheet:'Stock',litPaper:'Light paper'
 };
+for(const style of ['copper','jade'])Ribbon.metalFields(style).forEach((k,i)=>paintLabels[k]='Rim '+(i+1));
+Ribbon.amberFields.forEach((k,i)=>paintLabels[k]='Metal '+(i+1));
 function paletteFields(press){
+  if(press===3)return {backdrop:['background'],metalRamp:Object.keys(Ribbon.fields)};
   return {
     printInks:[[],['risoA','risoB','risoSheet'],['keyInk','rasterSheet','litPaper']][press],
     backdrop:press===2?['background','disc']:['background'],
@@ -145,7 +150,7 @@ function mountPalette(){
     syncColours();wake();
   };
   for(const key of keys)mountSwatch('palette',key,labels[key]);
-  for(const p of [0,1,2]){
+  for(const p of [0,1,2,3]){
     for(const [group,list] of Object.entries(paletteFields(p))){
       for(const k of list)if(!$(k))mountSwatch(group,k,paintLabels[k]);
     }
@@ -160,7 +165,7 @@ function mountPalette(){
     syncColours();wake();
   };
   $('clearPalette').onclick=()=>{
-    opt.palettes[opt.press]=readPalette();applyOptions();
+    opt.palettes[opt.press]=readPalette(null,opt.press);applyOptions();
   };
   for(const k of ['showDisc','showGrain'])$(k).onchange=()=>{
     opt.palettes[opt.press][k]=$(k).checked;syncColours();wake();
@@ -180,7 +185,15 @@ function syncColours(){
   for(const k of keys)$(k).value=o[k];
   $('preset').value=Object.keys(sets).find(s=>keys.every((k,i)=>o[k]===sets[s][i]))||'Custom';
   const fields=paletteFields(o.press),visible=Object.values(fields).flat();
-  $('printInks').hidden=!o.press;
+  const ribbon=o.press===3;
+  $('printInks').hidden=!o.press||ribbon;
+  $('metalOptions').hidden=!ribbon||o.ligands==='hidden';
+  keys.forEach((k,i)=>{
+    $(k).parentNode.lastChild.nodeValue=ribbon?['Deep','Ink','Teal','Leaf','Light','Cream'][i]:labels[k];
+  });
+  if(ribbon)for(const k of Ribbon.metalFields(o.ligands==='jade'?'copper':'jade')){
+    visible.splice(visible.indexOf(k),1);
+  }
   for(const k of Object.keys(paintLabels)){
     $(k).parentNode.hidden=!visible.includes(k);
     if(!visible.includes(k))continue;
@@ -195,8 +208,8 @@ function syncColours(){
   const page=paperRGB(o);
   $('stage').style.setProperty('--paper',hex(page));
   $('stage').style.setProperty('--caption',page[0]*.299+page[1]*.587+page[2]*.114>.54?'#302a25':'#fff9ec');
-  $('chains').hidden=o.mode!=='chains';
-  $('imports').hidden=o.mode!=='pymol';
+  $('chains').hidden=ribbon||o.mode!=='chains';
+  $('imports').hidden=ribbon||o.mode!=='pymol';
   $('chroma').value=o.overrides[$('chain').value]||o[keys[Math.max(0,$('chain').selectedIndex)%3]];
   const orig=$('original').value;
   $('replace').value=o.remap[orig]||orig||'#000000';
