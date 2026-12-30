@@ -15,8 +15,8 @@ sys.path.insert(0, str(ROOT))
 from build import build, comparison
 
 
-def payload(html):
-    return json.loads(re.search('application/json">(.*?)</script>', html)[1])
+def payload(html, key='data'):
+    return json.loads(re.search(r'<script id="' + key + r'" type="application/json">(.*?)</script>', html, re.S)[1])
 
 
 class FinishTests(unittest.TestCase):
@@ -25,7 +25,11 @@ class FinishTests(unittest.TestCase):
         self.assertEqual(html.encode(), (ROOT / 'downloads' / 'Glint-360.html').read_bytes())
         self.assertNotIn('<!--', html)
         self.assertIn("connect-src 'none'", html)
-        entries = payload(html)['collection']
+        self.assertIsNone(payload(html))
+        entries = payload(html, 'library')
+        studio = (ROOT / 'downloads' / 'Glint-Inertia.html').read_text('utf-8')
+        self.assertEqual(entries, payload(studio, 'library'))
+        self.assertEqual(html.split('<script>')[-1], studio.split('<script>')[-1])
         self.assertEqual(len(entries), 28)
         self.assertEqual(len({entry['id'] for entry in entries}), 28)
         for entry in entries:
@@ -55,7 +59,7 @@ class FinishTests(unittest.TestCase):
             d = Path(folder)
             with ZipFile(d / 'glint-inertia.zip') as archive:
                 self.assertIn('glint_inertia/light.json', archive.namelist())
-                self.assertFalse(any('structures.json' in f for f in archive.namelist()))
+                self.assertIn('glint_inertia/gallery.json', archive.namelist())
                 archive.extractall(d)
             spec = importlib.util.spec_from_file_location('plugin', d / 'glint_inertia' / '__init__.py')
             plugin = importlib.util.module_from_spec(spec)
@@ -66,7 +70,16 @@ class FinishTests(unittest.TestCase):
             registered['glint']('enabled', -1, str(target), 0)
             html = target.read_text('utf-8')
             self.assertNotIn('<!--', html)
+            self.assertEqual(len(payload(html, 'library')), 28)
             self.assertNotIn('collection', payload(html))
+            small = d / 'small.html'
+            registered['glint']('enabled', -1, str(small), 0, 0)
+            compact = small.read_text('utf-8')
+            self.assertEqual(payload(compact, 'library'), [])
+            self.assertEqual(payload(compact), payload(html))
+            examples = d / 'examples.html'
+            registered['glint']('', -1, str(examples), 0)
+            self.assertEqual(examples.read_text('utf-8'), comparison())
             self.assertEqual(payload(html)['atoms'][0][11], [255, 64, 128])
             self.assertIn((ROOT / 'glint_inertia' / 'light.json').read_text('utf-8'), html)
             with self.assertRaises(FileExistsError):

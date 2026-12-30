@@ -1,13 +1,3 @@
-const sets={
-  'Glint Pixel':['#e0b57c','#d85b35','#24786f','#211c17','#ffbf43','#fbf8ef'],
-  'Indigo':['#d0cded','#515eb1','#e68360','#13172c','#efbe4b','#f2f1f8'],
-  'Jade':['#dbdbad','#87ba88','#195758','#102929','#ffb673','#f4f4e9'],
-  'Oxide':['#d1a493','#ae4240','#444e70','#231f29','#fbc796','#f5ede6'],
-  'Night print':['#ebc789','#c47584','#439a9f','#211c33','#ffe798','#142328'],
-  'Graphite':['#d8d6cc','#999994','#565e5e','#181a18','#d8cc99','#faf9f4']
-};
-const labels={sand:'I',coral:'II',teal:'III',ink:'Ink',gold:'Foil',paper:'Paper'};
-const keys=Object.keys(labels);
 const controls={
   'Print':[
     ['radius','Atom radius',.6,1.5,.01,1],
@@ -34,9 +24,11 @@ const controls={
 };
 const numeric=Object.values(controls).flat();
 const flags=['hetero','water','hydrogen'];
-const defaults=()=>Object.fromEntries([...keys.map((k,i)=>[k,sets['Glint Pixel'][i]]),
-   ...numeric.map(([k,,,,,v])=>[k,v]),['mode','segments'],...Object.entries(finishDefaults()),['overrides',Object.create(null)],
-   ['water',false],['hydrogen',false],['hetero',true]]);
+const defaults=()=>({
+  ...Object.fromEntries(numeric.map(([k,,,,,v])=>[k,v])),
+  ...finishDefaults(),mode:'segments',palettes:readPalettes({}),
+  water:false,hydrogen:false,hetero:true
+});
 let opt=defaults(),scene,model,renderer,pose;
 let playing=false,drag=null,panMode=false,rendering=false;
 let activeTrack,started=0,basePose,alertTimer,stopTimer,pending=0,previousTime=0;
@@ -69,10 +61,8 @@ function readFinish(s){
   return next;
 }
 function syncFinish(){
-  const fixed=fixedColours(opt);
   finishes.forEach((id,i)=>$(id).setAttribute('aria-pressed',String(i===opt.press)));
-  $('fixedNotice').hidden=!fixed||!opt.press;
-  $('finishOptions').hidden=fixed||!opt.press;
+  $('finishOptions').hidden=!opt.press;
   $('rasterOptions').hidden=opt.press!==2;
   $('rasterLight').value=String(opt.rasterLight);
   $('matchGallery').disabled=!model;
@@ -83,33 +73,29 @@ function syncFinish(){
     $(key).value=String(value);
     $(key+'Val').value=value+'%';
   }
+  layoutLabels();
+}
+function choosePress(i){
+  if(!i)$('layout').value='single';
+  opt.press=i;
+  refreshModel();
 }
 function mount(){
-  finishes.forEach((id,i)=>$(id).onclick=()=>{opt.press=i;syncColours();wake();});
+  finishes.forEach((id,i)=>$(id).onclick=()=>choosePress(i));
   $('matchGallery').onclick=()=>{
     if(!model)return;
     const press=opt.press;
-    Object.assign(opt,finishDefaults(),printProfile(model.atoms.length),{press,lighting:null});
-    sync();wake();
+    Object.assign(opt,finishDefaults(),galleryProfile(model.atoms.length),{press});
+    opt.palettes[press]=readPalette();
+    applyOptions();
   };
-  $('rasterLight').onchange=e=>{opt.rasterLight=+e.target.value;wake();};
+  $('rasterLight').onchange=e=>{opt.rasterLight=+e.target.value;syncFinish();wake();};
   $('autoML').onchange=e=>{opt.autoML=e.target.checked;syncFinish();wake();};
   $('autoPower').onclick=()=>{opt.lighting=null;syncFinish();wake();};
   for(const key of Object.keys(finishLimits))$(key).oninput=e=>{
     opt[key]=+e.target.value/100;syncColours();wake();
   };
-  optionList($('preset'),[...Object.keys(sets),'Custom']);
-  $('preset').lastElementChild.disabled=true;
-  $('preset').onchange=()=>{
-    keys.forEach((key,i)=>opt[key]=sets[$('preset').value][i]);
-    sync();reload();
-  };
-  for(const key of keys){
-    const l=document.createElement('label'), c=document.createElement('input');
-    c.type='color';c.id=key;c.title=labels[key];
-    l.append(c,labels[key]);$('palette').append(l);
-    c.oninput=()=>{opt[key]=c.value;syncColours();wake();};
-  }
+  mountPalette();
   for(const [title,entries] of Object.entries(controls)){
     const section=document.createElement('details'),head=document.createElement('summary');
     head.textContent=title;section.append(head);section.open=title!=='Inertia';
@@ -132,12 +118,14 @@ function mount(){
     try{reload();}catch(e){opt[key]=!opt[key];sync();warn(e);}
   };
   $('mode').onchange=()=>{opt.mode=$('mode').value;reload();};
-  $('chain').onchange=syncColours;
-  $('chroma').oninput=()=>{opt.overrides[$('chain').value]=$('chroma').value;renderer.load(model,opt);wake();};
-  $('unset').onclick=()=>{delete opt.overrides[$('chain').value];syncColours();renderer.load(model,opt);wake();};
   $('reset').onclick=()=>{
     opt=defaults();
-    if(scene){try{filterAtoms(scene,opt);}catch(e){for(const k of flags)opt[k]=true;}}
+    if(reference){
+      Object.assign(opt,galleryProfile(model.atoms.length),{mode:'reference',press:1,period:8});
+    }else{
+      $('layout').value='single';
+      if(scene){try{filterAtoms(scene,opt);}catch(e){for(const k of flags)opt[k]=true;}}
+    }
     applyOptions();
   };
   $('open').onclick=()=>$('file').click();
@@ -146,10 +134,11 @@ function mount(){
     if(!f)return;
     try{
       if(f.size>50000000)throw Error('Use PyMOL to select part of this file first.');
-      setScene(parsePDB(await f.text(),f.name.replace(/\.[^.]*$/,'')));
+      imported=parsePDB(await f.text(),f.name.replace(/\.[^.]*$/,''));
+      sources();pickSource('file');
     }catch(error){warn(error);}
   };
-  $('save').onclick=()=>download(new Blob([JSON.stringify({glint:1,settings:opt},null,2)],{type:'application/json'}),'glint-style.json');
+  $('save').onclick=()=>download(new Blob([JSON.stringify(styleData(opt),null,2)],{type:'application/json'}),'glint-style.json');
   $('load').onclick=()=>$('json').click();
   $('json').onchange=async e=>{
     const f=e.target.files[0];e.target.value='';
@@ -159,57 +148,63 @@ function mount(){
       if(f.size>1e6)throw Error('Style file too big.');
       const data=JSON.parse(await f.text());
       if(data.glint!==1||!data.settings)throw Error('Expected a Glint style.');
-      const s=data.settings,next=defaults(),isHex=v=>typeof v==='string'&&/^#[a-f0-9]{6}$/i.test(v);
-      Object.assign(next,readFinish(s));
-      for(const key of keys)if(isHex(s[key]))next[key]=s[key];
-      for(const [key,,min,max,step] of numeric)if(Number.isFinite(s[key]))next[key]=+Math.max(min,Math.min(max,Math.round(s[key]/step)*step)).toFixed(3);
-      if([...$('mode').options].some(o=>o.value===s.mode&&!o.disabled))next.mode=s.mode;
-      for(const key of flags)if(typeof s[key]==='boolean')next[key]=s[key];
-      for(const [ch,c] of Object.entries(s.overrides||{}))if(isHex(c))next.overrides[ch]=c;
-      opt=next;applyOptions();
+      opt=readStyle(data.settings,[...$('mode').options].filter(o=>!o.disabled).map(o=>o.value));
+      if(!opt.press)$('layout').value='single';
+      applyOptions();
     }catch(error){opt=prev;applyOptions();warn(error);}
   };
 }
-function syncColours(){
-  syncFinish();
-  $('preset').value=Object.keys(sets).find(s=>keys.every((k,i)=>opt[k]===sets[s][i]))||'Custom';
-  $('stage').style.setProperty('--paper',opt.paper);
-  $('stage').style.setProperty('--caption',(opt.press && !fixedColours(opt) && opt.pressInk*opt.pressMix>.5)||rgb(opt.paper).reduce((a,b)=>a+b)>1.5?'#413a31':'#fff9ec');
-  $('chains').hidden=opt.mode!=='chains';
-  const ch=$('chain').value;
-  $('chroma').value=opt.overrides[ch]||opt[keys[Math.max(0,$('chain').selectedIndex)%3]];
+function styleData(o){
+  // Keep the active palette at the top level for older studio versions.
+  return {glint:1,settings:forPress(o)};
+}
+function readStyle(s,modes){
+  const next=defaults();
+  Object.assign(next,readFinish(s));
+  next.palettes=readPalettes(s);
+  for(const [key,,min,max,step] of numeric)if(Number.isFinite(s[key]))next[key]=+Math.max(min,Math.min(max,Math.round(s[key]/step)*step)).toFixed(3);
+  if(modes.includes(s.mode))next.mode=s.mode;
+  else if(modes.includes('reference'))next.mode='reference';
+  if(!s.palettes&&['element','pymol'].includes(s.mode))next.press=0;
+  for(const key of flags)if(typeof s[key]==='boolean')next[key]=s[key];
+  return next;
 }
 function sync(){
-  for(const k of keys)$(k).value=opt[k];
   for(const [key] of numeric){$(key).value=opt[key];$(key+'Val').value=opt[key];}
   for(const k of flags)$(k).checked=opt[k];
   $('mode').value=opt.mode;syncColours();
 }
 function applyOptions(){if(scene)reload();sync();}
+function refreshModel(){
+  if(model)renderer.load(model,opt,$('layout').value==='duet');
+  syncColours();wake();
+}
 function reload(){
   if(!scene)return;
-  model=filterAtoms(scene,opt);
+  if(!reference)model=filterAtoms(scene,opt);
   const old=$('chain').value;
   optionList($('chain'),model.chains);if(model.chains.includes(old))$('chain').value=old;
   $('name').textContent=scene.name;
-  $('meta').textContent=model.atoms.length.toLocaleString('en-US')+' atoms · '+model.chains.length+' chain'+(model.chains.length===1?'':'s')+(scene.state?' · State '+scene.state:'');
-  renderer.load(model,opt);syncColours();wake();
+  $('meta').textContent=model.atoms.length.toLocaleString('en-US')+' atoms'+(reference?' · Gallery': ' · '+model.chains.length+' chain'+(model.chains.length===1?'':'s'))+(scene.state?' · State '+scene.state:'');
+  refreshModel();
 }
 function setScene(input){
   if(!input.atoms.length||input.atoms.length>LIMIT)throw Error('Invalid atom count.');
   if(!input.atoms.every(a=>a.slice(0,3).every(x=>Number.isFinite(x)&&Math.abs(x)<1e7)))throw Error('Invalid coordinates.');
-  pause();opt.overrides=Object.create(null);
+  pause();
   try{filterAtoms(input,opt);}catch(e){for(const k of flags)opt[k]=true;}
   scene=input;
-  const noColour=!scene.atoms.some(a=>a[11]);
-  $('mode').querySelector('[value="pymol"]').disabled=noColour;
-  if(noColour&&opt.mode==='pymol')opt.mode='segments';
+  const colours=new Set();
+  for(const row of scene.atoms)if(row[11])colours.add(hex(row[11].map(v=>v/255)));
+  optionList($('original'),[...colours]);
+  updateGrouping(colours.size>0);
   reload();sync();resetView();
 }
 function resetView(){
   if(!scene)return;
   pause();response.clear();
   pose={view:scene.view||identity,x:0,y:0,yaw:0,pitch:0,zoom:1,lag:response.sample(0)};
+  if(reference)Object.assign(pose,frameModel(renderer.cloud,model.atoms.length,model.extent,scene.view,opt.radius));
   wake();
 }
 function lag(engine,t){
@@ -251,10 +246,7 @@ function tick(){
     pose=frameAt(basePose,time,$('track').value,response);
   }else pose.lag=lag(response,t);
   $('stage').classList.toggle('closeup',pose.zoom>1.22 || Math.abs(pose.x)>.25 || Math.abs(pose.y)>.25);
-  const c=$('canvas'),moving=playing||drag;
-  const ratio=Math.min(2,Math.max(moving?1:1.55,devicePixelRatio),(moving?1100:1750)/Math.max(c.clientWidth,c.clientHeight));
-  renderer.resize(Math.max(1,Math.round(c.clientWidth*ratio)),Math.max(1,Math.round(c.clientHeight*ratio)));
-  renderer.draw(pose,opt);$('zoom').textContent=Math.round(100*pose.zoom)+'%';
+  drawStage(playing||drag);$('zoom').textContent=Math.round(100*pose.zoom)+'%';
   if(playing||response.events.length)wake();
 }
 function zoom(f){
@@ -262,16 +254,16 @@ function zoom(f){
   pause();pose.zoom=Math.min(18,Math.max(.15,pose.zoom*f));wake();
 }
 function controlsForCanvas(){
-  const c=$('canvas');
+  const c=$('viewport');
   $('fit').onclick=resetView;$('in').onclick=()=>zoom(1.25);$('out').onclick=()=>zoom(.8);
   $('play').onclick=()=>playing?pause():start();
   $('track').onchange=()=>{if(playing)start();};
   $('drag').onclick=()=>{$('drag').setAttribute('aria-pressed',String(panMode=!panMode));};
   c.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0012));};
   c.oncontextmenu=e=>e.preventDefault();
-  c.ondblclick=resetView;
+  c.ondblclick=e=>{if(!e.target.closest('button'))resetView();};
   c.onpointerdown=e=>{
-    if(!pose||drag)return;
+    if(!pose||drag||e.target.closest('button'))return;
     pause();c.setPointerCapture(e.pointerId);
     drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:clock(),pan:e.shiftKey||e.button!==0||panMode};
   };
@@ -299,14 +291,12 @@ function controlsForCanvas(){
     }
   });
   new ResizeObserver(wake).observe(c);
-  c.addEventListener('webglcontextlost',()=>warn(Error('Graphics context lost. Reopen this file to restore the studio.')));
+  $('canvas').addEventListener('webglcontextlost',()=>warn(Error('Graphics context lost. Reopen this file to restore the studio.')));
 }
 function init(){
   mount();sync();
   renderer=new Renderer($('canvas'));controlsForCanvas();
-  const data=JSON.parse($('data').textContent);
-  if(data)setScene(data.pdb?{...parsePDB(data.pdb,data.name),view:data.view}:data);
-  else $('name').textContent='Open a PDB file';
+  mountSources();
   exportUI();
 }
 try{init();}catch(e){warn(e);console.error(e);}
@@ -326,6 +316,7 @@ function exportUI(){
   $('format').onchange=refresh;
   $('export').onclick=()=>{
     if(!pose){warn(Error('Open a structure first.'));return;}
+    $('exportTitle').textContent='Export '+['Glint','Riso','Raster'][opt.press];
     pause();refresh();dialog.showModal();
   };
   dialog.addEventListener('cancel',e=>{if(rendering){e.preventDefault();cancel=true;}});
@@ -336,7 +327,8 @@ function exportUI(){
     const controls=[...dialog.querySelectorAll('select,input')];
     controls.forEach(n=>n.disabled=true);
     const name=scene.name.replace(/[^a-zA-Z0-9_-]+/g,'-').slice(0,64)+'-glint'+['','-riso','-raster'][activePress(opt)];
-    const ratio=$('shape').value==='screen'?$('canvas').clientWidth/$('canvas').clientHeight:+$('shape').value;
+    const o=forPress(opt);
+    const ratio=$('shape').value==='screen'?($('layout').value==='single'?$('viewport').clientWidth/$('viewport').clientHeight:1):+$('shape').value;
     const L=+$('res').value,w=Math.max(1,Math.round(L*Math.min(ratio,1))),h=Math.max(1,Math.round(L/Math.max(ratio,1)));
     const zero=new Inertia().sample(0);
     $('render').textContent='Cancel';
@@ -349,16 +341,17 @@ function exportUI(){
       await step('Preparing…');
       renderer.resize(gif()?w*2:w,gif()?h*2:h);
       if(!gif()){
-        renderer.draw({...pose,lag:zero},opt,$('alpha').checked);
+        renderer.draw({...pose,lag:zero},o,$('alpha').checked);
         const blob=await new Promise(r=>renderer.canvas.toBlob(r,'image/png'));
         if(!blob)throw Error('PNG encoding failed.');
         if(!cancel)download(blob,name+'.png');
       }else{
         const fps=+$('fps').value,n=opt.period*fps,kind=$('track').value;
-        const movie=new GifLoop(w,h,keys.map(k=>opt[k]));
+        const exact=[...keys,...Object.values(paletteFields(o.press)).flat()];
+        const movie=new GifLoop(w,h,[...new Set(exact.map(k=>swatch(o,k)))]);
         for(let i=0;i<6;i++){
           await step('Palette '+(i+1)+' / 6');
-          renderer.draw(frameAt(pose,i*opt.period/6,kind,new Inertia()),opt);
+          renderer.draw(frameAt(pose,i*opt.period/6,kind,new Inertia()),o);
           movie.observe(halfSize(renderer.pixels(),w,h));
         }
         movie.prepare();
@@ -369,7 +362,7 @@ function exportUI(){
             const t=(i-1+j/5)/fps;
             engine.update(t,motion(t,kind,opt.period).v);
           }
-          renderer.draw(frameAt(pose,i/fps,kind,engine),opt);
+          renderer.draw(frameAt(pose,i/fps,kind,engine),o);
           movie.add(halfSize(renderer.pixels(),w,h),Math.round((i+1)*100/fps)-Math.round(i*100/fps));
         }
         download(movie.finish(),name+'.gif');

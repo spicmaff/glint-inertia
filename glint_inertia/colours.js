@@ -1,0 +1,202 @@
+// The transition colours for the Reef palette used in the two print finishes.
+// Other pigments fade towards a lighter version of the user's chosen colour.
+const reef = ['#e0b57c','#d85b35','#24786f'];
+const transition = ['#ffdb98','#f78961','#49aca0'];
+function transitionColour(key,i){
+  return key.toLowerCase()===reef[i]?rgb(transition[i]):rgb(key).map(v=>v+.36*(1-v));
+}
+
+const sets={
+  'Glint Pixel':['#e0b57c','#d85b35','#24786f','#211c17','#ffbf43','#fbf8ef'],
+  'Indigo':['#d0cded','#515eb1','#e68360','#13172c','#efbe4b','#f2f1f8'],
+  'Jade':['#dbdbad','#87ba88','#195758','#102929','#ffb673','#f4f4e9'],
+  'Oxide':['#d1a493','#ae4240','#444e70','#231f29','#fbc796','#f5ede6'],
+  'Night print':['#ebc789','#c47584','#439a9f','#211c33','#ffe798','#142328'],
+  'Graphite':['#d8d6cc','#999994','#565e5e','#181a18','#d8cc99','#faf9f4']
+};
+const labels={sand:'I',coral:'II',teal:'III',ink:'Outline',gold:'Foil',paper:'Paper'};
+const keys=Object.keys(labels);
+
+// Store only explicit overrides. Keep the original shader's precision until
+// the user edits a swatch, including the fractional values between 8-bit codes.
+const stock={
+  cream:[1,.945,.812], shadeTint:[.52,.46,.44], warmth:[.05,.024,0],
+  risoA:[.108,.203,.70], risoB:[1,.165,.485], risoSheet:[.978,.947,.877],
+  screenA:[.21,.105,.03], screenB:[.01,.21,.115],
+  keyInk:[.05,.041,.032], rasterSheet:[.996,.775,.015], disc:[.994,.971,.865],
+  litPaper:[1,.982,.87], glossTint:[1,.815,.32], glossCore:[1,.982,.866]
+};
+const fades=['fade0','fade1','fade2'];
+const isHex=s=>typeof s==='string'&&/^#[a-f0-9]{6}$/i.test(s);
+function readMap(input){
+  const out=Object.create(null);
+  for(const [k,v] of Object.entries(input||{}))if(isHex(v))out[k]=v.toLowerCase();
+  return out;
+}
+function readPalette(s){
+  const o=s&&typeof s==='object'?s:{};
+  const colours=Object.fromEntries(keys.map((k,i)=>[k,isHex(o[k])?o[k].toLowerCase():sets['Glint Pixel'][i]]));
+  const paint={};
+  for(const k of [...Object.keys(stock),...fades,'background']){
+    if(isHex(o.paint?.[k]))paint[k]=o.paint[k].toLowerCase();
+  }
+  return {...colours,paint,showDisc:o.showDisc!==false,showGrain:o.showGrain!==false,
+          overrides:readMap(o.overrides),remap:readMap(o.remap)};
+}
+function readPalettes(s){
+  // Legacy styles use one flat palette. Each finish gets an independent copy.
+  return [0,1,2].map(i=>readPalette(s.palettes?.[i]??s));
+}
+function forPress(o,press=o.press){
+  return {...o,...o.palettes[press],press};
+}
+function transitionRGB(o,i){
+  const key=o[keys[i]];
+  if(!o.press)return rgb(o[keys[(i+1)%3]]);
+  return transitionColour(key,i);
+}
+function paperRGB(o){
+  if(o.paint.background)return rgb(o.paint.background);
+  const p=rgb(o.paper);
+  if(!o.press)return p;
+  const sheet=o.press===1?'risoSheet':'rasterSheet';
+  const base=o.paint[sheet]?rgb(o.paint[sheet]):stock[sheet];
+  return p.map((v,i)=>v+(base[i]-v)*o.pressInk*o.pressMix);
+}
+function swatch(o,k){
+  if(k==='background')return hex(paperRGB(o));
+  if(keys.includes(k))return o[k];
+  if(o.paint[k])return o.paint[k];
+  if(fades.includes(k))return hex(transitionRGB(o,fades.indexOf(k)));
+  return hex(stock[k]);
+}
+function applyColours(gl,u,o){
+  const paint=o.paint;
+  for(const k of keys)gl.uniform3fv(u[k],rgb(o[k]));
+  for(const k of Object.keys(stock))gl.uniform3fv(u[k],paint[k]?rgb(paint[k]):stock[k]);
+  gl.uniform3fv(u.background,paperRGB(o));
+  gl.uniform1i(u.customBackground,!!paint.background);
+  gl.uniform1i(u.customDisc,!!paint.disc);
+  gl.uniform1i(u.showDisc,o.showDisc);
+  gl.uniform1i(u.showGrain,o.showGrain);
+  gl.uniform3iv(u.fadeOverride,fades.map(k=>+!!paint[k]));
+  for(const [i,k] of fades.entries()){
+    const fade=paint[k]?rgb(paint[k]):transitionRGB(o,i);
+    gl.uniform3fv(u[k],fade);
+    if(o.press){
+      gl.uniform3fv(u['lab'+i],okLab(rgb(o[keys[i]])));
+      gl.uniform4fv(u['pearl'+i],[...okLab(fade),.72]);
+    }
+  }
+}
+
+const paintLabels={
+  background:'Background',disc:'Circle',cream:'Highlights',shadeTint:'Shadows',warmth:'Warmth',
+  fade0:'I',fade1:'II',fade2:'III',glossTint:'Glint',glossCore:'Glint core',
+  risoA:'Ink A',risoB:'Ink B',risoSheet:'Stock',screenA:'Screen A',screenB:'Screen B',
+  keyInk:'Dot ink',rasterSheet:'Stock',litPaper:'Light paper'
+};
+function paletteFields(press){
+  return {
+    printInks:[[],['risoA','risoB','risoSheet'],['keyInk','rasterSheet','litPaper']][press],
+    backdrop:press===2?['background','disc']:['background'],
+    transitions:fades,
+    details:['cream','shadeTint','warmth',...(press?['glossTint','glossCore']:[]),
+             ...(press===1?['screenA','screenB']:[])]
+  };
+}
+function mountSwatch(group,k,title){
+  const base=keys.includes(k);
+  const label=document.createElement(base?'label':'div'),c=document.createElement('input');
+  label.className='swatch';
+  c.type='color';c.id=k;c.title=title;c.setAttribute('aria-label',title);
+  label.append(c,title);$(group).append(label);
+  function edit(value){
+    const row=opt.palettes[opt.press];
+    if(base)row[k]=value;
+    else row.paint[k]=value;
+    syncColours();wake();
+  }
+  c.oninput=()=>edit(c.value);
+  if(!base){
+    const input=document.createElement('input');
+    input.type='text';input.id=k+'Hex';input.maxLength=7;
+    input.pattern='#?[a-fA-F0-9]{6}';input.spellcheck=false;
+    input.setAttribute('aria-label',title+' hex');
+    input.onfocus=()=>input.select();
+    input.onchange=()=>{
+      const v='#'+input.value.trim().replace(/^#/,'').toLowerCase();
+      if(isHex(v))edit(v);
+      input.value=c.value;
+    };
+    input.onkeydown=e=>{
+      if(e.key==='Escape')input.value=c.value;
+      if(e.key==='Escape'||e.key==='Enter'){e.preventDefault();input.blur();}
+    };
+    label.append(input);
+  }
+}
+function mountPalette(){
+  optionList($('preset'),[...Object.keys(sets),'Custom']);
+  $('preset').lastElementChild.disabled=true;
+  $('preset').onchange=()=>{
+    keys.forEach((key,i)=>opt.palettes[opt.press][key]=sets[$('preset').value][i]);
+    syncColours();wake();
+  };
+  for(const key of keys)mountSwatch('palette',key,labels[key]);
+  for(const p of [0,1,2]){
+    for(const [group,list] of Object.entries(paletteFields(p))){
+      for(const k of list)if(!$(k))mountSwatch(group,k,paintLabels[k]);
+    }
+  }
+  $('autoFade').onclick=()=>{
+    for(const k of fades)delete opt.palettes[opt.press].paint[k];
+    syncColours();wake();
+  };
+  $('autoPaper').onclick=()=>{
+    const row=opt.palettes[opt.press];
+    delete row.paint.background;delete row.paint.disc;row.showDisc=row.showGrain=true;
+    syncColours();wake();
+  };
+  $('clearPalette').onclick=()=>{
+    opt.palettes[opt.press]=readPalette();applyOptions();
+  };
+  for(const k of ['showDisc','showGrain'])$(k).onchange=()=>{
+    opt.palettes[opt.press][k]=$(k).checked;syncColours();wake();
+  };
+  for(const [id,picker,remove,map] of [['chain','chroma','unset','overrides'],['original','replace','undo','remap']]){
+    $(id).onchange=syncColours;
+    $(picker).oninput=()=>{
+      opt.palettes[opt.press][map][$(id).value]=$(picker).value;
+      refreshModel();
+    };
+    $(remove).onclick=()=>{delete opt.palettes[opt.press][map][$(id).value];refreshModel();};
+  }
+}
+function syncColours(){
+  syncFinish();
+  const o=forPress(opt);
+  for(const k of keys)$(k).value=o[k];
+  $('preset').value=Object.keys(sets).find(s=>keys.every((k,i)=>o[k]===sets[s][i]))||'Custom';
+  const fields=paletteFields(o.press),visible=Object.values(fields).flat();
+  $('printInks').hidden=!o.press;
+  for(const k of Object.keys(paintLabels)){
+    $(k).parentNode.hidden=!visible.includes(k);
+    if(!visible.includes(k))continue;
+    const value=swatch(o,k);
+    $(k).value=value;
+    if(document.activeElement!==$(k+'Hex'))$(k+'Hex').value=value;
+  }
+  $('autoFade').textContent=fades.some(k=>o.paint[k])?'Restore auto':'Auto';
+  $('paperOptions').hidden=o.press!==2;
+  for(const k of ['showDisc','showGrain'])$(k).checked=o[k];
+  for(const k of ['disc','discHex'])$(k).disabled=!o.showDisc;
+  const page=paperRGB(o);
+  $('stage').style.setProperty('--paper',hex(page));
+  $('stage').style.setProperty('--caption',page[0]*.299+page[1]*.587+page[2]*.114>.54?'#302a25':'#fff9ec');
+  $('chains').hidden=o.mode!=='chains';
+  $('imports').hidden=o.mode!=='pymol';
+  $('chroma').value=o.overrides[$('chain').value]||o[keys[Math.max(0,$('chain').selectedIndex)%3]];
+  const orig=$('original').value;
+  $('replace').value=o.remap[orig]||orig||'#000000';
+}

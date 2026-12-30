@@ -5,9 +5,9 @@ const assert = require('node:assert/strict');
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 const core = name => read('downloads/'+name+'.html').split('<script>\n')[1].split('</script>')[0];
 const studio = new Function(core('Glint-Inertia').split('try{init();}')[0] +
-    ';return {defaults, readFinish, activePress, lightStrength, lightForward, lightNet}')();
-const viewer = new Function(core('Glint-360').split('const duration=8, tabs=')[0] +
-    ';return {readReference, printProfile, atomData, frameModel, lightTexture, orientation, highlight, okLab, rgb}')();
+    ';return {defaults, readFinish, activePress, lightStrength, lightForward, lightNet, readStyle, forPress, styleData, paneOptions, swatch, applyColours, paletteFields, stock, rgb, transitionRGB, okLab}')();
+const viewer = new Function(core('Glint-360').split('try{init();}')[0] +
+    ';return {readReference, printProfile, atomData, frameModel, lightTexture, orientation, okLab, rgb}')();
 const db = JSON.parse(read('examples/orbit/structures.json'));
 assert.equal(db.length,28);
 const config = studio.defaults();
@@ -21,8 +21,8 @@ assert.deepEqual(studio.readFinish(JSON.parse(JSON.stringify(style))),
                  {press:2,rasterLight:2,autoML:true,lighting:.65,pressMix:.87,pressDots:1,pressInk:1});
 assert.equal(studio.activePress(style),2);
 assert.equal(studio.activePress({...style,pressMix:0}),0);
-assert.equal(studio.activePress({...style,mode:'pymol'}),0);
-assert.equal(studio.activePress({...style,mode:'element'}),0);
+assert.equal(studio.activePress({...style,mode:'pymol'}),2);
+assert.equal(studio.activePress({...style,mode:'element'}),2);
 assert.equal(studio.readFinish({press:9}).press,0);
 assert.equal(studio.readFinish({lighting:4}).lighting,1);
 assert.equal(studio.readFinish({pressDots:-5}).pressDots,.45);
@@ -57,3 +57,44 @@ if(process.argv.includes('--trained')){
   console.log('JS vs NumPy maximum error',error);
 }
 console.log('28 full orbits, view-dependent light, model size and style compatibility passed.');
+
+// Independently editable print palettes in single, comparison and ML views.
+const custom=studio.defaults(),modes=['reference','segments','chains','element','pymol'];
+for(const p of [0,1,2]){
+  const o=studio.forPress(custom,p);
+  for(const [i,k] of ['sand','coral','teal'].entries()){
+    if(p)assert.deepEqual([...studio.okLab(studio.transitionRGB(o,i)),.72],[...studio.okLab(studio.rgb(['#ffdb98','#f78961','#49aca0'][i])),.72]);
+  }
+  custom.palettes[p].sand=['#353055','#aabbcc','#facade'][p];
+  for(const k of Object.values(studio.paletteFields(p)).flat()){
+    custom.palettes[p].paint[k]=['#112233','#0abbcb','#ff3344'][p];
+  }
+}
+custom.palettes[2].showDisc=false;
+custom.palettes[2].showGrain=false;
+custom.palettes[2].remap['#000000']='#ffffff';
+custom.palettes[1].overrides.A='#654321';
+custom.press=2;
+const stored=JSON.parse(JSON.stringify(studio.styleData(custom))).settings;
+assert.deepEqual(studio.readStyle(stored,modes),custom);
+const [a,b]=studio.paneOptions(custom,'duet');
+assert.equal(studio.swatch(a,'background'),'#0abbcb');
+assert.equal(studio.swatch(b,'background'),'#ff3344');
+const [unlit,lit]=studio.paneOptions(custom,'light');
+assert.equal(unlit.autoML,false);
+assert.deepEqual({...unlit,autoML:true},lit);
+assert.deepEqual(studio.paneOptions(custom,'single'),[lit]);
+const legacy=studio.readStyle({sand:'#112233',mode:'element',press:1},modes);
+assert.equal(legacy.press,0);
+legacy.palettes[0].sand='#000000';
+assert.equal(legacy.palettes[1].sand,'#112233');
+assert.equal(studio.readStyle({palettes:[{paint:{background:'bad'}}]},modes).palettes[0].paint.background,undefined);
+for(const p of [0,1,2]){
+  const uniforms={},put=(key,value)=>{uniforms[key]=value;};
+  studio.applyColours({uniform1i:put,uniform3fv:put,uniform3iv:put,uniform4fv:put},
+      new Proxy({},{get:(_,key)=>key}),studio.forPress(custom,p));
+  assert.deepEqual(uniforms.fadeOverride,[1,1,1]);
+  assert.deepEqual(uniforms.background,studio.rgb(custom.palettes[p].paint.background));
+  for(const key of Object.keys(custom.palettes[p].paint))assert.deepEqual(uniforms[key],uniforms.background);
+}
+console.log('All palette fields, style round trips, legacy imports and split views passed.');

@@ -1,6 +1,6 @@
 # Rotation gallery
 
-[Download the comparison](../../downloads/Glint-360.html) using **Download raw file**. It works offline and uses the plugin's shader, motion and lighting code. The comparison uses one fixed reference view per entry. A full turn takes eight seconds with brief stops at 180° and 360°. The camera fits the projected radii over the entire orbit. The scale varies between structures.
+[Download the comparison](../../downloads/Glint-360.html) using **Download raw file**. It opens the same offline studio as the PyMOL plugin with the Riso and Raster prints side by side. Switch to **Single** for Glint. In **ML off / on**, the two panes use the same colours. Changing a palette affects all entries for that finish. The comparison uses one fixed reference view per entry. A full turn takes eight seconds with brief stops at 180° and 360°. The camera fits the projected radii over the entire orbit. The scale varies between structures.
 
 [structures.json](structures.json) contains derived display coordinates from the PDB entries below. For multi-model entries this gallery uses one reference conformer. A row is one displayed residue with a pigment index followed by repeated groups of element symbol and XYZ coordinates in thousandths of an ångström. The stored groups are for illustration. Consult the linked entries for the original coordinates, authors, assemblies, sequences and citations.
 

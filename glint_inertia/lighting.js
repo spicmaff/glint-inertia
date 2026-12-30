@@ -80,15 +80,6 @@ function okLab(c){
   return [.21045426*l+.79361779*m-.00407205*s,1.9779985*l-2.4285922*m+.4505937*s,.025904*l+.78277177*m-.80867577*s];
 }
 
-// The transition colours for the Reef palette used in the two print finishes.
-// Other pigments fade towards a lighter version of the user's chosen colour.
-const reef = ['#e0b57c','#d85b35','#24786f'];
-const transition = ['#ffdb98','#f78961','#49aca0'];
-function highlight(key, index){
-  const c=key.toLowerCase()===reef[index] ? rgb(transition[index]) : rgb(key).map(x=>x+.36*(1-x));
-  return [...okLab(c),.72];
-}
-
 function lightStrength(count){
   return count>5000 ? .49 : count<500 ? .27 : .38;
 }

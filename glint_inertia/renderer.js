@@ -1,8 +1,7 @@
 function finishDefaults(){
   return {press:0,pressMix:.87,pressDots:1,pressInk:1,rasterLight:2,lighting:null,autoML:true};
 }
-function fixedColours(o){return o.mode==='element'||o.mode==='pymol';}
-function activePress(o){return o.pressMix>0 && !fixedColours(o) ? o.press : 0;}
+function activePress(o){return o.pressMix>0 ? o.press : 0;}
 
 function printProfile(n){
   return {
@@ -59,11 +58,25 @@ class Renderer{
       return t;
     });
   }
-  load(model,opt){
-    const gl=this.gl,data=atomData(model,opt);
-    this.model=model;this.cloud=data;this.lightKey=null;
-    gl.activeTexture(gl.TEXTURE0);
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,1024,data.length/4096,0,gl.RGBA,gl.FLOAT,data);
+  load(model,opt,pair=false){
+    const gl=this.gl;
+    this.model=model;this.lightKey=null;
+    this.variants=new Map();
+    const colourMap=opt.mode==='chains'?'overrides':opt.mode==='pymol'?'remap':null;
+    const split=pair&&colourMap&&[1,2].some(i=>Object.keys(opt.palettes[i][colourMap]).length);
+    // Only per-atom overrides need two buffers. Ordinary palettes use uniforms.
+    for(const press of split?[1,2]:[opt.press]){
+      const data=atomData(model,forPress(opt,press));
+      let tex=this.tex[0];
+      if(this.variants.size){
+        if(!this.variant)this.variant=gl.createTexture();
+        tex=this.variant;
+      }else this.cloud=data;
+      this.variants.set(press,tex);
+      gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);
+      for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.NEAREST);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,1024,data.length/4096,0,gl.RGBA,gl.FLOAT,data);
+    }
   }
   resize(w,h){
     const gl=this.gl,c=this.canvas;
@@ -84,9 +97,13 @@ class Renderer{
   draw(p,o,transparent=false){
     const gl=this.gl, w=this.w,h=this.h, side=Math.min(w,h);
     const extent=this.model.extent;
+    if(this.variants.size>1){
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D,this.variants.get(o.press));
+    }
     const scale=.417*side*p.zoom/extent;
     const rot=orientation(p.view,p.yaw,p.pitch);
-    // A zero mix and fixed element/PyMOL colours retain the original renderer.
+    // A zero mix keeps the original print path.
     const press=activePress(o);
     for(const pass of [this.depth,this.print]){
       gl.useProgram(pass.p);
@@ -106,12 +123,7 @@ class Renderer{
         gl.uniform1f(u.pressDots,o.pressDots);
         gl.uniform1f(u.pressInk,o.pressInk);
         gl.uniform1i(u.rasterLight,o.rasterLight);
-        if(press){
-          for(const [i,key] of ['sand','coral','teal'].entries()){
-            gl.uniform3fv(u['lab'+i],okLab(rgb(o[key])));
-            gl.uniform4fv(u['pearl'+i],highlight(o[key],i));
-          }
-        }
+        applyColours(gl,u,o);
         gl.uniform1i(u.lightMap,3);
         const power=press && o.autoML ? (o.lighting ?? lightStrength(this.model.atoms.length)) : 0;
         gl.uniform1f(u.neuralLight,power);
@@ -126,7 +138,6 @@ class Renderer{
         }
         gl.uniform1i(u.ids,1);gl.uniform1i(u.depthMap,2);
         for(const [i,name] of ['gridLag','inkLag','fineLag','etchLag'].entries())gl.uniform4fv(u[name],p.lag[i]);
-        for(const key of ['sand','coral','teal','paper','ink','gold'])gl.uniform3fv(u[key],rgb(o[key]));
         for(const key of ['contrast','relief','squares','size','ghost','line','pixel','strength','strain','flow'])gl.uniform1f(u[key],o[key]);
         gl.uniform1f(u.angle,p.yaw+p.pitch*.74);
         gl.uniform1f(u.bgAlpha,transparent?0:1);

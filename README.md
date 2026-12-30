@@ -67,11 +67,20 @@ Both routes run locally in a **WebGL 2** browser. The plugin requires PyMOL with
 
 [![One full GFP view with indigo and rose inks on the left and a black screen on yellow paper on the right](docs/finishes.jpg)](downloads/Glint-360.html)
 
-[Open the offline comparison file](downloads/Glint-360.html) and choose **Download raw file**. Open the saved HTML in a WebGL 2 browser. It contains [28 structures](examples/orbit/README.md). Each pair shares one camera throughout a full turn. The viewer controls are in Russian. **Два стиля** compares finishes. The two **Свет ML** tabs compare the same finish with ordinary lighting on the left and adjustable neural lighting on the right. Drag either view to pause and rotate both.
+The plugin, the [standalone studio](downloads/Glint-Inertia.html) and the [comparison shortcut](downloads/Glint-360.html) use the same editor. The first two open in **Glint**. The comparison starts with **Riso + Raster**. Use **Download raw file** on GitHub and open the saved HTML in a WebGL 2 browser.
 
-In the regular studio and PyMOL snapshots, **Appearance → Glint** keeps the original print and existing styles. Select **+ Riso** for offset indigo and rose screens or **+ Raster** for a black screen on yellow. **Paper** lightens the print by shrinking the dots. **Matte** removes the highlight and **Gloss** draws a warm reflection. **Use gallery settings** restores the Reef palette and detail settings for the current atom count. The current view and colour grouping stay in place. Element and PyMOL colours pause the print finish.
+Choose the current structure or one of [28 gallery entries](examples/orbit/README.md) at the top. Arrow buttons step through the examples. **Open PDB** keeps the original scene available in the list. The PyMOL menu also offers **Gallery · 28 proteins** without a selection.
 
-**ML lighting** adjusts brightness from a 48 × 48 depth and coverage map. The model runs offline when the view changes. Colour choices, dots and motion are procedural. [Model, training and validation](training/README.md)
+| Control | Effect |
+| --- | --- |
+| **View** | **Single** shows one finish. **Riso + Raster** shares one camera between prints. Click a title to edit that side. **ML off / on** compares one print with and without the lighting correction. |
+| **Glint**, **+ Riso**, **+ Raster** | Each finish keeps its own colours when you switch proteins. The defaults are the original Glint pigments, indigo and rose Riso, and a dark Raster screen on yellow. |
+| **Palette** | Six starting palettes. The first three swatches set pigments, the others set outlines, foil and paper. **Transitions & light** controls the three transition colours, shadows, highlights and finish-specific tints. **Auto** restores automatic transitions. |
+| **Inks and background** | Edit either Riso ink or the Raster dot ink, stock and lit paper. **Background** overrides the colour outside the molecule. **Auto background** restores the paper mix. Raster also has a separately tinted circle and two switches for the circle and grain. Turn both off for a flat background. |
+| **Highlights** in Raster | **Paper** shrinks dots, **Matte** removes the glint and **Gloss** adds a reflection. |
+| **Save style / Load style** | One JSON stores all three palettes. Older styles supply the starting colours for each. **Reset colours** affects only the selected finish. **Reset all** restores all three. Export uses the selected finish, including in comparison view. |
+
+**Use gallery settings** restores the selected palette and size-dependent print settings. **ML lighting** runs locally in Riso and Raster. It adjusts brightness from a 48 × 48 depth and coverage map. The renderer controls pigment, dots and motion. [Model, training and validation](training/README.md)
 
 ## Inside the studio
 
@@ -92,7 +101,7 @@ Inertia responds to **acceleration**. A steady orbit produces no new impulses. T
 <details>
 <summary><strong>Palette, print and motion settings</strong></summary>
 
-- **Palette** offers six starting points. Edit three pigments, ink, foil and paper. Colour by sequence, spatial patches, chains, element groups (C, O, other), a single pigment or imported PyMOL colours.
+- **Colour by** offers sequence bands, spatial patches, chains, element groups (C, O, other), one pigment and imported PyMOL colours. In PyMOL mode select a source colour to remap it. The example set provides fixed gallery groups instead of chain names and imported colours.
 - **Print** adjusts atom radius, contour weight, fine lines, relief, contrast and pigment crossover. Set **Pigment** to zero in single-pigment mode for a uniform hue.
 - **Pixel & squares** sets cell size, pixelation, density and square size. The shader checks atom identity before sampling a cell so colours stay within each atom.
 - **Inertia** controls response, grid delay, compression, pigment and line delays, and loop duration from 4 to 18 seconds.
@@ -112,7 +121,7 @@ glint (chain A or chain B) and polymer.protein
 glint all, 1, my-print.html, 0
 ```
 
-The arguments are selection (default `enabled`), state (default `-1` for current), optional new HTML filename and launch (1 or 0). The last command saves a portable snapshot of state 1 without opening a browser. Existing files are never overwritten.
+The arguments are selection (default `enabled`), state (default `-1` for current), optional new HTML filename and launch (1 or 0). The last command saves a portable snapshot of state 1 without opening a browser. Existing files are never overwritten. The optional fifth argument controls the bundled examples. Use `glint all, 1, compact.html, 0, 0` for a smaller scene without the gallery.
 
 The plugin copies the camera rotation and recentres the selected atoms. Rerun the command to refresh the snapshot after changing the structure or state. The original PyMOL scene remains unchanged.
 

@@ -35,4 +35,5 @@ class GalleryTests(unittest.TestCase):
                 self.assertEqual(a.namelist(), b.namelist())
                 for name in a.namelist():
                     self.assertEqual(a.read(name), b.read(name))
-                    self.assertEqual(a.read(name), (ROOT/name).read_bytes())
+                    source = 'examples/orbit/structures.json' if name == 'glint_inertia/gallery.json' else name
+                    self.assertEqual(a.read(name), (ROOT/source).read_bytes())

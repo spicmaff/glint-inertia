@@ -5,14 +5,26 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-STUDIO = """
+COMMON = """
   if (!$('alert').hidden) throw Error($('alert').textContent);
+  pause();
   const draw=()=>{
     renderer.resize(256,256);
-    renderer.draw(pose,opt);
+    renderer.draw(pose,forPress(opt));
     return renderer.pixels();
   };
   const same=(a,b)=>a.every((v,i)=>v===b[i]);
+  const change=(key,value)=>{
+    $(key).value=value;
+    $(key).dispatchEvent(new Event('change'));
+  };
+  const edit=(key,value)=>{
+    $(key).value=value;
+    $(key).dispatchEvent(new Event('input'));
+  };
+  if (document.documentElement.scrollWidth>innerWidth) throw Error('Horizontal overflow');
+"""
+STUDIO = COMMON + """
   const original=draw();
   $('fxRiso').click();
   $('matchGallery').click();
@@ -20,37 +32,77 @@ STUDIO = """
   $('autoML').click();
   if (same(riso,draw())) throw Error('Riso ML toggle');
   $('autoML').click();
+  edit('risoA','#0fd312');
+  if (same(riso,draw())) throw Error('Riso ink');
   $('fxRaster').click();
   const paper=draw();
   if (same(original,riso)||same(riso,paper)||opt.rasterLight!==2) throw Error('Finish selection');
   $('autoML').click();
   if (same(paper,draw())) throw Error('Raster ML toggle');
+  $('autoML').click();
+  edit('keyInk','#449922');
+  if (same(paper,draw())) throw Error('Raster ink');
+  for(const name of finishes){
+    $(name).click();
+    if(opt.press===2){$('showDisc').click();$('showGrain').click();}
+    change('backgroundHex','123456');
+    if (!same(draw().slice(0,4),[18,52,86,255]))throw Error('Background '+name);
+    $('autoPaper').click();
+    if (same(draw().slice(0,4),[18,52,86,255]))throw Error('Auto '+name);
+  }
+  $('fxRiso').click();
+  if($('risoA').value!=='#0fd312')throw Error('Lost Riso ink');
+  edit('line','1.45');
+  change('protein','1');
+  edit('line','1.30');
+  $('prev').click();
+  if(opt.line!==1.30)throw Error('Gallery detail override');
+  change('protein','initial');
+  if(opt.line!==1.45||$('risoA').value!=='#0fd312'||model.atoms.length!==1771)throw Error('Source change');
+  change('mode','element');
+  if(activePress(opt)!==1)throw Error('Element finish');
+  change('mode','chains');
+  edit('chroma','#2288cc');
+  change('layout','duet');
+  drawStage(false);
+  if(renderer.variants.size!==2)throw Error('Per-mode chain colours');
+  change('layout','single');
+  change('mode','segments');
   opt.pressMix=0;
   const off=draw();
   opt.press=0;
   if (!same(draw(),off)) throw Error('Mix zero');
 """
-VIEWER = """
-  if (!$('error').hidden) throw Error($('error').textContent);
-  $('riso').click();
-  $('angle').value='123';
-  $('angle').oninput({target:$('angle')});
-  drawPair(0);
-  if (!$('error').hidden) throw Error($('error').textContent);
-  const read=i=>ctx[i].getImageData(0,0,pads[i].width,pads[i].height).data;
-  const equal=()=>{const a=read(0),b=read(1);return a.every((x,k)=>x===b[k]);};
-  if (equal()) throw Error('No ML difference');
-  $('power').oninput({target:{value:'0'}});
-  drawPair(0);
-  if (!equal()) throw Error('Zero strength mismatch');
-  $('raster').click();
-  $('reset').click();
-  drawPair(0);
-  if (equal() || $('degrees').textContent!=='123°') throw Error('Angle or lighting');
-  $('both').click();
+VIEWER = COMMON + """
+  if($('layout').value!=='duet'||!reference)throw Error('Gallery startup');
+  const read=id=>{
+    const c=$(id);
+    return c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+  };
+  edit('angle','123');
+  drawStage(false);
+  const a=read('left'),b=read('right');
+  if(same(a,b))throw Error('Two styles');
+  $('pane1').click();
+  edit('disc','#3311bb');edit('background','#123456');
+  drawStage(false);
+  if(!same(a,read('left'))||same(b,read('right')))throw Error('Editing wrong pane');
   $('next').click();
-  drawPair(0);
-  if (equal() || slot!==1) throw Error('Comparison');
+  if($('disc').value!=='#3311bb'||$('protein').value!=='1')throw Error('Lost palette');
+  $('prev').click();edit('angle','123');
+  change('layout','light');
+  for(const finish of ['fxRaster','fxRiso']){
+    $(finish).click();
+    $('autoPower').click();drawStage(false);
+    if(same(read('left'),read('right')))throw Error('No ML difference');
+    edit('lighting','0');drawStage(false);
+    if(!same(read('left'),read('right')))throw Error('Zero strength mismatch');
+  }
+  if($('degrees').value!=='123°')throw Error('Camera changed');
+  $('fxOriginal').click();
+  if($('layout').value!=='single')throw Error('Glint switch');
+  drawStage(false);
+  if(renderer.gl.getError())throw Error('GL error');
 """
 
 
@@ -61,7 +113,7 @@ def check(browser, folder, name, test):
     """ + test + """
       document.body.textContent='GLINT_PASS';
     } catch (e) {
-      document.body.textContent='GLINT_FAIL '+e.message;
+      document.body.textContent='GLINT_FAIL '+e.message+' '+e.stack;
     }
     </script>"""
     path = folder / name

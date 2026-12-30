@@ -1,4 +1,4 @@
-// GIF89a. One weighted median-cut palette for the loop, including six exact
+// GIF89a. One weighted median-cut palette for the loop, including selected exact
 // swatches. No frame-to-frame dithering. Readback from WebGL is bottom-up.
 class GifLoop{
   constructor(w,h,swatches){
