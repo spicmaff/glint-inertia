@@ -43,12 +43,18 @@ class FinishTests(unittest.TestCase):
         presets = (ROOT / 'glint_inertia' / 'presets.json').read_text('utf-8')
         entries = json.loads(presets)
         self.assertEqual([x['id'] for x in entries], [f'{i:02}' for i in range(1, 37)])
+        ribbon = (ROOT / 'glint_inertia' / 'ribbon-presets.json').read_text('utf-8')
+        self.assertEqual([x['title'] for x in json.loads(ribbon)],
+                         ['Кобальт', 'Гранат', 'Лишайник', 'Перламутр', 'Прилив', 'Закат'])
         for name in ('Glint-Inertia.html', 'Glint-360.html'):
             page = (ROOT / 'downloads' / name).read_text('utf-8')
             self.assertEqual(page.count('id="stylePreset"'), 1)
             self.assertEqual(page.count(presets), 1)
+            self.assertEqual(page.count('id="ribbonStyle"'), 1)
+            self.assertEqual(page.count(ribbon), 1)
         with ZipFile(ROOT / 'downloads' / 'glint-inertia.zip') as archive:
             self.assertEqual(archive.read('glint_inertia/presets.json').decode('utf-8'), presets)
+            self.assertEqual(archive.read('glint_inertia/ribbon-presets.json').decode('utf-8'), ribbon)
             self.assertIn('glint_inertia/presets.js', archive.namelist())
 
     def test_installed_plugin(self):
@@ -90,6 +96,7 @@ class FinishTests(unittest.TestCase):
             self.assertEqual(payload(compact, 'library'), [])
             for rendered in (html, compact):
                 self.assertIn((ROOT / 'glint_inertia' / 'presets.json').read_text('utf-8'), rendered)
+                self.assertIn((ROOT / 'glint_inertia' / 'ribbon-presets.json').read_text('utf-8'), rendered)
             self.assertEqual(payload(compact), payload(html))
             examples = d / 'examples.html'
             registered['glint']('', -1, str(examples), 0)

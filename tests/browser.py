@@ -26,6 +26,8 @@ COMMON = """
 """
 STUDIO = COMMON + """
   const picker=$('stylePreset');
+  const ribbon=$('ribbonStyle');
+  if(ribbon.offsetWidth)throw Error('Ribbon styles outside Ribbon');
   if (picker.querySelectorAll('optgroup').length!==3||picker.options.length!==37)throw Error('Style list');
   if(opt.press!==0||picker.value!=='')throw Error('Changed startup style');
   const original=draw();
@@ -103,6 +105,29 @@ STUDIO = COMMON + """
   const copper=draw();
   if(opt.press!==3||opt.ligands!=='copper'||same(original,copper))throw Error('Ribbon startup');
   if(!renderer.ribbon.body||renderer.ribbon.total===renderer.ribbon.body)throw Error('Missing CRO');
+  if(!ribbon.offsetWidth||picker.offsetWidth||ribbon.value!=='default'||ribbon.options.length!==8)
+    throw Error('Ribbon style list');
+  const paints=new Set(),backbone=renderer.ribbon.model;
+  for(const entry of ribbonPresets){
+    change('ribbonStyle',entry.id);
+    const rgba=draw();
+    if(ribbon.value!==entry.id||$('ligands').value!==entry.ligands||
+       $('background').value!==entry.paint.background||renderer.ribbon.model!==backbone)
+      throw Error('Ribbon style '+entry.title);
+    paints.add(rgba.reduce((h,v)=>Math.imul(h^v,16777619),2166136261));
+  }
+  if(paints.size!==6)throw Error('Duplicate Ribbon styles');
+  edit('sand','#123456');
+  if(ribbon.value!=='')throw Error('Ribbon custom colour');
+  change('ribbonStyle','05');
+  const tide=draw();
+  $('fxRiso').click();$('fxRibbon').click();
+  if(ribbon.value!=='05'||!same(tide,draw()))throw Error('Lost Ribbon style');
+  change('ribbonStyle','default');
+  if(!same(copper,draw()))throw Error('Original Ribbon colours');
+  change('ribbonStyle','02');$('clearPalette').click();
+  if(ribbon.value!=='default'||opt.ligands!=='copper'||!same(copper,draw()))
+    throw Error('Ribbon reset');
   change('ligands','jade');
   const jade=draw();
   if(same(jade,copper))throw Error('Jade');
@@ -129,8 +154,9 @@ VIEWER = COMMON + """
   edit('angle','0');
   change('ligands','hidden');
   if(same(copper,draw()))throw Error('Heme not hidden');
+  change('ribbonStyle','02');
   change('protein','23');
-  if(opt.ligands!=='hidden')throw Error('Ligand setting lost');
+  if(opt.ligands!=='hidden'||$('ribbonStyle').value!=='02')throw Error('Ribbon settings lost');
   draw();
   change('protein','0');
   change('layout','duet');

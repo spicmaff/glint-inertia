@@ -2,8 +2,11 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
 const code=read('downloads/Glint-Inertia.html').split('<script>\n')[1].split('try{init();}')[0];
-const {Ribbon,readReference,parsePDB,filterAtoms,defaults,readStyle,styleData,forPress,setFinish,applyPreset,atlasStyles}=
-  new Function(code+';return {Ribbon,readReference,parsePDB,filterAtoms,defaults,readStyle,styleData,forPress,setFinish,applyPreset,atlasStyles}')();
+const api=new Function(code+`;return {
+  Ribbon,readReference,parsePDB,filterAtoms,defaults,readStyle,styleData,forPress,setFinish,
+  applyPreset,atlasStyles,applyRibbonStyle,ribbonStyleId,ribbonStyles,swatch
+}`)();
+const {Ribbon,readReference,parsePDB,filterAtoms,defaults,readStyle,styleData,forPress,setFinish,applyPreset,atlasStyles}=api;
 const modes=['segments','chains','element','pymol','reference'];
 const opt=defaults();
 assert.equal(opt.ligands,'copper');
@@ -25,6 +28,36 @@ setFinish(old,3);
 assert.equal(old.ligands,'copper');
 assert.equal(Ribbon.colours(forPress(old))[0],'#25253e');
 assert.equal(readStyle({press:3,ligands:'bad'},modes).ligands,'copper');
+const {ribbonStyleId,applyRibbonStyle,ribbonStyles,swatch}=api;
+assert.equal(ribbonStyleId(old),'default');
+assert.deepEqual(ribbonStyles.map(e=>e.id),['default','01','02','03','04','05','06']);
+assert.deepEqual(ribbonStyles.slice(1),JSON.parse(read('glint_inertia/ribbon-presets.json')));
+const draft={...defaults(),period:13,hetero:false};
+applyPreset(draft,atlasStyles[2],modes);
+setFinish(draft,3);
+const original=JSON.stringify(draft);
+for(const entry of ribbonStyles.slice(1)){
+  applyRibbonStyle(draft,entry);
+  const o=forPress(draft);
+  assert.equal(o.ligands,entry.ligands);
+  assert.equal(swatch(o,'background'),entry.paint.background);
+  assert.equal(ribbonStyleId(draft),entry.id);
+  const saved=readStyle(JSON.parse(JSON.stringify(styleData(draft))).settings,modes);
+  assert.equal(ribbonStyleId(saved),entry.id);
+  assert.deepEqual(Ribbon.colours(forPress(saved)),Ribbon.colours(o));
+  saved.palettes[3].paint.amber0='#ffffff';
+  assert.equal(ribbonStyleId(saved),'');
+  saved.ligands='hidden';
+  applyRibbonStyle(saved,entry);
+  assert.equal(saved.ligands,'hidden');
+  assert.equal(ribbonStyleId(saved),entry.id);
+  assert.deepEqual(saved.palettes[3],draft.palettes[3]);
+  saved.ligands=entry.ligands;
+  assert.deepEqual(Ribbon.colours(forPress(saved)),Ribbon.colours(o));
+}
+applyRibbonStyle(draft,ribbonStyles[0]);
+assert.equal(JSON.stringify(draft),original);
+console.log('Six Ribbon presets, original palette, hidden ligands and style imports passed.');
 const pdb=parsePDB(read('examples/1ema.pdb'),'GFP');
 const custom=filterAtoms(pdb,{hetero:true});
 const trace=Ribbon.trace(custom,pdb.view);
