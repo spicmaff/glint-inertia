@@ -26,7 +26,7 @@ const numeric=Object.values(controls).flat();
 const flags=['hetero','water','hydrogen'];
 const defaults=()=>({
   ...Object.fromEntries(numeric.map(([k,,,,,v])=>[k,v])),
-  ...finishDefaults(),mode:'segments',palettes:readPalettes({}),
+  ligands:'copper',...finishDefaults(),mode:'segments',palettes:readPalettes({}),
   water:false,hydrogen:false,hetero:true
 });
 let opt=defaults(),scene,model,renderer,pose;
@@ -48,11 +48,11 @@ function download(blob,name){
 function optionList(select,names){
   select.replaceChildren(...names.map(name=>new Option(name,name)));
 }
-const finishes=['fxOriginal','fxRiso','fxRaster'];
+const finishes=['fxOriginal','fxRiso','fxRaster','fxRibbon'];
 const finishLimits={pressMix:[0,1],pressInk:[0,1],pressDots:[.45,2],lighting:[0,1]};
 function readFinish(s){
   const next=finishDefaults();
-  if([0,1,2].includes(s.press))next.press=s.press;
+  if([0,1,2,3].includes(s.press))next.press=s.press;
   if([0,1,2].includes(s.rasterLight))next.rasterLight=s.rasterLight;
   if(typeof s.autoML==='boolean')next.autoML=s.autoML;
   for(const [key,[lo,hi]] of Object.entries(finishLimits)){
@@ -62,7 +62,12 @@ function readFinish(s){
 }
 function syncFinish(){
   finishes.forEach((id,i)=>$(id).setAttribute('aria-pressed',String(i===opt.press)));
-  $('finishOptions').hidden=!opt.press;
+  const ribbon=opt.press===3;
+  document.querySelector('aside').classList.toggle('ribbon',ribbon);
+  $('ribbonOptions').hidden=!ribbon;
+  $('ligands').value=opt.ligands;
+  $('params').lastElementChild.querySelector('summary').textContent=ribbon?'Motion':'Inertia';
+  $('finishOptions').hidden=!opt.press||ribbon;
   $('rasterOptions').hidden=opt.press!==2;
   $('rasterLight').value=String(opt.rasterLight);
   $('matchGallery').disabled=!model;
@@ -77,15 +82,21 @@ function syncFinish(){
   layoutLabels();
 }
 function choosePress(i){
-  if(!i)$('layout').value='single';
+  if(!i||i===3)$('layout').value='single';
+  const refilter=(opt.press===3)!==(i===3);
   setFinish(opt,i);
-  refreshModel();sync();
+  if(refilter)reload();else refreshModel();
+  sync();
 }
 function mount(){
   finishes.forEach((id,i)=>$(id).onclick=()=>choosePress(i));
+  $('ligands').onchange=()=>{
+    opt.ligands=$('ligands').value;
+    syncColours();wake();
+  };
   $('matchGallery').onclick=()=>{
     if(!model)return;
-    const press=opt.press;
+    const {press}=opt;
     Object.assign(opt,finishDefaults(),galleryProfile(model.atoms.length),{press});
     opt.palettes[press]=readPalette();
     applyOptions();
@@ -152,7 +163,7 @@ function mount(){
       const data=JSON.parse(await f.text());
       if(data.glint!==1||!data.settings)throw Error('Expected a Glint style.');
       opt=readStyle(data.settings,availableModes());
-      if(!opt.press)$('layout').value='single';
+      if(!opt.press||opt.press===3)$('layout').value='single';
       applyOptions();
     }catch(error){opt=prev;applyOptions();warn(error);}
   };
@@ -166,19 +177,21 @@ function styleData(o){
 function readStyle(s,modes,includeProfiles=true){
   const next=defaults();
   Object.assign(next,readFinish(s));
+  if(['copper','jade','hidden'].includes(s.ligands))next.ligands=s.ligands;
   next.palettes=readPalettes(s);
   for(const [key,,min,max,step] of numeric)if(Number.isFinite(s[key]))next[key]=+Math.max(min,Math.min(max,Math.round(s[key]/step)*step)).toFixed(3);
   if(modes.includes(s.mode))next.mode=s.mode;
   else if(modes.includes('reference'))next.mode='reference';
   if(!s.palettes&&['element','pymol'].includes(s.mode))next.press=0;
   for(const key of flags)if(typeof s[key]==='boolean')next[key]=s[key];
-  if(includeProfiles&&Array.isArray(s.profiles)&&s.profiles.length===3&&
+  if(includeProfiles&&Array.isArray(s.profiles)&&[3,4].includes(s.profiles.length)&&
      s.profiles.every(profile=>profile&&typeof profile==='object')){
     next.profiles=s.profiles.map((profile,i)=>{
       const clean=printSettings(readStyle({...profile,press:i,palettes:[]},modes,false));
       resolveMode(clean,profile,modes);
       return clean;
     });
+    if(next.profiles.length===3)next.profiles.push(printSettings(next));
     resolveMode(next,s,modes);
   }
   return next;
@@ -195,7 +208,7 @@ function refreshModel(){
 }
 function reload(){
   if(!scene)return;
-  if(!reference)model=filterAtoms(scene,opt);
+  if(!reference)model=filterAtoms(scene,opt.press===3?{hetero:true}:opt);
   const old=$('chain').value;
   optionList($('chain'),model.chains);if(model.chains.includes(old))$('chain').value=old;
   $('name').textContent=scene.name;
@@ -218,7 +231,10 @@ function resetView(){
   if(!scene)return;
   pause();response.clear();
   pose={view:scene.view||identity,x:0,y:0,yaw:0,pitch:0,zoom:1,lag:response.sample(0)};
-  if(reference)Object.assign(pose,frameModel(renderer.cloud,model.atoms.length,model.extent,scene.view,opt.radius));
+  if(reference){
+    renderer.fit=frameModel(renderer.cloud,model.atoms.length,model.extent,scene.view,opt.radius);
+    Object.assign(pose,renderer.fit);
+  }
   wake();
 }
 function lag(engine,t){
@@ -260,7 +276,13 @@ function tick(){
     pose=frameAt(basePose,time,$('track').value,response);
   }else pose.lag=lag(response,t);
   $('stage').classList.toggle('closeup',pose.zoom>1.22 || Math.abs(pose.x)>.25 || Math.abs(pose.y)>.25);
-  drawStage(playing||drag);$('zoom').textContent=Math.round(100*pose.zoom)+'%';
+  drawStage(playing||drag);
+  if(opt.press===3){
+    const {body,total}=renderer.ribbon;
+    $('ribbonNote').textContent=!body?'No protein trace. Select residues with Cα atoms.':
+      total===body?'No ligands or ions in this selection.':'Schematic view · small side groups omitted.';
+  }
+  $('zoom').textContent=Math.round(100*pose.zoom)+'%';
   if(playing||response.events.length)wake();
 }
 function zoom(f){
@@ -330,7 +352,7 @@ function exportUI(){
   $('format').onchange=refresh;
   $('export').onclick=()=>{
     if(!pose){warn(Error('Open a structure first.'));return;}
-    $('exportTitle').textContent='Export '+['Glint','Riso','Raster'][opt.press];
+    $('exportTitle').textContent='Export '+['Glint','Riso','Raster','04 Ribbon'][opt.press];
     pause();refresh();dialog.showModal();
   };
   dialog.addEventListener('cancel',e=>{if(rendering){e.preventDefault();cancel=true;}});
@@ -340,7 +362,7 @@ function exportUI(){
     rendering=true;cancel=false;
     const controls=[...dialog.querySelectorAll('select,input')];
     controls.forEach(n=>n.disabled=true);
-    const name=scene.name.replace(/[^a-zA-Z0-9_-]+/g,'-').slice(0,64)+'-glint'+['','-riso','-raster'][activePress(opt)];
+    const name=scene.name.replace(/[^a-zA-Z0-9_-]+/g,'-').slice(0,64)+'-glint'+['','-riso','-raster','-04-ribbon'][activePress(opt)];
     const o=forPress(opt);
     const ratio=$('shape').value==='screen'?($('layout').value==='single'?$('viewport').clientWidth/$('viewport').clientHeight:1):+$('shape').value;
     const L=+$('res').value,w=Math.max(1,Math.round(L*Math.min(ratio,1))),h=Math.max(1,Math.round(L/Math.max(ratio,1)));

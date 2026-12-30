@@ -46,7 +46,7 @@
   <div class="help">Drag to rotate &nbsp; · &nbsp; Shift + drag to pan &nbsp; · &nbsp; Scroll to zoom</div>
  </section>
  <aside>
-  <div id="heading"><h2>Appearance</h2><button class="link" id="reset" title="Reset all three palettes and rendering settings">Reset all</button></div>
+  <div id="heading"><h2>Appearance</h2><button class="link" id="reset" title="Reset all palettes and rendering settings">Reset all</button></div>
   <div class="body">
    <div class="row"><label for="layout">View</label>
     <select id="layout"><option value="single">Single</option><option value="duet">Riso + Raster</option><option value="light">ML off / on</option></select>
@@ -55,6 +55,13 @@
     <button id="fxOriginal" aria-pressed="true">Glint</button>
     <button id="fxRiso" aria-pressed="false">+ Riso</button>
     <button id="fxRaster" aria-pressed="false">+ Raster</button>
+    <button id="fxRibbon" aria-pressed="false">04 Ribbon</button>
+   </div>
+   <div id="ribbonOptions" hidden>
+    <div class="row"><label for="ligands">Ligands &amp; ions</label>
+     <select id="ligands"><option value="copper">Copper</option><option value="jade">Jade</option><option value="hidden">Hide</option></select>
+    </div>
+    <small id="ribbonNote"></small>
    </div>
    <div class="row"><label for="stylePreset">Style</label>
     <select id="stylePreset" title="Apply an atlas style to this finish"><option value="" disabled>Custom</option></select>
@@ -68,6 +75,9 @@
     <label><input id="showGrain" type="checkbox"> Paper grain</label>
    </div>
    <div class="row colourTools"><button class="link" id="autoPaper" title="Use the current paper and printing stock">Auto background</button><button class="link" id="clearPalette" title="Reset just this finish, including manual colours">Reset colours</button></div>
+   <details id="metalOptions" hidden><summary>Ligand colours</summary>
+    <div id="metalRamp" class="swatches"></div>
+   </details>
    <details class="tints">
     <summary>Transitions &amp; light</summary>
     <div class="row"><span>Pigment transitions</span><button class="link" id="autoFade" title="Derive the three transition colours from the base palette">Auto</button></div>
@@ -128,6 +138,9 @@ const $=id=>document.getElementById(id);
 <!--inertia.js-->
 const lightNet=<!--light.json-->;
 <!--lighting.js-->
+const ribbonRanges=<!--ribbon.json-->;
+<!--ribbon.js-->
+<!--ribbon-renderer.js-->
 <!--colours.js-->
 <!--gallery.js-->
 <!--renderer.js-->

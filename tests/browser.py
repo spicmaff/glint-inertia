@@ -99,9 +99,41 @@ STUDIO = COMMON + """
   if(opt.mode!=='segments'||picker.value!=='02')throw Error('Imported fallback');
   $('reset').click();$('fit').click();
   if(!same(original,draw()))throw Error('Reset to original');
+  $('fxRibbon').click();
+  const copper=draw();
+  if(opt.press!==3||opt.ligands!=='copper'||same(original,copper))throw Error('Ribbon startup');
+  if(!renderer.ribbon.body||renderer.ribbon.total===renderer.ribbon.body)throw Error('Missing CRO');
+  change('ligands','jade');
+  const jade=draw();
+  if(same(jade,copper))throw Error('Jade');
+  change('ligands','hidden');
+  const hidden=draw();
+  if(same(hidden,copper)||same(hidden,jade))throw Error('Hidden ligand');
+  if(!hidden.some((b,i)=>i%4===0&&b<100))throw Error('Missing backbone');
+  change('ligands','copper');
+  if(!same(copper,draw()))throw Error('Camera changed on ligand selection');
+  renderer.draw(pose,forPress(opt),true);
+  const rgba=renderer.pixels();
+  if(rgba[3]||!rgba.some((b,i)=>i%4===3&&b===255))throw Error('Ribbon alpha');
+  $('fxOriginal').click();
+  if(!same(original,draw()))throw Error('Glint after Ribbon');
 """
 VIEWER = COMMON + """
   if($('layout').value!=='duet'||!reference)throw Error('Gallery startup');
+  $('fxRibbon').click();
+  if($('layout').value!=='single')throw Error('Ribbon layout');
+  change('protein','10');
+  const copper=draw();
+  edit('angle','90');
+  if(same(copper,draw()))throw Error('Ribbon turn');
+  edit('angle','0');
+  change('ligands','hidden');
+  if(same(copper,draw()))throw Error('Heme not hidden');
+  change('protein','23');
+  if(opt.ligands!=='hidden')throw Error('Ligand setting lost');
+  draw();
+  change('protein','0');
+  change('layout','duet');
   const read=id=>{
     const c=$(id);
     return c.getContext('2d').getImageData(0,0,c.width,c.height).data;

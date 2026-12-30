@@ -82,7 +82,7 @@ dialog::backdrop{background:#271e1250}
 @media(max-width:850px){.help{display:none}header{height:60px;padding:0 14px}main{height:calc(100dvh - 60px);grid-template-columns:minmax(0,1fr) 300px}.body{padding-left:16px;padding-right:16px}}
 @media(max-width:730px){main{display:block;height:auto}#stage{height:57dvh;min-height:330px;position:sticky;top:0;z-index:1;border-bottom:1px solid var(--border)}aside{border-left:0}#palette label{font-size:11px}#heading{padding:16px 16px 0}#logo{width:25px}h1,h1 em{font-size:21px}header{gap:6px;padding:0 10px}header button,header button.primary{font-size:12px;padding:0 8px}header button svg{display:none}#caption{top:15px;left:18px}.ticks{inset:9px}#transport{gap:0;max-width:98%;padding:4px}#transport #play{min-width:35px;padding:0 8px}#play span{display:none}#transport select{font-size:12px;padding:0}#transport button{padding:0 5px}#meta{font-size:10px}}
 .closeup #caption,.closeup .help,.closeup .ticks{visibility:hidden}
-#finishes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#finishes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
 #finishes button{font-size:13px;font-weight:600;letter-spacing:-.25px;padding:0 2px}
 #finishes [aria-pressed=true]{background:var(--ink);color:white;border-color:transparent}
 #fxRiso[aria-pressed=true]{background:#233d9b;box-shadow:inset 0 -4px 0 #f55a8a}
@@ -154,6 +154,15 @@ aside .body{gap:12px}
  #stage:not(.dual):after{height:82px}
  #sources #sourceLabel{display:block;font-size:11px;margin:0 4px 0 0}
 }
+
+#ribbonOptions{display:grid;gap:7px}
+#ribbonNote{font-size:12px;color:#53564f}
+#ribbonOptions .row{justify-content:space-between}
+#metalRamp{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:12px}
+aside.ribbon .row:has(#stylePreset),aside.ribbon .row:has(#mode),
+aside.ribbon .row:has(#preset),aside.ribbon .tints,aside.ribbon #structure,
+aside.ribbon #params details:not(:last-child),aside.ribbon #params .slider:not(:last-child){display:none}
+aside.ribbon #palette label{font-size:10px}
 </style>
 </head>
 <body>
@@ -195,7 +204,7 @@ aside .body{gap:12px}
   <div class="help">Drag to rotate &nbsp; · &nbsp; Shift + drag to pan &nbsp; · &nbsp; Scroll to zoom</div>
  </section>
  <aside>
-  <div id="heading"><h2>Appearance</h2><button class="link" id="reset" title="Reset all three palettes and rendering settings">Reset all</button></div>
+  <div id="heading"><h2>Appearance</h2><button class="link" id="reset" title="Reset all palettes and rendering settings">Reset all</button></div>
   <div class="body">
    <div class="row"><label for="layout">View</label>
     <select id="layout"><option value="single">Single</option><option value="duet">Riso + Raster</option><option value="light">ML off / on</option></select>
@@ -204,6 +213,13 @@ aside .body{gap:12px}
     <button id="fxOriginal" aria-pressed="true">Glint</button>
     <button id="fxRiso" aria-pressed="false">+ Riso</button>
     <button id="fxRaster" aria-pressed="false">+ Raster</button>
+    <button id="fxRibbon" aria-pressed="false">04 Ribbon</button>
+   </div>
+   <div id="ribbonOptions" hidden>
+    <div class="row"><label for="ligands">Ligands &amp; ions</label>
+     <select id="ligands"><option value="copper">Copper</option><option value="jade">Jade</option><option value="hidden">Hide</option></select>
+    </div>
+    <small id="ribbonNote"></small>
    </div>
    <div class="row"><label for="stylePreset">Style</label>
     <select id="stylePreset" title="Apply an atlas style to this finish"><option value="" disabled>Custom</option></select>
@@ -217,6 +233,9 @@ aside .body{gap:12px}
     <label><input id="showGrain" type="checkbox"> Paper grain</label>
    </div>
    <div class="row colourTools"><button class="link" id="autoPaper" title="Use the current paper and printing stock">Auto background</button><button class="link" id="clearPalette" title="Reset just this finish, including manual colours">Reset colours</button></div>
+   <details id="metalOptions" hidden><summary>Ligand colours</summary>
+    <div id="metalRamp" class="swatches"></div>
+   </details>
    <details class="tints">
     <summary>Transitions &amp; light</summary>
     <div class="row"><span>Pigment transitions</span><button class="link" id="autoFade" title="Derive the three transition colours from the base palette">Auto</button></div>
@@ -706,10 +725,14 @@ const radii = new Map(Object.entries({
   FE:1.72, MG:1.73, ZN:1.39, CA:1.94, NA:2.27, H:1.2, D:1.2
 }));
 function parsePDB(text,name){
-  const atoms=[];
+  const atoms=[],ranges=[];
   let model=false;
   for(const s of text.split(/\r?\n/)){
     const rec=s.slice(0,6).trim();
+    if(rec==='HELIX'||rec==='SHEET'){
+      const h=rec==='HELIX',start=h?21:22;
+      ranges.push({chain:s[h?19:21]?.trim(),lo:+s.slice(start,start+4),hi:+s.slice(33,37),ss:h?'H':'S'});
+    }
     if(rec==='MODEL'){if(model || atoms.length)break; model=true;}
     if(rec==='ENDMDL')break;
     if(rec!=='ATOM' && rec!=='HETATM')continue;
@@ -722,6 +745,11 @@ function parsePDB(text,name){
     if(atoms.length>LIMIT)throw Error('Over 200,000 atoms. Send a smaller selection from PyMOL.');
   }
   if(!atoms.length)throw Error('No PDB atoms found. For mmCIF use the PyMOL plugin.');
+  for(const a of atoms){
+    if(a[7]!=='CA')continue;
+    const pos=parseInt(a[5],10);
+    a[13]=ranges.find(r=>r.chain===a[4]&&pos>=r.lo&&pos<=r.hi)?.ss||'';
+  }
   return {atoms,name,view:identity};
 }
 function filterAtoms(scene,opts){
@@ -744,7 +772,8 @@ function filterAtoms(scene,opts){
     if(!residues.has(key))residues.set(key,residues.size);
     chains.add(ch);
     result.push({xyz:a.slice(0,3),radius:radii.get(a[3])||1.7,element:a[3],
-      ch,res:residues.get(key),resi:a[5],colour:a[11],isHet:a[9]});
+      ch,atomName:a[7],resName:a[6],ss:a[13],polymer:JSON.stringify([a[10],a[12],a[4]]),
+      res:residues.get(key),resi:a[5],colour:a[11],isHet:a[9]});
   }
   return centreModel(result,[...chains],residues.size);
 }
@@ -948,6 +977,533 @@ function lightStrength(count){
   return count>5000 ? .49 : count<500 ? .27 : .38;
 }
 
+const ribbonRanges={
+"1EMA":{"count":228,"chains":[[0,227]],"strands":[[158,168],[174,185],[90,98],[103,113],[116,126],[10,20],[23,34],[39,46],[218,225],[197,205],[146,150]],"helices":[[2,6],[55,58],[67,69],[81,84]]},
+"1L2Y":{"count":20,"chains":[[0,19]],"strands":[],"helices":[[1,6],[10,12]]},
+"1VII":{"count":36,"chains":[[0,35]],"strands":[],"helices":[[3,7],[14,18],[22,31]]},
+"1CRN":{"count":46,"chains":[[0,45]],"strands":[[1,2],[32,33]],"helices":[[6,16],[22,29]]},
+"1UBQ":{"count":76,"chains":[[0,75]],"strands":[[1,5],[11,15],[40,44],[47,48],[65,70]],"helices":[[22,33],[37,39],[56,58]]},
+"2GB1":{"count":56,"chains":[[0,55]],"strands":[[1,6],[13,18],[41,45],[50,54]],"helices":[[22,35]]},
+"1BTA":{"count":89,"chains":[[0,88]],"strands":[[1,5],[48,53],[83,87]],"helices":[[12,23],[33,40],[56,58],[67,78]]},
+"1DPX":{"count":128,"chains":[[0,127]],"strands":[[42,44],[50,52],[57,58]],"helices":[[4,13],[19,21],[25,35],[79,82],[88,98],[103,113],[119,123]]},
+"2ZTA":{"count":62,"chains":[[0,30],[31,61]],"strands":[],"helices":[[1,29],[32,60]]},
+"1CAG":{"count":88,"chains":[[0,28],[29,58],[59,87]],"strands":[],"helices":[]},
+"1A6M":{"count":151,"chains":[[0,150]],"strands":[],"helices":[[3,34],[39,41],[51,55],[58,77],[82,94],[100,121],[124,148]]},
+"1CLL":{"count":144,"chains":[[0,143]],"strands":[],"helices":[[1,14],[25,35],[41,49],[61,88],[98,107],[114,122],[134,142]]},
+"1TEN":{"count":89,"chains":[[0,88]],"strands":[[7,9],[16,19],[29,36],[44,49],[54,57],[65,74],[77,78],[82,87]],"helices":[]},
+"1REI":{"count":214,"chains":[[0,106],[107,213]],"strands":[[3,6],[9,12],[18,24],[32,37],[44,48],[52,53],[61,64],[69,74],[84,89],[101,105],[110,113],[116,119],[125,131],[139,144],[151,155],[159,160],[168,171],[176,181],[191,196],[208,212]],"helices":[[186,188]]},
+"1B8E":{"count":304,"chains":[[0,151],[152,303]],"strands":[[16,25],[41,47],[53,61],[64,72],[80,83],[89,96],[101,107],[116,122],[146,149],[168,177],[193,199],[205,213],[216,224],[232,235],[241,248],[253,259],[268,274],[298,301]],"helices":[[11,14],[28,30],[130,138],[163,166],[180,182],[282,290]]},
+"1TBG":{"count":408,"chains":[[0,339],[340,407]],"strands":[[49,50],[60,62],[68,71],[77,82],[87,93],[99,104],[110,115],[120,124],[137,138],[148,152],[155,159],[165,169],[175,179],[186,191],[197,202],[207,211],[220,221],[228,233],[239,244],[249,253],[262,263],[275,277],[283,287],[293,297],[303,307],[314,319],[326,330],[335,338]],"helices":[[3,24],[29,32],[352,366],[372,384],[391,394],[398,400]]},
+"4AKE":{"count":214,"chains":[[0,213]],"strands":[[1,5],[27,28],[80,83],[104,109],[122,124],[131,133],[191,196]],"helices":[[12,23],[30,37],[43,53],[60,76],[89,97],[112,119],[160,186],[201,212]]},
+"1TIM":{"count":494,"chains":[[0,246],[247,493]],"strands":[[5,9],[36,40],[58,59],[90,91],[121,127],[158,164],[204,206],[226,229],[252,256],[283,287],[305,308],[335,338],[367,374],[405,411],[451,453],[473,476]],"helices":[[16,28],[46,52],[79,84],[94,100],[104,116],[129,134],[137,151],[165,167],[176,201],[214,219],[231,234],[237,242],[263,275],[293,299],[325,331],[341,346],[351,363],[376,381],[384,398],[423,440],[443,448],[462,467],[478,481],[484,490]]},
+"1DMB":{"count":370,"chains":[[0,369]],"strands":[[8,9],[36,37],[58,62],[97,98],[101,102],[105,106],[109,110],[113,117],[166,168],[180,181],[223,226],[241,244],[257,265],[327,328]],"helices":[[16,30],[42,52],[63,71],[82,87],[90,93],[132,141],[153,161],[185,199],[209,218],[228,237],[272,283],[286,293],[304,310],[314,323],[333,349],[356,367]]},
+"1ATP":{"count":356,"chains":[[0,335],[336,355]],"strands":[[28,36],[41,47],[52,60],[91,96],[100,105],[147,148],[157,159],[165,167],[174,175]],"helices":[[1,16],[25,27],[61,66],[70,82],[113,120],[125,145],[154,156],[187,189],[192,195],[202,218],[228,236],[248,257],[272,277],[280,282],[287,291],[330,332],[337,343]]},
+"1J4N":{"count":996,"chains":[[0,248],[249,497],[498,746],[747,995]],"strands":[],"helices":[[3,35],[50,72],[78,87],[92,116],[141,157],[169,188],[194,203],[210,232],[239,246],[252,284],[299,321],[327,336],[341,365],[390,406],[418,437],[443,452],[459,481],[488,495],[501,533],[548,570],[576,585],[590,614],[639,655],[667,686],[692,701],[708,730],[737,744],[750,782],[797,819],[825,834],[839,863],[888,904],[916,935],[941,950],[957,979],[986,993]]},
+"1BL8":{"count":388,"chains":[[0,96],[97,193],[194,290],[291,387]],"strands":[],"helices":[[5,28],[39,51],[63,89],[102,125],[136,148],[160,186],[199,222],[233,245],[257,283],[296,319],[330,342],[354,380]]},
+"2POR":{"count":903,"chains":[[0,300],[301,601],[602,902]],"strands":[[1,13],[18,33],[39,45],[59,64],[67,72],[117,124],[127,133],[147,157],[160,170],[180,191],[194,206],[225,239],[242,253],[257,271],[274,283],[291,299],[302,314],[319,334],[340,346],[360,365],[368,373],[418,425],[428,434],[448,458],[461,471],[481,492],[495,507],[526,540],[543,554],[558,572],[575,584],[592,600],[603,615],[620,635],[641,647],[661,666],[669,674],[719,726],[729,735],[749,759],[762,772],[782,793],[796,808],[827,841],[844,855],[859,873],[876,885],[893,901]],"helices":[[46,52],[77,82],[207,214],[347,353],[378,383],[508,515],[648,654],[679,684],[809,816]]},
+"4HHB":{"count":574,"chains":[[0,140],[141,286],[287,427],[428,573]],"strands":[],"helices":[[3,16],[20,41],[52,70],[75,90],[94,111],[118,136],[145,157],[160,179],[191,216],[221,236],[240,261],[264,282],[290,328],[339,357],[362,377],[381,398],[405,423],[432,444],[447,468],[478,482],[485,503],[508,521],[527,548],[551,569]]},
+"2JU4":{"count":86,"chains":[[0,85]],"strands":[],"helices":[[61,64],[80,82]]},
+"6XRY":{"count":141,"chains":[[0,140]],"strands":[],"helices":[[9,16]]},
+"1IGT":{"count":1316,"chains":[[0,213],[214,657],[658,871],[872,1315]],"strands":[[9,12],[18,23],[32,37],[44,48],[52,53],[61,65],[69,74],[84,89],[101,105],[116,117],[129,135],[144,148],[159,162],[174,180],[190,196],[204,209],[216,220],[231,238],[247,252],[258,264],[271,272],[281,285],[291,296],[305,311],[325,327],[338,342],[356,363],[369,372],[381,383],[387,389],[392,399],[412,417],[422,427],[453,457],[472,478],[488,493],[496,497],[507,509],[514,521],[533,538],[546,550],[561,565],[576,584],[592,597],[600,601],[605,607],[611,612],[618,627],[637,642],[651,653],[661,662],[667,670],[676,682],[690,695],[703,706],[710,711],[719,722],[728,732],[742,747],[760,763],[774,775],[786,793],[802,806],[817,820],[832,839],[848,854],[862,867],[875,878],[881,883],[889,895],[905,910],[916,922],[929,930],[939,943],[949,954],[963,969],[983,987],[996,1000],[1014,1021],[1027,1030],[1039,1041],[1045,1046],[1051,1057],[1070,1075],[1080,1085],[1111,1115],[1130,1136],[1146,1150],[1154,1155],[1162,1165],[1174,1179],[1191,1196],[1204,1208],[1219,1223],[1234,1242],[1250,1255],[1258,1259],[1263,1265],[1269,1270],[1276,1285],[1295,1300],[1308,1309]],"helices":[[79,81],[121,126],[182,186],[242,244],[275,277],[301,303],[373,375],[461,465],[524,528],[569,571],[628,632],[737,739],[779,784],[840,844],[900,902],[945,947],[1031,1033],[1119,1123],[1151,1153],[1182,1187],[1227,1229],[1287,1290]]},
+"1FHA":{"count":4128,"chains":[[0,171],[172,343],[344,515],[516,687],[688,859],[860,1031],[1032,1203],[1204,1375],[1376,1547],[1548,1719],[1720,1891],[1892,2063],[2064,2235],[2236,2407],[2408,2579],[2580,2751],[2752,2923],[2924,3095],[3096,3267],[3268,3439],[3440,3611],[3612,3783],[3784,3955],[3956,4127]],"strands":[],"helices":[[9,36],[44,71],[91,118],[122,153],[159,168],[181,208],[216,243],[263,290],[294,325],[331,340],[353,380],[388,415],[435,462],[466,497],[503,512],[525,552],[560,587],[607,634],[638,669],[675,684],[697,724],[732,759],[779,806],[810,841],[847,856],[869,896],[904,931],[951,978],[982,1013],[1019,1028],[1041,1068],[1076,1103],[1123,1150],[1154,1185],[1191,1200],[1213,1240],[1248,1275],[1295,1322],[1326,1357],[1363,1372],[1385,1412],[1420,1447],[1467,1494],[1498,1529],[1535,1544],[1557,1584],[1592,1619],[1639,1666],[1670,1701],[1707,1716],[1729,1756],[1764,1791],[1811,1838],[1842,1873],[1879,1888],[1901,1928],[1936,1963],[1983,2010],[2014,2045],[2051,2060],[2073,2100],[2108,2135],[2155,2182],[2186,2217],[2223,2232],[2245,2272],[2280,2307],[2327,2354],[2358,2389],[2395,2404],[2417,2444],[2452,2479],[2499,2526],[2530,2561],[2567,2576],[2589,2616],[2624,2651],[2671,2698],[2702,2733],[2739,2748],[2761,2788],[2796,2823],[2843,2870],[2874,2905],[2911,2920],[2933,2960],[2968,2995],[3015,3042],[3046,3077],[3083,3092],[3105,3132],[3140,3167],[3187,3214],[3218,3249],[3255,3264],[3277,3304],[3312,3339],[3359,3386],[3390,3421],[3427,3436],[3449,3476],[3484,3511],[3531,3558],[3562,3593],[3599,3608],[3621,3648],[3656,3683],[3703,3730],[3734,3765],[3771,3780],[3793,3820],[3828,3855],[3875,3902],[3906,3937],[3943,3952],[3965,3992],[4000,4027],[4047,4074],[4078,4109],[4115,4124]]}
+}
+;
+// 04 Ribbon. Bake the pigment and the stepped silhouette into a molecular
+// coordinate system once per structure. Only the camera moves during a turn.
+const Ribbon=(()=>{
+  const plus=(a,b)=>a.map((v,k)=>v+b[k]), minus=(a,b)=>a.map((v,k)=>v-b[k]);
+  const times=(a,s)=>a.map(v=>v*s);
+  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  const length=a=>Math.sqrt(dot(a,a));
+  const unit=a=>times(a,1/Math.max(1e-8,length(a)));
+  const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const reject=(v,n)=>minus(v,times(n,dot(v,n)));
+  const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
+  function smooth(l,h,x){
+    const t=clamp((x-l)/(h-l),0,1);
+    return t*t*(3-2*t);
+  }
+  function middle(points){
+    const lo=[Infinity,Infinity,Infinity],hi=lo.map(v=>-v);
+    for(const p of points)for(let k=0;k<3;k++){
+      lo[k]=Math.min(lo[k],p[k]);hi[k]=Math.max(hi[k],p[k]);
+    }
+    return times(plus(lo,hi),.5);
+  }
+  function interpolate(points,t,a,b){
+    const i=clamp(Math.floor(t),a,b-1),f=t-i;
+    const A=points[Math.max(i-1,a)],B=points[i],C=points[i+1],D=points[Math.min(i+2,b)];
+    return B.map((y,j)=>{
+      const x=A[j],z=C[j],w=D[j];
+      return y+.5*f*(z-x+f*(2*x-5*y+4*z-w+f*(3*(y-z)+w-x)));
+    });
+  }
+
+  // Gallery residues have elements and ordered coordinates but no atom names.
+  // ribbon.json contains inclusive, zero-based ranges in the displayed CA trace.
+  function trace(model,view){
+    const id=model.galleryID||'',ref=ribbonRanges[id];
+    const roll=({'1EMA':-21,'2ZTA':-22,'1CAG':-25,'6XRY':-24}[id]||0)*Math.PI/180;
+    const u=Math.cos(roll),v=Math.sin(roll);
+    const rows=[],ca=[],carbonyl=[],ss=[],chain=[],groups=[],all=[];
+    for(const atom of model.atoms){
+      const [x,y,z]=atom.xyz;
+      const X=x*view[0]+y*view[3]+z*view[6],Y=-(x*view[1]+y*view[4]+z*view[7]);
+      const p=[u*X-v*Y,v*X+u*Y,x*view[2]+y*view[5]+z*view[8]];
+      (rows[atom.res]??=[]).push({...atom,p});
+      if(id==='1EMA')all.push(p);
+    }
+    function append(a,c,o){
+      if(!a)return;
+      ca.push(a.p);chain.push(a.polymer);
+      carbonyl.push(c&&o?minus(o.p,c.p):null);
+      ss.push(a.ss||'');
+    }
+    rows.forEach((row,i)=>{
+      const first=row[0],name=first.resName;
+      const get=key=>row.find(a=>a.atomName===key);
+      if(ref){
+        const code=row.slice(0,4).map(a=>a.element).join('');
+        if(code==='NCCO'){append(row[1],row[2],row[3]);return;}
+        if(id==='1EMA'&&i===63)for(const j of [1,10,11])append(row[j]);
+        else if(id==='1ATP'&&i===182){append(row[1],row[9],row[10]);return;}
+        else if(id==='1FHA'&&(code==='CCO'||code==='NCC')){append(row[code==='CCO'?0:1]);return;}
+        else if(['1DPX','1TEN','2JU4','2ZTA'].includes(id))return;
+      }else if(name==='CRO'){
+        for(const key of ['CA1','CA2','CA3'])append(get(key));
+      }else{
+        const a=get('CA');
+        if(a&&a.element==='C'&&(!a.isHet||get('N')||/^(MSE|SEC|SEP|TPO|PTR|HYP)$/.test(name))){
+          append(a,get('C'),get('O'));return;
+        }
+        if(!first.isHet)return;
+      }
+      groups.push(row);
+    });
+    if(ref&&ca.length!==ref.count)throw Error('Ribbon annotation does not match '+id);
+    const center=middle(id==='1EMA'?all:ca.length?ca:groups.flat().map(a=>a.p));
+    if(id==='1EMA'){center[0]-=.075;center[1]-=.075;}
+    for(const p of new Set([...ca,...groups.flat().map(a=>a.p)])){
+      for(let j=0;j<3;j++)p[j]-=center[j];
+    }
+    const ranges=ref||classify(ca,chain,ss);
+    return {id,ca,carbonyl,groups,...ranges};
+  }
+
+  // Respect PyMOL/PDB secondary structure. For unannotated CA traces,
+  // approximate local turns and extended runs without bridging chain breaks.
+  function classify(ca,chain,ss){
+    const chains=[],helices=[],strands=[];
+    const dist=(i,j)=>length(minus(ca[i],ca[j]));
+    for(let i=0;i<ca.length;i++){
+      if(!i||chain[i]!==chain[i-1]||dist(i,i-1)>4.65||dist(i,i-1)<1)
+        chains.push([i,i]);
+      else chains[chains.length-1][1]=i;
+    }
+    for(const [a,b] of chains){
+      if(!ss.slice(a,b+1).some(Boolean)){
+        for(let i=a;i+3<=b;i++){
+          const d=dist(i,i+3);
+          if(d>4.5&&d<6.45&&dist(i,i+2)<6.08)ss[i+1]=ss[i+2]='H';
+          if(d>9.15&&dist(i,i+2)>6.35)ss[i+1]=ss[i+2]='S';
+        }
+      }
+      for(let i=a,j;i<=b;i=j){
+        for(j=i+1;j<=b&&ss[j]===ss[i];j++);
+        if(ss[i]==='S'&&j-i>=2)strands.push([i,j-1]);
+        if(ss[i]==='H'&&j-i>=3)helices.push([i,j-1]);
+      }
+    }
+    return {chains,helices,strands};
+  }
+
+  // One short per occupied cell: nearest sample in the high bits, pigment
+  // index in the low bits. Emit only faces that border empty space.
+  class Volume{
+    constructor(pitch,bounds){
+      this.pitch=pitch;
+      this.off=Math.ceil(bounds/pitch)+2;
+      this.n=this.off*2;
+      this.grid=new Uint16Array(this.n**3);
+      this.used=[];
+    }
+    cell(x){return Math.floor(x/this.pitch)+this.off;}
+    coord(x){return (x-this.off+.5)*this.pitch;}
+    put(i,score,colour){
+      if(!this.grid[i])this.used.push(i);
+      this.grid[i]=Math.min(2047,score)*32+colour+1;
+    }
+    faces(){
+      const {n,off,grid,used}=this,step=[-1,1,-n,n,-n*n,n*n];
+      let data=new Int16Array(Math.max(100,used.length*8)),i=0,radius=0;
+      for(const q of used){
+        const x=q%n-off,y=Math.floor(q/n)%n-off,z=Math.floor(q/(n*n))-off;
+        const col=(grid[q]&31)-1;
+        radius=Math.max(radius,Math.hypot(Math.abs(x+.5)+.5,Math.abs(z+.5)+.5),Math.abs(y+.5)+.5);
+        for(let k=0;k<6;k++)if(!grid[q+step[k]]){
+          if(i===data.length){const grown=new Int16Array(i*2);grown.set(data);data=grown;}
+          data[i++]=x;data[i++]=y;data[i++]=z;data[i++]=col*6+k;
+        }
+      }
+      return {data:data.subarray(0,i),radius:radius*this.pitch};
+    }
+  }
+
+  function directions(m,back){
+    const {ca,carbonyl,helices,strands}=m,axis=[],strand=[],helix=[];
+    for(const [index,[a,b]] of strands.entries()){
+      for(let i=a;i<=b;i++){
+        strand[i]=index;
+        const tangent=unit(minus(back[Math.min(b,i+1)],back[Math.max(a,i-1)]));
+        const raw=carbonyl[i]||cross(tangent,ca[i]);
+        let w=unit(reject(raw,tangent));
+        if(i>a&&dot(w,axis[i-1])<0)w=times(w,-1);
+        axis[i]=w;
+      }
+      const smooth=[];
+      let sign=0;
+      for(let i=a;i<=b;i++){
+        let w=[0,0,0];
+        for(let j=-3;j<=3;j++)w=plus(w,times(axis[clamp(i+j,a,b)],Math.exp(-j*j/2.2)));
+        smooth[i]=unit(w);
+        sign+=dot(cross(w,minus(back[Math.min(b,i+1)],back[Math.max(a,i-1)])),ca[i]);
+      }
+      for(let i=a;i<=b;i++)axis[i]=times(smooth[i],sign<0?-1:1);
+    }
+    for(const [index,[a,b]] of helices.entries()){
+      const center=i=>{
+        let p=[0,0,0];
+        for(let j=-5;j<=5;j++)p=plus(p,times(ca[clamp(i+j,a,b)],Math.exp(-j*j/3.81)));
+        return p;
+      };
+      for(let i=a;i<=b;i++){
+        helix[i]=index;
+        axis[i]=unit(minus(center(Math.min(i+1,b)),center(Math.max(a,i-1))));
+      }
+    }
+    return {axis,strand,helix};
+  }
+
+  function sweep(m,V,span,depth){
+    const {id,ca,chains,helices,strands}=m,gfp=id==='1EMA';
+    const scale=clamp(.895+span*.00171,.94,1.12);
+    const width=gfp?1.685:1.685*scale,thick=gfp?.76:.76*scale;
+    const loop=({'1EMA':.95,'1CAG':1.36,'6XRY':1.34,'2JU4':1.34,'1IGT':1.18})[id]||.943*scale;
+    const back=ca.slice(),kind=[];
+    for(const [a,b] of helices)for(let i=a;i<=b;i++)kind[i]=1;
+    for(const [a,b] of strands)for(let i=a;i<=b;i++)kind[i]=2;
+    for(const [a,b] of chains){
+      for(let pass=0;pass<3;pass++){
+        const src=back.slice(a,b+1);
+        for(let i=a;i<=b;i++){
+          if(pass&&(i===a||i===b))continue;
+          const w=kind[i]===2?(pass?.168:.255):(!gfp&&kind[i]===1?(pass?.015:.046):(pass?.046:.162));
+          const j=i-a;
+          back[i]=plus(times(src[j],1-2*w),times(plus(src[j-1]||src[j],src[j+1]||src[j]),w));
+        }
+      }
+    }
+    const {axis,strand,helix}=directions(m,back);
+    const shade=[.05,-.068,.087,-.049,.077,-.055,.084,-.062,.085,-.065,.044];
+    const barrel=unit([-.106546,1,.279064]),h=V.pitch,n=V.n;
+    for(const [chain,[a,b]] of chains.entries()){
+      const path=t=>a===b?ca[a]:interpolate(back,clamp(t,a,b),a,b);
+      const steps=clamp(Math.ceil(6.5/h),6,32);
+      for(let k=0;k<=(b-a)*steps;k++){
+        const t=k/steps+a,phase=t+(gfp?2:0),p=path(t),[x,y,z]=p;
+        const T=a===b?[1,0,0]:unit(minus(path(t+.105),path(t-.105)));
+        const normal=gfp?unit(reject(minus(p,[.25777,0,-.04804]),barrel)):unit(p);
+        const j=Math.round(t),s=strand[j],l=helix[j];
+        const S=s!=null&&strands[s],H=l!=null&&helices[l];
+        const beta=S&&t>=S[0]-.25&&t<=S[1]+.25;
+        const hel=H&&t>=H[0]-.25&&t<=H[1]+.25;
+        const ribbon=beta||(!gfp&&hel);
+        let W=cross(T,normal);
+        if(ribbon&&!gfp){
+          const [start,end]=beta?S:H;
+          W=reject(interpolate(axis,clamp(t,start,end),start,end),T);
+        }
+        if(length(W)<.001)W=cross(T,Math.abs(T[0])<.9?[1,0,0]:[0,1,0]);
+        W=unit(W);
+        const N=unit(cross(W,T));
+        let w=loop,d=loop,flare=0;
+        if(beta){
+          const u=S[1]+.25-t,tip=Math.min(1.77,(S[1]-S[0]+.5)*.51);
+          flare=1-smooth(tip-.02,tip+.02,u);
+          w=loop+(width-loop)*smooth(0,.52,t-S[0]+.25);
+          w=w*(1-flare)+flare*((width*1.72-.12)*Math.min(1,u/tip)+.12);
+          d=thick;
+        }else if(hel){
+          const f=smooth(0,.64,Math.min(t-H[0]+.25,H[1]+.25-t));
+          w=gfp?loop*1.13:loop+(1.635*scale-loop)*f;
+          d=gfp?w:loop+(.68*scale-loop)*f;
+        }
+        const light=Math.max(dot(N,[-.42,-.45,.78]),dot(N,[.47,-.39,-.78]));
+        const alt=beta?shade[s%11]:hel?shade[(l+3)%11]*.78:0;
+        const grain=.46*Math.sin(.41*x+.32*y+.21*z)+.29*Math.sin(.61*y-.34*x+.38*z)+.19*Math.sin(.85*x+.87*y-.62*z);
+        const base=.442+.179*light+alt-.0065*y/depth+.035*Math.sin(phase*.79)+.018*grain+(gfp?0:.018+.04*Math.sin(chain*2.7));
+        const bias=.443-.0037*y/depth+.042*Math.sin(.69*phase)+(hel?.043:0)+(gfp?0:.057*Math.cos(2.6*chain));
+        const radius=Math.ceil((Math.max(w,d)+.39)/h)+1;
+        const X=V.cell(x),Y=V.cell(y),Z=V.cell(z);
+        for(let iz=Z-radius;iz<=Z+radius;iz++)for(let iy=Y-radius;iy<=Y+radius;iy++){
+          const dy=V.coord(iy)-y,dz=V.coord(iz)-z,proj=dy*T[1]+dz*T[2];
+          for(let ix=X-radius;ix<=X+radius;ix++){
+            const dx=V.coord(ix)-x,along=Math.abs(dx*T[0]+proj);
+            if(a!==b&&along>Math.max(.26,h*.57))continue;
+            const u=(dx*W[0]+dy*W[1]+dz*W[2])/w,f=(dx*N[0]+dy*N[1]+dz*N[2])/d;
+            const distance=ribbon?Math.max(Math.abs(u),Math.abs(f))+.34*Math.max(0,Math.abs(u)+Math.abs(f)-1.68):
+              Math.sqrt(u*u+f*f+(a===b?along*along:0));
+            if(distance>1)continue;
+            const index=(iz*n+iy)*n+ix,score=Math.round((distance+5.3*along)*380);
+            if(V.grid[index]&&score>=(V.grid[index]>>5))continue;
+            let tone;
+            if(ribbon){
+              tone=base+.134*(smooth(-.85,.64,u)-.5)+.083*flare+.060*(1-f*f);
+              if(flare>.8&&f>.28)tone+=.087;
+              if(f<-.35)tone=.155+.27*tone;
+              if(Math.abs(u)>.79)tone+=u>0?.13:-.225;
+              if(f<.58&&Math.abs(u)>.52)tone-=.127;
+            }else{
+              const key=Math.max(-.45*dx-.58*dy+.65*dz,.44*dx-.56*dy-.63*dz);
+              tone=bias+(.244*key+.118*(dx*normal[0]+dy*normal[1]+dz*normal[2]))/Math.max(.001,Math.sqrt(dx*dx+dy*dy+dz*dz));
+            }
+            V.put(index,score,tone<.215?0:tone<.36?1:tone<.51?2:tone<.68?3:tone<.845?4:5);
+          }
+        }
+      }
+    }
+  }
+
+  // Geometry is shared between Copper and Jade. Only the metal ramp changes.
+  // Slot 0..5 is the backbone, 6..10 the rim, 11..14 the small ion highlights.
+  const ramps={
+    copper:['#393042','#76504c','#b7805e','#e2ad71','#ffdd9d'],
+    jade:['#33394c','#3e6567','#669180','#c3c698','#f8dfa1']
+  };
+  const amber=['#9d503c','#dc7546','#ffac5d','#ffde96'];
+  const ocean=['#25253e','#30455a','#3e6f73','#649888','#a3c3a6','#e5ddb0'];
+  const metalFields=style=>ramps[style].map((_,i)=>style+i);
+  const amberFields=amber.map((_,i)=>'amber'+i);
+  const fields={...Object.fromEntries(amberFields.map((k,i)=>[k,amber[i]]))};
+  for(const [style,ramp] of Object.entries(ramps)){
+    metalFields(style).forEach((k,i)=>fields[k]=ramp[i]);
+  }
+  function colours(o){
+    const material=o.ligands==='jade'?'jade':'copper';
+    return [...keys.map(k=>o[k]),...[...metalFields(material),...amberFields].map(k=>o.paint[k]||fields[k])];
+  }
+
+  function decorate(m,V){
+    const {pitch:h,n}=V;
+    function sample(c,r,fn){
+      const size=Math.ceil(r/h),[x,y,z]=c.map(t=>V.cell(t));
+      for(let i=x-size;i<=x+size;i++)for(let j=y-size;j<=y+size;j++)for(let k=z-size;k<=z+size;k++){
+        const d=[V.coord(i)-c[0],V.coord(j)-c[1],V.coord(k)-c[2]];
+        if(dot(d,d)<=r*r)fn(d,(k*n+j)*n+i);
+      }
+    }
+    function rod(a,b,r,slot,priority=0){
+      const line=minus(b,a),den=dot(line,line),mid=times(plus(a,b),.5);
+      sample(mid,r+Math.sqrt(den)/2,(d,i)=>{
+        const q=den?minus(d,times(line,clamp(dot(d,line)/den,-.5,.5))):d;
+        const t=length(q)/r;
+        if(t>1)return;
+        const score=Math.round((2-priority+t)*300);
+        if(V.grid[i]&&score>=V.grid[i]>>5)return;
+        const normal=unit(q);
+        let v=Math.max(dot(normal,[-.44,-.78,.44]),dot(normal,[.38,-.81,-.4]));
+        if(slot!==11)v=.5*v+.24;
+        V.put(i,score,slot+(v<-.16?0:v<.32?1:v<.78?2:3));
+      });
+    }
+    // A flat four-lobed heme glyph in the plane of the four coordinating N atoms.
+    // It intentionally omits side groups and is not a bond diagram.
+    function heme(c,nitrogens){
+      const u=unit(minus(nitrogens[0].p,c));
+      const v=unit(nitrogens.map(a=>minus(a.p,c)).sort((a,b)=>Math.abs(dot(a,u))-Math.abs(dot(b,u)))[0]);
+      const normal=unit(cross(u,v));
+      if(length(normal)<.9)return false;
+      sample(c,5.25,(delta,i)=>{
+        const d=reject(delta,normal),r=length(d),a=Math.abs(dot(delta,normal));
+        if(r<2.1||r>5.19||a>.61)return;
+        const N=unit(d),sector=Math.atan2(dot(N,u),dot(N,v))*2/Math.PI;
+        const align=Math.abs(sector-Math.round(sector));
+        const outer=4.62-.98*clamp((align-.16)*3.1,0,1),inner=2.39+.32*align;
+        if(r>outer||r<inner)return;
+        const side=dot(N,[-.46,-.72,.35]);
+        let ix=side>-.12?2:1;
+        if(align<=.16)ix++;
+        if(r>outer-.39)ix=side>.27?4:side>-.2?2:0;
+        if(r<inner+.34)ix=side<-.25?3:1;
+        if(a>.43&&align>.14)ix=Math.max(0,ix-1);
+        V.put(i,0,6+ix);
+      });
+      rod(c,c,1.235,11,2);
+      return true;
+    }
+    const singles=[];
+    for(const group of m.groups){
+      const iron=group.find(a=>a.element==='FE');
+      if(iron){
+        const N=group.filter(a=>a.element==='N'&&length(minus(a.p,iron.p))<2.6);
+        if(N.length===4&&heme(iron.p,N))continue;
+      }
+      const core=group.filter(a=>/^(C|N|O|P|S|F|CL|BR|I|B|SE)$/.test(a.element));
+      const metal=group.filter(a=>!/^(C|N|O|P|S|F|CL|BR|I|B|SE)$/.test(a.element));
+      for(const {p} of metal){
+        const r=Math.max(h,.96);
+        rod(p,p,r,6,1);
+        rod(p,p,.76*r,11,2);
+      }
+      if(core.length===1){singles.push(core[0]);continue;}
+      // Short local sticks for the ring and linker skeleton. Spatial bins
+      // keep large nonstandard groups linear in the usual sparse case.
+      const bins=new Map(),edges=[],degree=new Uint32Array(core.length);
+      for(const [i,a] of core.entries()){
+        const [x,y,z]=a.p.map(v=>Math.floor(v/2.1));
+        for(let l=x-1;l<=x+1;l++)for(let j=y-1;j<=y+1;j++)for(let k=z-1;k<=z+1;k++){
+          for(const b of bins.get(l+','+j+','+k)||[]){
+            const d=length(minus(a.p,core[b].p));
+            if(d<.8||d>(/[PS]/.test(a.element+core[b].element)?2.05:1.82))continue;
+            edges.push([i,b]);degree[i]++;degree[b]++;
+          }
+        }
+        const key=x+','+y+','+z;
+        if(!bins.has(key))bins.set(key,[]);
+        bins.get(key).push(i);
+      }
+      const chromophore=group[0].resName==='CRO'||m.id==='1EMA';
+      for(const [i,j] of edges){
+        if(core.length>6&&edges.length>5&&(degree[i]===1||degree[j]===1))continue;
+        rod(core[i].p,core[j].p,Math.max(h,chromophore?.54:.47),chromophore?8:6);
+      }
+      core.forEach(({p,element},i)=>{
+        if(element==='P'||!degree[i]||(chromophore&&element==='O'))rod(p,p,Math.max(.56,h),11,1);
+      });
+    }
+    for(const {p} of singles)rod(p,p,Math.max(.64,h),11,1);
+  }
+
+  function build(model,view){
+    const m=trace(model,view);
+    let r=0;
+    for(const [x,y,z] of [...m.ca,...m.groups.flat().map(a=>a.p)])r=Math.max(r,Math.hypot(x,z),Math.abs(y));
+    const gfp=m.id==='1EMA';
+    const span=gfp?59.5:(r+2.9)*2/.831,depth=clamp(span/59.5,.54,3.8);
+    const pitch=gfp?.314:Math.max((r+9)/211,clamp(span/202,.20,.508));
+    const grid=new Volume(pitch,r+9);
+    sweep(m,grid,span,depth);
+    const body=grid.faces();
+    for(const i of grid.used)grid.grid[i]=0;
+    grid.used.length=0;
+    decorate(m,grid);
+    const ligand=grid.faces();
+    const radius=Math.max(body.radius,ligand.radius,1);
+    return {pitch,depth,body:body.data,ligand:ligand.data,span:gfp?59.5:2*radius/.85};
+  }
+  return {build,trace,colours,fields,metalFields,amberFields,ocean};
+})();
+
+// Exposed voxel faces are instanced quads. Ligands have their own draw call:
+// hiding them exposes the intact backbone and never changes framing or depth.
+class RibbonRenderer{
+  constructor(gl,program){
+    this.gl=gl;
+    this.shader=program(`#version 300 es
+      layout(location=0) in vec4 face;
+      uniform mat3 turn;
+      uniform vec2 scale, shift;
+      uniform float depthScale;
+      uniform vec3 palette[15];
+      flat out vec3 pigment;
+      void main(){
+        int code=int(face.w), axis=(code%6)/2, ink=code/6;
+        vec3 corner=vec3(0);
+        corner[axis]=float(code&1);
+        corner[(axis+1)%3]=float(gl_VertexID&1);
+        corner[(axis+2)%3]=float(gl_VertexID>>1);
+        vec3 pt=turn*((face.xyz+corner)*vec3(1,-1,1));
+        gl_Position=vec4(pt.xy*scale+shift,-pt.z/512.,1);
+        vec3 c=turn*((face.xyz+.5)*vec3(1,-1,1));
+        float z=(c.z+.5)*depthScale;
+        float back=.839*(1.-smoothstep(-10.,4.7,z))*(ink<6?1.:.13);
+        pigment=mix(palette[ink],palette[0],back);
+        if(ink<6)pigment*=.945+.105*smoothstep(2.,13.,z);
+      }`,`#version 300 es
+      precision highp float;
+      flat in vec3 pigment;
+      out vec4 colour;
+      void main(){colour=vec4(pigment,1.);}
+    `);
+    this.vao=gl.createVertexArray();
+    this.buffer=gl.createBuffer();
+    gl.bindVertexArray(this.vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER,this.buffer);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0,4,gl.SHORT,false,0,0);
+    gl.vertexAttribDivisor(0,1);
+    gl.bindVertexArray(null);
+    this.fb=gl.createFramebuffer();
+    this.color=gl.createRenderbuffer();
+    this.depth=gl.createRenderbuffer();
+  }
+  load(model,view){
+    if(model===this.model)return;
+    const gl=this.gl,mesh=Ribbon.build(model,view);
+    this.body=mesh.body.length/4;
+    this.total=this.body+mesh.ligand.length/4;
+    this.pitch=mesh.pitch;this.span=mesh.span;this.depthScale=mesh.pitch/mesh.depth;
+    gl.bindBuffer(gl.ARRAY_BUFFER,this.buffer);
+    gl.bufferData(gl.ARRAY_BUFFER,this.total*8,gl.STATIC_DRAW);
+    if(this.body)gl.bufferSubData(gl.ARRAY_BUFFER,0,mesh.body);
+    if(this.total>this.body)gl.bufferSubData(gl.ARRAY_BUFFER,this.body*8,mesh.ligand);
+    this.model=model;
+  }
+  target(w,h){
+    const gl=this.gl;
+    if(this.w!==w||this.h!==h){
+      this.w=w;this.h=h;
+      const samples=Math.min(4,gl.getParameter(gl.MAX_SAMPLES));
+      this.msaa=samples>1&&w*h<=4200000;
+      if(this.msaa){
+        gl.bindFramebuffer(gl.FRAMEBUFFER,this.fb);
+        for(const [buffer,format,point] of [[this.color,gl.RGBA8,gl.COLOR_ATTACHMENT0],
+                                             [this.depth,gl.DEPTH_COMPONENT24,gl.DEPTH_ATTACHMENT]]){
+          gl.bindRenderbuffer(gl.RENDERBUFFER,buffer);
+          gl.renderbufferStorageMultisample(gl.RENDERBUFFER,samples,format,w,h);
+          gl.framebufferRenderbuffer(gl.FRAMEBUFFER,point,gl.RENDERBUFFER,buffer);
+        }
+        this.msaa=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;
+      }
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER,this.msaa?this.fb:null);
+  }
+  draw(p,o,transparent,fit){
+    const gl=this.gl,w=gl.drawingBufferWidth,h=gl.drawingBufferHeight;
+    this.target(w,h);
+    gl.enable(gl.DEPTH_TEST);
+    gl.clearColor(...paperRGB(o),transparent?0:1);
+    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    const {p:program,uniforms:u}=this.shader;
+    gl.useProgram(program);
+    const side=2*Math.min(w,h),scale=side*this.pitch*p.zoom/(this.span*(fit?.zoom||1));
+    gl.uniformMatrix3fv(u.turn,false,orientation(identity,p.yaw,p.pitch));
+    gl.uniform2f(u.scale,scale/w,scale/h);
+    gl.uniform2f(u.shift,side*p.x/w,side*(p.y-(fit?.y||0))/h);
+    gl.uniform1f(u.depthScale,this.depthScale);
+    gl.uniform3fv(u['palette[0]'],Ribbon.colours(o).flatMap(rgb));
+    gl.bindVertexArray(this.vao);
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,o.ligands==='hidden'?this.body:this.total);
+    gl.bindVertexArray(null);
+    if(this.msaa){
+      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,null);
+      gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.NEAREST);
+      gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+    }
+    gl.disable(gl.DEPTH_TEST);
+  }
+}
+
 // The transition colours for the Reef palette used in the two print finishes.
 // Other pigments fade towards a lighter version of the user's chosen colour.
 const reef = ['#e0b57c','#d85b35','#24786f'];
@@ -983,11 +1539,11 @@ function readMap(input){
   for(const [k,v] of Object.entries(input||{}))if(isHex(v))out[k]=v.toLowerCase();
   return out;
 }
-function readPalette(s){
+function readPalette(s,press=0){
   const o=s&&typeof s==='object'?s:{};
-  const colours=Object.fromEntries(keys.map((k,i)=>[k,isHex(o[k])?o[k].toLowerCase():sets['Glint Pixel'][i]]));
+  const colours=Object.fromEntries(keys.map((k,i)=>[k,isHex(o[k])?o[k].toLowerCase():(press===3?Ribbon.ocean:sets['Glint Pixel'])[i]]));
   const paint={};
-  for(const k of [...Object.keys(stock),...fades,'background']){
+  for(const k of [...Object.keys(stock),...Object.keys(Ribbon.fields),...fades,'background']){
     if(isHex(o.paint?.[k]))paint[k]=o.paint[k].toLowerCase();
   }
   return {...colours,paint,showDisc:o.showDisc!==false,showGrain:o.showGrain!==false,
@@ -995,7 +1551,7 @@ function readPalette(s){
 }
 function readPalettes(s){
   // Legacy styles use one flat palette. Each finish gets an independent copy.
-  return [0,1,2].map(i=>readPalette(s.palettes?.[i]??s));
+  return [0,1,2,3].map(i=>readPalette(s.palettes?.[i]??(i===3?null:s),i));
 }
 function forPress(o,press=o.press){
   const saved=press===o.press?null:o.profiles?.[press];
@@ -1008,6 +1564,7 @@ function transitionRGB(o,i){
 }
 function paperRGB(o){
   if(o.paint.background)return rgb(o.paint.background);
+  if(o.press===3)return rgb('#f8f7f3');
   const p=rgb(o.paper);
   if(!o.press)return p;
   const sheet=o.press===1?'risoSheet':'rasterSheet';
@@ -1018,6 +1575,7 @@ function swatch(o,k){
   if(k==='background')return hex(paperRGB(o));
   if(keys.includes(k))return o[k];
   if(o.paint[k])return o.paint[k];
+  if(Ribbon.fields[k])return Ribbon.fields[k];
   if(fades.includes(k))return hex(transitionRGB(o,fades.indexOf(k)));
   return hex(stock[k]);
 }
@@ -1047,7 +1605,10 @@ const paintLabels={
   risoA:'Ink A',risoB:'Ink B',risoSheet:'Stock',screenA:'Screen A',screenB:'Screen B',
   keyInk:'Dot ink',rasterSheet:'Stock',litPaper:'Light paper'
 };
+for(const style of ['copper','jade'])Ribbon.metalFields(style).forEach((k,i)=>paintLabels[k]='Rim '+(i+1));
+Ribbon.amberFields.forEach((k,i)=>paintLabels[k]='Metal '+(i+1));
 function paletteFields(press){
+  if(press===3)return {backdrop:['background'],metalRamp:Object.keys(Ribbon.fields)};
   return {
     printInks:[[],['risoA','risoB','risoSheet'],['keyInk','rasterSheet','litPaper']][press],
     backdrop:press===2?['background','disc']:['background'],
@@ -1095,7 +1656,7 @@ function mountPalette(){
     syncColours();wake();
   };
   for(const key of keys)mountSwatch('palette',key,labels[key]);
-  for(const p of [0,1,2]){
+  for(const p of [0,1,2,3]){
     for(const [group,list] of Object.entries(paletteFields(p))){
       for(const k of list)if(!$(k))mountSwatch(group,k,paintLabels[k]);
     }
@@ -1110,7 +1671,7 @@ function mountPalette(){
     syncColours();wake();
   };
   $('clearPalette').onclick=()=>{
-    opt.palettes[opt.press]=readPalette();applyOptions();
+    opt.palettes[opt.press]=readPalette(null,opt.press);applyOptions();
   };
   for(const k of ['showDisc','showGrain'])$(k).onchange=()=>{
     opt.palettes[opt.press][k]=$(k).checked;syncColours();wake();
@@ -1130,7 +1691,15 @@ function syncColours(){
   for(const k of keys)$(k).value=o[k];
   $('preset').value=Object.keys(sets).find(s=>keys.every((k,i)=>o[k]===sets[s][i]))||'Custom';
   const fields=paletteFields(o.press),visible=Object.values(fields).flat();
-  $('printInks').hidden=!o.press;
+  const ribbon=o.press===3;
+  $('printInks').hidden=!o.press||ribbon;
+  $('metalOptions').hidden=!ribbon||o.ligands==='hidden';
+  keys.forEach((k,i)=>{
+    $(k).parentNode.lastChild.nodeValue=ribbon?['Deep','Ink','Teal','Leaf','Light','Cream'][i]:labels[k];
+  });
+  if(ribbon)for(const k of Ribbon.metalFields(o.ligands==='jade'?'copper':'jade')){
+    visible.splice(visible.indexOf(k),1);
+  }
   for(const k of Object.keys(paintLabels)){
     $(k).parentNode.hidden=!visible.includes(k);
     if(!visible.includes(k))continue;
@@ -1145,8 +1714,8 @@ function syncColours(){
   const page=paperRGB(o);
   $('stage').style.setProperty('--paper',hex(page));
   $('stage').style.setProperty('--caption',page[0]*.299+page[1]*.587+page[2]*.114>.54?'#302a25':'#fff9ec');
-  $('chains').hidden=o.mode!=='chains';
-  $('imports').hidden=o.mode!=='pymol';
+  $('chains').hidden=ribbon||o.mode!=='chains';
+  $('imports').hidden=ribbon||o.mode!=='pymol';
   $('chroma').value=o.overrides[$('chain').value]||o[keys[Math.max(0,$('chain').selectedIndex)%3]];
   const orig=$('original').value;
   $('replace').value=o.remap[orig]||orig||'#000000';
@@ -1162,7 +1731,9 @@ function readReference(entry){
       atoms.push({xyz,element,radius:radii.get(element)||1.7,res,slot:row[0]});
     }
   });
-  return centreModel(atoms,[],entry.rows.length);
+  const model=centreModel(atoms,[],entry.rows.length);
+  model.galleryID=entry.id;
+  return model;
 }
 
 function frameModel(data,n,extent,view,radius=1){
@@ -1270,9 +1841,11 @@ function mountSources(){
   $('protein').onchange=e=>pickSource(e.target.value);
   $('prev').onclick=()=>stepSource(-1);$('next').onclick=()=>stepSource(1);
   $('layout').onchange=()=>{
-    if($('layout').value!=='single'&&!opt.press)setFinish(opt,1);
+    const leavingRibbon=opt.press===3&&$('layout').value!=='single';
+    if(leavingRibbon||($('layout').value!=='single'&&!opt.press))setFinish(opt,1);
     if($('layout').value==='light')opt.autoML=true;
-    refreshModel();sync();
+    if(leavingRibbon)reload();else refreshModel();
+    sync();
   };
   for(const i of [0,1])$('pane'+i).onclick=()=>choosePress(i+1);
   $('angle').oninput=e=>{
@@ -1337,7 +1910,7 @@ function drawStage(moving){
 function finishDefaults(){
   return {press:0,pressMix:.87,pressDots:1,pressInk:1,rasterLight:2,lighting:null,autoML:true};
 }
-function activePress(o){return o.pressMix>0 ? o.press : 0;}
+function activePress(o){return o.press===3||o.pressMix>0 ? o.press : 0;}
 
 function printProfile(n){
   return {
@@ -1375,6 +1948,7 @@ class Renderer{
       }
       return {p,uniforms};
     }
+    this.makeRibbon=()=>new RibbonRenderer(gl,program);
     this.depth=program($('vert').textContent,$('frag').textContent);
     this.print=program(`#version 300 es
     void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}`,$('print').textContent);
@@ -1430,6 +2004,11 @@ class Renderer{
     this.w=w;this.h=h;
   }
   draw(p,o,transparent=false){
+    if(o.press===3){
+      this.ribbon??=this.makeRibbon();
+      this.ribbon.load(this.model,p.view);
+      return this.ribbon.draw(p,o,transparent,this.model.galleryID?this.fit:null);
+    }
     const gl=this.gl, w=this.w,h=this.h, side=Math.min(w,h);
     const extent=this.model.extent;
     if(this.variants.size>1){
@@ -1673,7 +2252,7 @@ function setFinish(o,press){
 }
 function applyPreset(o,entry,modes){
   const s=entry.settings;
-  if(!o.profiles)o.profiles=[0,1,2].map(()=>printSettings(o));
+  if(!o.profiles)o.profiles=[0,1,2,3].map(()=>printSettings(o));
   setFinish(o,s.press);
   Object.assign(o,printSettings(readStyle(s,modes,false)));
   resolveMode(o,s,modes);
@@ -1708,9 +2287,11 @@ function mountStylePresets(){
   select.onchange=()=>{
     const entry=atlasStyles.find(e=>e.id===select.value);
     if(!entry)return;
+    const wasRibbon=opt.press===3;
     applyPreset(opt,entry,availableModes());
     if(!opt.press)$('layout').value='single';
-    refreshModel();sync();
+    if(wasRibbon)reload();else refreshModel();
+    sync();
   };
 }
 function syncStylePreset(){
@@ -1745,7 +2326,7 @@ const numeric=Object.values(controls).flat();
 const flags=['hetero','water','hydrogen'];
 const defaults=()=>({
   ...Object.fromEntries(numeric.map(([k,,,,,v])=>[k,v])),
-  ...finishDefaults(),mode:'segments',palettes:readPalettes({}),
+  ligands:'copper',...finishDefaults(),mode:'segments',palettes:readPalettes({}),
   water:false,hydrogen:false,hetero:true
 });
 let opt=defaults(),scene,model,renderer,pose;
@@ -1767,11 +2348,11 @@ function download(blob,name){
 function optionList(select,names){
   select.replaceChildren(...names.map(name=>new Option(name,name)));
 }
-const finishes=['fxOriginal','fxRiso','fxRaster'];
+const finishes=['fxOriginal','fxRiso','fxRaster','fxRibbon'];
 const finishLimits={pressMix:[0,1],pressInk:[0,1],pressDots:[.45,2],lighting:[0,1]};
 function readFinish(s){
   const next=finishDefaults();
-  if([0,1,2].includes(s.press))next.press=s.press;
+  if([0,1,2,3].includes(s.press))next.press=s.press;
   if([0,1,2].includes(s.rasterLight))next.rasterLight=s.rasterLight;
   if(typeof s.autoML==='boolean')next.autoML=s.autoML;
   for(const [key,[lo,hi]] of Object.entries(finishLimits)){
@@ -1781,7 +2362,12 @@ function readFinish(s){
 }
 function syncFinish(){
   finishes.forEach((id,i)=>$(id).setAttribute('aria-pressed',String(i===opt.press)));
-  $('finishOptions').hidden=!opt.press;
+  const ribbon=opt.press===3;
+  document.querySelector('aside').classList.toggle('ribbon',ribbon);
+  $('ribbonOptions').hidden=!ribbon;
+  $('ligands').value=opt.ligands;
+  $('params').lastElementChild.querySelector('summary').textContent=ribbon?'Motion':'Inertia';
+  $('finishOptions').hidden=!opt.press||ribbon;
   $('rasterOptions').hidden=opt.press!==2;
   $('rasterLight').value=String(opt.rasterLight);
   $('matchGallery').disabled=!model;
@@ -1796,15 +2382,21 @@ function syncFinish(){
   layoutLabels();
 }
 function choosePress(i){
-  if(!i)$('layout').value='single';
+  if(!i||i===3)$('layout').value='single';
+  const refilter=(opt.press===3)!==(i===3);
   setFinish(opt,i);
-  refreshModel();sync();
+  if(refilter)reload();else refreshModel();
+  sync();
 }
 function mount(){
   finishes.forEach((id,i)=>$(id).onclick=()=>choosePress(i));
+  $('ligands').onchange=()=>{
+    opt.ligands=$('ligands').value;
+    syncColours();wake();
+  };
   $('matchGallery').onclick=()=>{
     if(!model)return;
-    const press=opt.press;
+    const {press}=opt;
     Object.assign(opt,finishDefaults(),galleryProfile(model.atoms.length),{press});
     opt.palettes[press]=readPalette();
     applyOptions();
@@ -1871,7 +2463,7 @@ function mount(){
       const data=JSON.parse(await f.text());
       if(data.glint!==1||!data.settings)throw Error('Expected a Glint style.');
       opt=readStyle(data.settings,availableModes());
-      if(!opt.press)$('layout').value='single';
+      if(!opt.press||opt.press===3)$('layout').value='single';
       applyOptions();
     }catch(error){opt=prev;applyOptions();warn(error);}
   };
@@ -1885,19 +2477,21 @@ function styleData(o){
 function readStyle(s,modes,includeProfiles=true){
   const next=defaults();
   Object.assign(next,readFinish(s));
+  if(['copper','jade','hidden'].includes(s.ligands))next.ligands=s.ligands;
   next.palettes=readPalettes(s);
   for(const [key,,min,max,step] of numeric)if(Number.isFinite(s[key]))next[key]=+Math.max(min,Math.min(max,Math.round(s[key]/step)*step)).toFixed(3);
   if(modes.includes(s.mode))next.mode=s.mode;
   else if(modes.includes('reference'))next.mode='reference';
   if(!s.palettes&&['element','pymol'].includes(s.mode))next.press=0;
   for(const key of flags)if(typeof s[key]==='boolean')next[key]=s[key];
-  if(includeProfiles&&Array.isArray(s.profiles)&&s.profiles.length===3&&
+  if(includeProfiles&&Array.isArray(s.profiles)&&[3,4].includes(s.profiles.length)&&
      s.profiles.every(profile=>profile&&typeof profile==='object')){
     next.profiles=s.profiles.map((profile,i)=>{
       const clean=printSettings(readStyle({...profile,press:i,palettes:[]},modes,false));
       resolveMode(clean,profile,modes);
       return clean;
     });
+    if(next.profiles.length===3)next.profiles.push(printSettings(next));
     resolveMode(next,s,modes);
   }
   return next;
@@ -1914,7 +2508,7 @@ function refreshModel(){
 }
 function reload(){
   if(!scene)return;
-  if(!reference)model=filterAtoms(scene,opt);
+  if(!reference)model=filterAtoms(scene,opt.press===3?{hetero:true}:opt);
   const old=$('chain').value;
   optionList($('chain'),model.chains);if(model.chains.includes(old))$('chain').value=old;
   $('name').textContent=scene.name;
@@ -1937,7 +2531,10 @@ function resetView(){
   if(!scene)return;
   pause();response.clear();
   pose={view:scene.view||identity,x:0,y:0,yaw:0,pitch:0,zoom:1,lag:response.sample(0)};
-  if(reference)Object.assign(pose,frameModel(renderer.cloud,model.atoms.length,model.extent,scene.view,opt.radius));
+  if(reference){
+    renderer.fit=frameModel(renderer.cloud,model.atoms.length,model.extent,scene.view,opt.radius);
+    Object.assign(pose,renderer.fit);
+  }
   wake();
 }
 function lag(engine,t){
@@ -1979,7 +2576,13 @@ function tick(){
     pose=frameAt(basePose,time,$('track').value,response);
   }else pose.lag=lag(response,t);
   $('stage').classList.toggle('closeup',pose.zoom>1.22 || Math.abs(pose.x)>.25 || Math.abs(pose.y)>.25);
-  drawStage(playing||drag);$('zoom').textContent=Math.round(100*pose.zoom)+'%';
+  drawStage(playing||drag);
+  if(opt.press===3){
+    const {body,total}=renderer.ribbon;
+    $('ribbonNote').textContent=!body?'No protein trace. Select residues with Cα atoms.':
+      total===body?'No ligands or ions in this selection.':'Schematic view · small side groups omitted.';
+  }
+  $('zoom').textContent=Math.round(100*pose.zoom)+'%';
   if(playing||response.events.length)wake();
 }
 function zoom(f){
@@ -2049,7 +2652,7 @@ function exportUI(){
   $('format').onchange=refresh;
   $('export').onclick=()=>{
     if(!pose){warn(Error('Open a structure first.'));return;}
-    $('exportTitle').textContent='Export '+['Glint','Riso','Raster'][opt.press];
+    $('exportTitle').textContent='Export '+['Glint','Riso','Raster','04 Ribbon'][opt.press];
     pause();refresh();dialog.showModal();
   };
   dialog.addEventListener('cancel',e=>{if(rendering){e.preventDefault();cancel=true;}});
@@ -2059,7 +2662,7 @@ function exportUI(){
     rendering=true;cancel=false;
     const controls=[...dialog.querySelectorAll('select,input')];
     controls.forEach(n=>n.disabled=true);
-    const name=scene.name.replace(/[^a-zA-Z0-9_-]+/g,'-').slice(0,64)+'-glint'+['','-riso','-raster'][activePress(opt)];
+    const name=scene.name.replace(/[^a-zA-Z0-9_-]+/g,'-').slice(0,64)+'-glint'+['','-riso','-raster','-04-ribbon'][activePress(opt)];
     const o=forPress(opt);
     const ratio=$('shape').value==='screen'?($('layout').value==='single'?$('viewport').clientWidth/$('viewport').clientHeight:1):+$('shape').value;
     const L=+$('res').value,w=Math.max(1,Math.round(L*Math.min(ratio,1))),h=Math.max(1,Math.round(L/Math.max(ratio,1)));

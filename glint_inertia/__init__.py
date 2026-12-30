@@ -1,4 +1,4 @@
-# Version: 0.3.1
+# Version: 0.4.0
 """Glint Inertia. Send one PyMOL selection to a local interactive print studio."""
 import atexit
 import json
@@ -30,7 +30,8 @@ def studio(scene=None, gallery=True):
 def assemble(html, scene):
     """Share the offline renderer between the plugin, demo and comparison viewer."""
     for resource in ('print.css', 'structure.js', 'inertia.js', 'lighting.js', 'light.json',
-                     'colours.js', 'gallery.js', 'presets.json', 'presets.js', 'renderer.js', 'sphere.vert', 'sphere.frag', 'print.frag', 'gif.js', 'studio.js'):
+                     'colours.js', 'gallery.js', 'presets.json', 'presets.js',
+                     'ribbon.json', 'ribbon.js', 'ribbon-renderer.js', 'renderer.js', 'sphere.vert', 'sphere.frag', 'print.frag', 'gif.js', 'studio.js'):
         if '<!--' + resource + '-->' not in html:
             continue
         html = html.replace('<!--' + resource + '-->', (ROOT / resource).read_text(encoding='utf-8'))
@@ -68,7 +69,8 @@ def snapshot(api, selection, state):
         idx = mapping.get((atom.model, atom.index))
         rows.append([*(round(x, 4) for x in atom.coord), atom.symbol.upper(), atom.chain,
                      atom.resi, atom.resn, atom.name, atom.alt, int(atom.hetatm),
-                     atom.model, get_colour(idx) if idx is not None else None, atom.segi])
+                     atom.model, get_colour(idx) if idx is not None else None, atom.segi,
+                     getattr(atom, 'ss', '')])
     return dict(name=' + '.join(sorted(objects)), view=view, atoms=rows, state=state)
 
 

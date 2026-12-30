@@ -1,7 +1,7 @@
 function finishDefaults(){
   return {press:0,pressMix:.87,pressDots:1,pressInk:1,rasterLight:2,lighting:null,autoML:true};
 }
-function activePress(o){return o.pressMix>0 ? o.press : 0;}
+function activePress(o){return o.press===3||o.pressMix>0 ? o.press : 0;}
 
 function printProfile(n){
   return {
@@ -39,6 +39,7 @@ class Renderer{
       }
       return {p,uniforms};
     }
+    this.makeRibbon=()=>new RibbonRenderer(gl,program);
     this.depth=program($('vert').textContent,$('frag').textContent);
     this.print=program(`#version 300 es
     void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}`,$('print').textContent);
@@ -94,6 +95,11 @@ class Renderer{
     this.w=w;this.h=h;
   }
   draw(p,o,transparent=false){
+    if(o.press===3){
+      this.ribbon??=this.makeRibbon();
+      this.ribbon.load(this.model,p.view);
+      return this.ribbon.draw(p,o,transparent,this.model.galleryID?this.fit:null);
+    }
     const gl=this.gl, w=this.w,h=this.h, side=Math.min(w,h);
     const extent=this.model.extent;
     if(this.variants.size>1){

@@ -63,6 +63,12 @@ Save the [standalone HTML](https://github.com/spicmaff/glint-inertia/raw/refs/he
 
 Both routes run locally in a **WebGL 2** browser. The plugin requires PyMOL with Python 3 and the Qt interface.
 
+## 04 Ribbon
+
+Select **Appearance → 04 Ribbon** in the plugin or either offline studio. **Ligands & ions** starts on **Copper**. Select **Jade** for green rims with warm highlights, or **Hide** to remove this layer without moving the camera. The six ribbon swatches run from shadows to highlights. **Ligand colours** and **Background** are independent. Save the choice with **Save style**, or export the active view as PNG or GIF.
+
+The 28 gallery models use fixed secondary structure ranges in `glint_inertia/ribbon.json`. These index the displayed Cα traces, starting at zero. GFP uses the 1EMA sheet and helix records. Other gallery ranges were estimated from backbone geometry. Imports use PyMOL secondary structure or PDB HELIX/SHEET records, with a geometric approximation for unannotated chains. Include Cα atoms in the selection. Ribbon omits water and hydrogen. Ligands are schematic. Heme is a flat ring around iron, and small side groups may be omitted. Use PyMOL for bond-level inspection.
+
 ## Riso and Raster
 
 [![One full GFP view with indigo and rose inks on the left and a black screen on yellow paper on the right](docs/finishes.jpg)](downloads/Glint-360.html)
@@ -79,7 +85,7 @@ Choose the current structure or one of [28 gallery entries](examples/orbit/READM
 | **Palette** | Six starting palettes. The first three swatches set pigments, the others set outlines, foil and paper. **Transitions & light** controls the three transition colours, shadows, highlights and finish-specific tints. **Auto** restores automatic transitions. |
 | **Inks and background** | Edit either Riso ink or the Raster dot ink, stock and lit paper. **Background** overrides the colour outside the molecule. **Auto background** restores the paper mix. Raster also has a separately tinted circle and two switches for the circle and grain. Turn both off for a flat background. |
 | **Highlights** in Raster | **Paper** shrinks dots, **Matte** removes the glint and **Gloss** adds a reflection. |
-| **Save style / Load style** | One JSON stores all three palettes. Older styles supply the starting colours for each. **Reset colours** affects only the selected finish. **Reset all** restores all three. Export uses the selected finish, including in comparison view. |
+| **Save style / Load style** | One JSON stores all four palettes. Earlier styles retain their original finishes. **Reset colours** affects only the selected finish. **Reset all** restores all three. Export uses the selected finish, including in comparison view. |
 
 For an exact atlas view, select a gallery entry before choosing a style. Styles based on gallery groups use sequence bands on PDB and PyMOL imports. The style list is also available in compact scenes with the gallery omitted.
 
@@ -151,6 +157,7 @@ python3 build.py
 python3 -m unittest discover -s tests -v
 node tests/core.cjs
 node tests/finishes.cjs
+node tests/ribbon.cjs
 ```
 
 For a browser check, run `python3 tests/browser.py /path/to/chrome` after building. This opens a temporary headless profile and compares rendered pixels in WebGL 2.

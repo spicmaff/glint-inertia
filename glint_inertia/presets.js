@@ -28,7 +28,7 @@ function setFinish(o,press){
 }
 function applyPreset(o,entry,modes){
   const s=entry.settings;
-  if(!o.profiles)o.profiles=[0,1,2].map(()=>printSettings(o));
+  if(!o.profiles)o.profiles=[0,1,2,3].map(()=>printSettings(o));
   setFinish(o,s.press);
   Object.assign(o,printSettings(readStyle(s,modes,false)));
   resolveMode(o,s,modes);
@@ -63,9 +63,11 @@ function mountStylePresets(){
   select.onchange=()=>{
     const entry=atlasStyles.find(e=>e.id===select.value);
     if(!entry)return;
+    const wasRibbon=opt.press===3;
     applyPreset(opt,entry,availableModes());
     if(!opt.press)$('layout').value='single';
-    refreshModel();sync();
+    if(wasRibbon)reload();else refreshModel();
+    sync();
   };
 }
 function syncStylePreset(){
