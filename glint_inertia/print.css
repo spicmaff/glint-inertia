@@ -48,6 +48,7 @@ aside{border-left:1px solid var(--border);overflow:auto;scrollbar-width:thin}
 label,summary{font-size:13px}
 .row{gap:9px}
 .row select{min-width:0;max-width:172px;height:32px}
+#stylePreset{flex:1;max-width:225px;text-overflow:ellipsis}
 #palette{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 #palette label{display:grid;text-align:center;gap:6px;font-size:10px;color:#5e6057}
 input[type=color]{padding:0;cursor:pointer;width:100%;background:transparent;height:36px;overflow:hidden;border:0;border-radius:6px}

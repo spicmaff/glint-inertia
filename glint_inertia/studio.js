@@ -73,12 +73,13 @@ function syncFinish(){
     $(key).value=String(value);
     $(key+'Val').value=value+'%';
   }
+  syncStylePreset();
   layoutLabels();
 }
 function choosePress(i){
   if(!i)$('layout').value='single';
-  opt.press=i;
-  refreshModel();
+  setFinish(opt,i);
+  refreshModel();sync();
 }
 function mount(){
   finishes.forEach((id,i)=>$(id).onclick=()=>choosePress(i));
@@ -96,6 +97,7 @@ function mount(){
     opt[key]=+e.target.value/100;syncColours();wake();
   };
   mountPalette();
+  mountStylePresets();
   for(const [title,entries] of Object.entries(controls)){
     const section=document.createElement('details'),head=document.createElement('summary');
     head.textContent=title;section.append(head);section.open=title!=='Inertia';
@@ -107,6 +109,7 @@ function mount(){
       row.querySelector('input').oninput=e=>{
         opt[key]=+e.target.value;
         $(key+'Val').value=e.target.value;
+        syncStylePreset();
         if(key==='period'&&playing)start();
         wake();
       };
@@ -117,7 +120,7 @@ function mount(){
     opt[key]=$(key).checked;
     try{reload();}catch(e){opt[key]=!opt[key];sync();warn(e);}
   };
-  $('mode').onchange=()=>{opt.mode=$('mode').value;reload();};
+  $('mode').onchange=()=>{opt.mode=$('mode').value;delete opt.preferredMode;reload();};
   $('reset').onclick=()=>{
     opt=defaults();
     if(reference){
@@ -148,7 +151,7 @@ function mount(){
       if(f.size>1e6)throw Error('Style file too big.');
       const data=JSON.parse(await f.text());
       if(data.glint!==1||!data.settings)throw Error('Expected a Glint style.');
-      opt=readStyle(data.settings,[...$('mode').options].filter(o=>!o.disabled).map(o=>o.value));
+      opt=readStyle(data.settings,availableModes());
       if(!opt.press)$('layout').value='single';
       applyOptions();
     }catch(error){opt=prev;applyOptions();warn(error);}
@@ -156,9 +159,11 @@ function mount(){
 }
 function styleData(o){
   // Keep the active palette at the top level for older studio versions.
-  return {glint:1,settings:forPress(o)};
+  const settings=forPress(o);
+  if(o.profiles)settings.profiles=o.profiles.map((profile,i)=>i===o.press?printSettings(o):profile);
+  return {glint:1,settings};
 }
-function readStyle(s,modes){
+function readStyle(s,modes,includeProfiles=true){
   const next=defaults();
   Object.assign(next,readFinish(s));
   next.palettes=readPalettes(s);
@@ -167,6 +172,15 @@ function readStyle(s,modes){
   else if(modes.includes('reference'))next.mode='reference';
   if(!s.palettes&&['element','pymol'].includes(s.mode))next.press=0;
   for(const key of flags)if(typeof s[key]==='boolean')next[key]=s[key];
+  if(includeProfiles&&Array.isArray(s.profiles)&&s.profiles.length===3&&
+     s.profiles.every(profile=>profile&&typeof profile==='object')){
+    next.profiles=s.profiles.map((profile,i)=>{
+      const clean=printSettings(readStyle({...profile,press:i,palettes:[]},modes,false));
+      resolveMode(clean,profile,modes);
+      return clean;
+    });
+    resolveMode(next,s,modes);
+  }
   return next;
 }
 function sync(){

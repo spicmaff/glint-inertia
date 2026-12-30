@@ -39,6 +39,18 @@ class FinishTests(unittest.TestCase):
                 self.assertGreater(len(row), 1)
                 self.assertEqual(len(row) % 4, 1)
 
+    def test_presets(self):
+        presets = (ROOT / 'glint_inertia' / 'presets.json').read_text('utf-8')
+        entries = json.loads(presets)
+        self.assertEqual([x['id'] for x in entries], [f'{i:02}' for i in range(1, 37)])
+        for name in ('Glint-Inertia.html', 'Glint-360.html'):
+            page = (ROOT / 'downloads' / name).read_text('utf-8')
+            self.assertEqual(page.count('id="stylePreset"'), 1)
+            self.assertEqual(page.count(presets), 1)
+        with ZipFile(ROOT / 'downloads' / 'glint-inertia.zip') as archive:
+            self.assertEqual(archive.read('glint_inertia/presets.json').decode('utf-8'), presets)
+            self.assertIn('glint_inertia/presets.js', archive.namelist())
+
     def test_installed_plugin(self):
         registered = {}
         menu = {}
@@ -76,6 +88,8 @@ class FinishTests(unittest.TestCase):
             registered['glint']('enabled', -1, str(small), 0, 0)
             compact = small.read_text('utf-8')
             self.assertEqual(payload(compact, 'library'), [])
+            for rendered in (html, compact):
+                self.assertIn((ROOT / 'glint_inertia' / 'presets.json').read_text('utf-8'), rendered)
             self.assertEqual(payload(compact), payload(html))
             examples = d / 'examples.html'
             registered['glint']('', -1, str(examples), 0)

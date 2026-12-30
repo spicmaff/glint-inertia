@@ -25,6 +25,9 @@ COMMON = """
   if (document.documentElement.scrollWidth>innerWidth) throw Error('Horizontal overflow');
 """
 STUDIO = COMMON + """
+  const picker=$('stylePreset');
+  if (picker.querySelectorAll('optgroup').length!==3||picker.options.length!==37)throw Error('Style list');
+  if(opt.press!==0||picker.value!=='')throw Error('Changed startup style');
   const original=draw();
   $('fxRiso').click();
   $('matchGallery').click();
@@ -72,6 +75,30 @@ STUDIO = COMMON + """
   const off=draw();
   opt.press=0;
   if (!same(draw(),off)) throw Error('Mix zero');
+  edit('angle','82');
+  edit('period','12');
+  const views=new Set();
+  for(const entry of atlasStyles){
+    change('stylePreset',entry.id);
+    if(picker.value!==entry.id||opt.press!==entry.settings.press)throw Error('Select '+entry.id);
+    if(opt.mode==='reference'||opt.period!==12||Math.abs(pose.yaw-82*TAU/360)>.00001)throw Error('State');
+    renderer.resize(128,128);
+    renderer.draw(pose,forPress(opt));
+    const pixels=renderer.pixels();
+    views.add(pixels.reduce((h,v)=>Math.imul(h^v,16777619),2166136261));
+  }
+  if(views.size!==36)throw Error('Duplicate designs');
+  change('stylePreset','02');
+  edit('risoA','#ff1155');
+  if(picker.value!=='')throw Error('Manual edit');
+  change('stylePreset','02');
+  if($('risoA').value!=='#006456')throw Error('Restore ink');
+  change('protein','0');
+  if(opt.mode!=='reference'||picker.value!=='02')throw Error('Gallery fallback');
+  change('protein','initial');
+  if(opt.mode!=='segments'||picker.value!=='02')throw Error('Imported fallback');
+  $('reset').click();$('fit').click();
+  if(!same(original,draw()))throw Error('Reset to original');
 """
 VIEWER = COMMON + """
   if($('layout').value!=='duet'||!reference)throw Error('Gallery startup');
@@ -103,6 +130,18 @@ VIEWER = COMMON + """
   if($('layout').value!=='single')throw Error('Glint switch');
   drawStage(false);
   if(renderer.gl.getError())throw Error('GL error');
+  change('layout','duet');
+  change('stylePreset','08');drawStage(false);
+  const iris=read('left');
+  change('stylePreset','14');drawStage(false);
+  if(!same(iris,read('left'))||renderer.variants.size!==2)throw Error('Independent styles');
+  const eclipse=read('right');
+  $('pane0').click();drawStage(false);
+  if($('stylePreset').value!=='08'||!same(eclipse,read('right')))throw Error('Re-select pane');
+  $('next').click();
+  if($('stylePreset').value!=='08')throw Error('Style lost on next protein');
+  change('stylePreset','28');
+  if($('layout').value!=='single'||opt.press!==0)throw Error('Glint preset');
 """
 
 

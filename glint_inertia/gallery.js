@@ -69,8 +69,10 @@ function pickSource(value){
   if(reference)galleryMode=opt.mode;
   else if(scene)grouping=opt.mode;
   if(data){
-    if(reference&&sceneDetail)Object.assign(opt,sceneDetail);
-    opt.mode=grouping;
+    if(!opt.profiles){
+      if(reference&&sceneDetail)Object.assign(opt,sceneDetail);
+      opt.mode=grouping;
+    }
     reference=null;
     setScene(data);
   }else{
@@ -80,8 +82,10 @@ function pickSource(value){
     reference=entry;
     scene={name:entry.id+' · '+entry.name,view:entry.view};
     model=readReference(entry);
-    opt.mode=galleryMode;
-    fitGallery(model.atoms.length,first);
+    if(!opt.profiles){
+      opt.mode=galleryMode;
+      fitGallery(model.atoms.length,first);
+    }
     updateGrouping(false);
     reload();sync();resetView();
   }
@@ -98,6 +102,10 @@ function updateGrouping(hasPyMOL){
     item.disabled=item.value==='pymol'?!hasPyMOL:item.value==='reference'?!reference:item.value==='chains'&&!!reference;
   }
   $('structure').hidden=!!reference;
+  if(opt.profiles){
+    const modes=availableModes();
+    for(const row of [opt,...opt.profiles])resolveMode(row,row,modes);
+  }
   if($('mode').querySelector('[value="'+opt.mode+'"]').disabled)opt.mode=reference?'reference':'segments';
 }
 function mountSources(){
@@ -108,9 +116,9 @@ function mountSources(){
   $('protein').onchange=e=>pickSource(e.target.value);
   $('prev').onclick=()=>stepSource(-1);$('next').onclick=()=>stepSource(1);
   $('layout').onchange=()=>{
-    if($('layout').value!=='single'&&!opt.press)opt.press=1;
+    if($('layout').value!=='single'&&!opt.press)setFinish(opt,1);
     if($('layout').value==='light')opt.autoML=true;
-    refreshModel();
+    refreshModel();sync();
   };
   for(const i of [0,1])$('pane'+i).onclick=()=>choosePress(i+1);
   $('angle').oninput=e=>{

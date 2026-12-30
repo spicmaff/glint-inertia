@@ -75,10 +75,13 @@ Choose the current structure or one of [28 gallery entries](examples/orbit/READM
 | --- | --- |
 | **View** | **Single** shows one finish. **Riso + Raster** shares one camera between prints. Click a title to edit that side. **ML off / on** compares one print with and without the lighting correction. |
 | **Glint**, **+ Riso**, **+ Raster** | Each finish keeps its own colours when you switch proteins. The defaults are the original Glint pigments, indigo and rose Riso, and a dark Raster screen on yellow. |
+| **Style** | Choose any of the 36 built-in atlas presets. Entries 01–12 use Riso, 13–24 Raster and 25–36 Glint. A choice selects the finish and keeps the camera, motion and atom filters. Each side of the Riso + Raster view keeps its own style. Manual edits show **Custom**. |
 | **Palette** | Six starting palettes. The first three swatches set pigments, the others set outlines, foil and paper. **Transitions & light** controls the three transition colours, shadows, highlights and finish-specific tints. **Auto** restores automatic transitions. |
 | **Inks and background** | Edit either Riso ink or the Raster dot ink, stock and lit paper. **Background** overrides the colour outside the molecule. **Auto background** restores the paper mix. Raster also has a separately tinted circle and two switches for the circle and grain. Turn both off for a flat background. |
 | **Highlights** in Raster | **Paper** shrinks dots, **Matte** removes the glint and **Gloss** adds a reflection. |
 | **Save style / Load style** | One JSON stores all three palettes. Older styles supply the starting colours for each. **Reset colours** affects only the selected finish. **Reset all** restores all three. Export uses the selected finish, including in comparison view. |
+
+For an exact atlas view, select a gallery entry before choosing a style. Styles based on gallery groups use sequence bands on PDB and PyMOL imports. The style list is also available in compact scenes with the gallery omitted.
 
 **Use gallery settings** restores the selected palette and size-dependent print settings. **ML lighting** runs locally in Riso and Raster. It adjusts brightness from a 48 × 48 depth and coverage map. The renderer controls pigment, dots and motion. [Model, training and validation](training/README.md)
 

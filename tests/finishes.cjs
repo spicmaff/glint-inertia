@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 const core = name => read('downloads/'+name+'.html').split('<script>\n')[1].split('</script>')[0];
 const studio = new Function(core('Glint-Inertia').split('try{init();}')[0] +
-    ';return {defaults, readFinish, activePress, lightStrength, lightForward, lightNet, readStyle, forPress, styleData, paneOptions, swatch, applyColours, paletteFields, stock, rgb, transitionRGB, okLab}')();
+    ';return {atlasStyles,applyPreset,setFinish,styleKey,splitAtomData,resolveMode,defaults, readFinish, activePress, lightStrength, lightForward, lightNet, readStyle, forPress, styleData, paneOptions, swatch, applyColours, paletteFields, stock, rgb, transitionRGB, okLab}')();
 const viewer = new Function(core('Glint-360').split('try{init();}')[0] +
     ';return {readReference, printProfile, atomData, frameModel, lightTexture, orientation, okLab, rgb}')();
 const db = JSON.parse(read('examples/orbit/structures.json'));
@@ -98,3 +98,44 @@ for(const p of [0,1,2]){
   for(const key of Object.keys(custom.palettes[p].paint))assert.deepEqual(uniforms[key],uniforms.background);
 }
 console.log('All palette fields, style round trips, legacy imports and split views passed.');
+
+// Atlas selection must never reset the other print or the molecular selection.
+const atlas=studio.atlasStyles;
+assert.equal(atlas.length,36);
+assert.equal(new Set(atlas.map(x=>x.title)).size,36);
+assert.deepEqual(atlas,JSON.parse(read('glint_inertia/presets.json')));
+const allModes=[...modes,'domains','mono'],importModes=allModes.filter(m=>m!=='reference');
+const draft={...studio.defaults(),period:13,water:true,hetero:false,hydrogen:true,gain:1.55};
+const seen=new Set();
+for(const [i,entry] of atlas.entries()){
+  assert.equal(entry.id,String(i+1).padStart(2,'0'));
+  assert.equal(entry.settings.press,[1,2,0][Math.floor(i/12)]);
+  studio.applyPreset(draft,entry,allModes);
+  const key=studio.styleKey(draft);
+  assert.equal(key,studio.styleKey(studio.readStyle(entry.settings,allModes)));
+  seen.add(key);
+  assert.deepEqual([draft.period,draft.water,draft.hetero,draft.hydrogen,draft.gain],[13,true,false,true,1.55]);
+  const restored=studio.readStyle(JSON.parse(JSON.stringify(studio.styleData(draft))).settings,allModes);
+  assert.equal(key,studio.styleKey(restored));
+  draft.palettes[draft.press].paint.background='#c3fabb';
+  assert.notEqual(studio.styleKey(draft),key);
+  studio.applyPreset(draft,entry,allModes);
+  assert.equal(studio.styleKey(draft),key);
+  studio.applyPreset(draft,entry,importModes);
+  assert.equal(draft.mode,entry.settings.mode==='reference'?'segments':entry.settings.mode);
+  studio.resolveMode(draft,draft,allModes);
+  assert.equal(studio.styleKey(draft),key);
+}
+assert.equal(seen.size,36);
+studio.applyPreset(draft,atlas[7],allModes);
+const iris=studio.styleKey(draft);
+studio.applyPreset(draft,atlas[13],allModes);
+const eclipse=studio.styleKey(draft);
+assert.ok(studio.splitAtomData(draft));
+const restored=studio.readStyle(JSON.parse(JSON.stringify(studio.styleData(draft))).settings,allModes);
+assert.deepEqual(studio.paneOptions(restored,'duet').map(studio.styleKey),[iris,eclipse]);
+studio.setFinish(restored,1);
+assert.equal(studio.styleKey(restored),iris);
+studio.setFinish(restored,2);
+assert.equal(studio.styleKey(restored),eclipse);
+console.log('36 built-in styles, grouping fallback and independent comparison settings passed.');

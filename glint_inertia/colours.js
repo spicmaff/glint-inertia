@@ -48,7 +48,8 @@ function readPalettes(s){
   return [0,1,2].map(i=>readPalette(s.palettes?.[i]??s));
 }
 function forPress(o,press=o.press){
-  return {...o,...o.palettes[press],press};
+  const saved=press===o.press?null:o.profiles?.[press];
+  return {...o,...saved,...o.palettes[press],press};
 }
 function transitionRGB(o,i){
   const key=o[keys[i]];

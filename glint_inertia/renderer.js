@@ -62,9 +62,8 @@ class Renderer{
     const gl=this.gl;
     this.model=model;this.lightKey=null;
     this.variants=new Map();
-    const colourMap=opt.mode==='chains'?'overrides':opt.mode==='pymol'?'remap':null;
-    const split=pair&&colourMap&&[1,2].some(i=>Object.keys(opt.palettes[i][colourMap]).length);
-    // Only per-atom overrides need two buffers. Ordinary palettes use uniforms.
+    // Different groupings or per-atom overrides need separate textures.
+    const split=pair&&splitAtomData(opt);
     for(const press of split?[1,2]:[opt.press]){
       const data=atomData(model,forPress(opt,press));
       let tex=this.tex[0];
