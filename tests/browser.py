@@ -309,12 +309,19 @@ def check_languages(chrome):
       check('en');
       if(/[А-Яа-я]/.test($('protein').textContent+$('stylePreset').textContent+$('ribbonStyle').textContent))
         throw Error('Untranslated gallery or presets');
+      function label(id){return document.querySelector('label[for="'+id+'"]').textContent.trim();}
+      if(label('stylePreset')!=='Preset'||label('ribbonStyle')!=='Preset'||label('preset')!=='Palette'||
+         $('save').textContent!=='Save preset'||$('nativeInk').textContent!=='Original')
+        throw Error('English preset and palette labels');
       pickSource('11');
       $('fxRaster').click();
       $('stylePreset').value='14';$('stylePreset').onchange();
       $('angle').value='83';$('angle').oninput({target:$('angle')});
       const original=JSON.stringify(styleData(opt)),camera=JSON.stringify(pose),source=model;
       languageButton('ru').click();check('ru');
+      if(label('stylePreset')!=='Пресет'||label('ribbonStyle')!=='Пресет'||label('preset')!=='Палитра'||
+         $('save').textContent!=='Сохранить пресет'||$('nativeInk').textContent!=='Исходная')
+        throw Error('Russian preset and palette labels');
       if(!$('name').textContent.includes('Кальмодулин')||$('stylePreset').selectedOptions[0].text!=='14 · Затмение'||
          $('protein').value!=='11'||$('open').getAttribute('aria-label')!=='Открыть файл'||
          $('keyInk').title!=='Точки'||!$('lineVal')||!$('showDisc'))throw Error('Russian controls');

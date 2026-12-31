@@ -177,7 +177,8 @@ function layoutLabels(){
   if(!dual)return;
   for(const [i,o] of paneOptions(opt,layout).entries()){
     const name=o.press===1?'Riso':'Raster · '+$('rasterLight').options[2-o.rasterLight].text;
-    const label=name+(layout==='light'?' · ML '+(i===0||!o.autoML?tr('off','выкл.'):$('lightingVal').value):'');
+    const label=layout!=='light'?name:i===0||!o.autoML?
+      tr('No correction','Без коррекции'):tr('Correction','Коррекция')+' '+$('lightingVal').value;
     const button=$('pane'+i);
     button.textContent=label;button.disabled=layout==='light';
     button.setAttribute('aria-pressed',String(layout==='duet'&&o.press===opt.press));

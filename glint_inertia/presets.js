@@ -90,7 +90,7 @@ function mountStylePresets(){
   const select=$('stylePreset');
   for(const press of [1,2,0]){
     const group=document.createElement('optgroup');
-    group.label=['Glint','Glint + Riso','Glint + Raster'][press];
+    group.label=['Glint','Riso','Raster'][press];
     for(const entry of atlasStyles.filter(e=>e.settings.press===press)){
       group.append(styleOption(entry));
       for(const modes of [['element','domains','mono'],['segments','domains','mono'],['reference','segments','domains','mono']]){

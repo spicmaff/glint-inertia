@@ -1,16 +1,16 @@
 const controls={
-  'Print':[
+  'Rendering':[
     ['radius','Atom radius',.6,1.5,.01,1],
     ['line','Contour',0,2,.05,1],
     ['ghost','Fine lines',0,1.6,.05,1],
     ['relief','Relief',0,1.6,.05,1],
     ['contrast','Contrast',.35,1.6,.05,1],
-    ['flow','Pigment',0,1,.01,.92]
+    ['flow','Colour blending',0,1,.01,.92]
   ],
-  'Pixel & squares':[
+  'Texture':[
     ['pixel','Cell size',1,16,1,4],
     ['strength','Pixelation',0,1,.01,.88],
-    ['squares','Density',0,2,.05,1],
+    ['squares','Square density',0,2,.05,1],
     ['size','Square size',.45,1.65,.05,1]
   ],
   'Inertia':[
@@ -197,7 +197,7 @@ function mount(){
     const f=e.target.files[0];e.target.value='';
     if(!f)return;
     try{
-      if(f.size>50000000)throw Error('Use PyMOL to select part of this file first.');
+      if(f.size>50000000)throw Error('File exceeds 50 MB. Select a smaller part of the structure in PyMOL.');
       const parse=/\.(mol|sdf)$/i.test(f.name)?parseMol:parsePDB;
       imported=parse(await f.text(),f.name.replace(/\.[^.]*$/,''));
       sources();pickSource('file');
@@ -210,13 +210,13 @@ function mount(){
     if(!f)return;
     const prev=opt;
     try{
-      if(f.size>1e6)throw Error('Style file too big.');
+      if(f.size>1e6)throw Error('Preset file exceeds 1 MB.');
       const data=JSON.parse(await f.text());
-      if(data?.glint!==1||!data.settings)throw Error('Expected a Glint style.');
+      if(data?.glint!==1||!data.settings)throw Error('Choose a Glint preset in JSON format.');
       opt=readStyle(data.settings,availableModes());
       if(!opt.press||opt.press===3)$('layout').value='single';
       applyOptions();
-    }catch(error){opt=prev;applyOptions();warn(error instanceof SyntaxError?Error('Expected a Glint style.'):error);}
+    }catch(error){opt=prev;applyOptions();warn(error instanceof SyntaxError?Error('Choose a Glint preset in JSON format.'):error);}
   };
 }
 function styleData(o){
@@ -355,9 +355,9 @@ function tick(){
     const {body,total}=renderer.ribbon;
     const note=model.small?tr('Voxel model','Воксельная модель')+' · '+
       (model.elementPalette==='cpk'?'CPK':model.elementPalette==='balance'?tr('Balance','Баланс'):tr('element groups','группы элементов')):
-      !body?tr('No protein trace. Select residues with Cα atoms.','Нет белкового остова. Выберите остатки с атомами Cα.'):
+      !body?tr('Select residues with Cα atoms to draw the ribbon.','Для построения ленты выберите остатки с атомами Cα.'):
       total===body?tr('No ligands or ions in this selection.','В выделении нет лигандов и ионов.'):
-      tr('Schematic view · small side groups omitted.','Схематичный вид · мелкие боковые группы скрыты.');
+      tr('Ligands are schematic. Some side groups are hidden.','Лиганды показаны схематично. Часть боковых групп скрыта.');
     if($('ribbonNote').textContent!==note)$('ribbonNote').textContent=note;
   }
   $('zoom').textContent=Math.round(100*pose.zoom)+'%';
@@ -444,7 +444,7 @@ function exportUI(){
   $('format').onchange=refresh;
   $('export').onclick=()=>{
     if(!pose){warn(Error('Open a structure first.'));return;}
-    $('exportTitle').textContent=tr('Export ','Экспорт ')+['Glint','Riso','Raster','Ribbon'][opt.press];
+    $('exportTitle').textContent=tr('Export ','Экспорт · ')+['Glint','Riso','Raster','Ribbon'][opt.press];
     pause();refresh();dialog.showModal();
   };
   dialog.addEventListener('cancel',e=>{if(rendering){e.preventDefault();cancel=true;}});

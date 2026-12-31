@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Glint Inertia · Molecular print studio</title>
+<title>Glint Inertia · Molecular graphics editor</title>
 <style>:root{--border:#deddd6;--ink:#252722;--teal:#206d63;--white:#fffefa;--paper:#fbf8ef;--accent:#cf532b;color:var(--ink);font:14px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -343,20 +343,20 @@ body:has(#compare[open]){overflow:hidden}
   <div id="seek"><input type="range" min="0" max="360" step=".1" value="0" aria-label="Rotation angle" data-label-ru="Угол поворота" id="angle"><output id="degrees" for="angle">0°</output></div>
   <div id="transport">
    <button id="play" aria-label="Play" title="Play or pause (space)" data-title-ru="Пуск или пауза (пробел)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4L20 12 7 20Z"/></svg><span>Play</span></button>
-   <select id="track" aria-label="Motion" data-label-ru="Движение"><option value="turn" data-ru="Поворот и пауза">Turn &amp; stop</option><option value="steady" data-ru="Равномерно">Steady orbit</option><option value="shift" data-ru="Сдвиг и пауза">Shift &amp; stop</option></select>
+   <select id="track" aria-label="Motion" data-label-ru="Движение"><option value="turn" data-ru="Поворот и пауза">Turn &amp; pause</option><option value="steady" data-ru="Без остановок" title="Continuous rotation" data-title-ru="Непрерывное вращение">Steady spin</option><option value="shift" data-ru="Сдвиг и пауза">Pan &amp; pause</option></select>
    <div class="rule"></div>
    <button id="drag" aria-label="Toggle pan" data-label-ru="Перемещение модели" title="Pan (or hold Shift and drag)" data-title-ru="Перемещать модель мышью (или удерживайте Shift)" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M8 6l4-4 4 4m-8 12 4 4 4-4M6 8l-4 4 4 4m12-8 4 4-4 4"/></svg></button>
    <button id="out" aria-label="Zoom out" data-label-ru="Уменьшить">−</button><button id="fit" title="Reset camera" data-title-ru="Вернуть исходный ракурс"><span id="zoom">100%</span></button><button id="in" aria-label="Zoom in" data-label-ru="Увеличить">+</button>
   </div>
-  <div class="help" data-ru="Мышь — поворот · Shift и мышь — сдвиг · Колесо — масштаб">Drag to rotate · Shift + drag to pan · Scroll to zoom</div>
+  <div class="help" data-ru="Поворот мышью · Сдвиг с Shift · Масштаб колёсиком">Drag to rotate · Shift + drag to pan · Scroll to zoom</div>
  </section>
  <aside>
   <div id="heading"><h2 data-ru="Оформление">Appearance</h2><button class="link" id="reset" title="Reset all palettes and rendering settings" data-title-ru="Сбросить все палитры и настройки отрисовки" data-ru="Сбросить всё">Reset all</button></div>
   <div class="body">
    <div class="row"><label for="layout" data-ru="Вид">View</label>
-    <select id="layout"><option value="single" data-ru="Один стиль">Single</option><option value="duet">Riso + Raster</option><option value="light" data-ru="ML выкл. / вкл.">ML off / on</option></select>
+    <select id="layout"><option value="single" data-ru="Один рендер">Single renderer</option><option value="duet">Riso + Raster</option><option value="light" data-ru="Сравнить освещение">Compare lighting</option></select>
    </div>
-   <div id="finishes" role="group" aria-label="Print finish" data-label-ru="Стиль отрисовки">
+   <div id="finishes" role="group" aria-label="Renderer" data-label-ru="Рендер">
     <button id="fxOriginal" data-number="01" aria-pressed="true">Glint</button>
     <button id="fxRiso" data-number="02" aria-pressed="false">Riso</button>
     <button id="fxRaster" data-number="03" aria-pressed="false">Raster</button>
@@ -364,29 +364,29 @@ body:has(#compare[open]){overflow:hidden}
    </div>
    <div id="moleculeOptions" hidden>
     <div class="row"><label for="atomColours" data-ru="Цвета атомов">Atom colours</label>
-     <select id="atomColours"><option value="style" data-ru="Стиль">Style</option><option value="balance" data-ru="Баланс">Balance</option><option value="cpk">CPK</option></select>
+     <select id="atomColours"><option value="style" data-ru="Исходная">Original</option><option value="balance" data-ru="Баланс">Balance</option><option value="cpk">CPK</option></select>
     </div>
     <div id="elementKey" aria-label="Visible elements" data-label-ru="Видимые элементы" hidden></div>
-    <div class="row"><label for="geometry" data-ru="Модель">Model</label>
+    <div class="row"><label for="geometry" data-ru="Представление">Representation</label>
      <select id="geometry"><option value="sticks" data-ru="Шаростержневая">Ball and stick</option><option value="fill" data-ru="Пространственная">Space filling</option></select>
     </div>
     <div class="row"><label for="showH" data-ru="Водород">Hydrogen</label>
      <select id="showH"><option value="auto">Auto</option><option value="show" data-ru="Показать">Show</option><option value="hide" data-ru="Скрыть">Hide</option></select>
     </div>
-    <button id="goCompare" data-ru="Сравнить 8 моделей">Compare 8 views</button>
-    <small id="estimate" hidden data-ru="Таблицы связей нет. Связи оценены по расстоянию и показаны как одинарные.">Estimated single bonds · no bond table</small>
+    <button id="goCompare" data-ru="Сравнить 8 вариантов">Compare 8 views</button>
+    <small id="estimate" hidden data-ru="В файле нет таблицы связей. Редактор определил связи по расстояниям между атомами и показал их как одинарные.">The file has no bond table. The editor inferred bonds from interatomic distances and drew them as single bonds.</small>
    </div>
    <div id="ribbonOptions" hidden>
-    <div class="row"><label for="ribbonStyle" data-ru="Стиль">Style</label>
-     <select id="ribbonStyle" title="Ribbon colours, background and ligands" data-title-ru="Цвета лент, фона и лигандов"><option value="" disabled data-ru="Свой стиль">Custom</option></select>
+    <div class="row"><label for="ribbonStyle" data-ru="Пресет">Preset</label>
+     <select id="ribbonStyle" title="Ribbon colours, background and ligands" data-title-ru="Цвета лент, фона и лигандов"><option value="" disabled data-ru="Свои настройки">Custom</option></select>
     </div>
     <div class="row"><label for="ligands">Ligands &amp; ions</label>
      <select id="ligands"><option value="copper" data-ru="Медь">Copper</option><option value="jade" data-ru="Нефрит">Jade</option><option value="hidden" data-ru="Скрыть">Hide</option></select>
     </div>
     <small id="ribbonNote"></small>
    </div>
-   <div class="row"><label for="stylePreset" data-ru="Стиль">Style</label>
-    <select id="stylePreset" title="Apply an atlas style to this finish" data-title-ru="Применить стиль из атласа"><option value="" disabled data-ru="Свой стиль">Custom</option></select>
+   <div class="row"><label for="stylePreset" data-ru="Пресет">Preset</label>
+    <select id="stylePreset" title="Choose a preset and switch to its renderer" data-title-ru="Выбрать пресет и соответствующий рендер"><option value="" disabled data-ru="Свои настройки">Custom</option></select>
    </div>
    <div class="row"><label for="preset" data-ru="Палитра">Palette</label><select id="preset"></select></div>
    <div id="palette"></div>
@@ -396,33 +396,33 @@ body:has(#compare[open]){overflow:hidden}
     <label data-ru="Круг"><input id="showDisc" type="checkbox"> Circle</label>
     <label data-ru="Зерно бумаги"><input id="showGrain" type="checkbox"> Paper grain</label>
    </div>
-   <div class="row colourTools"><button class="link" id="autoPaper" title="Use the current paper and printing stock" data-title-ru="Подобрать фон по цветам бумаги и основы" data-ru="Автофон">Auto background</button><button class="link" id="clearPalette" title="Reset just this finish, including manual colours" data-title-ru="Сбросить палитру этого режима, включая ручные изменения" data-ru="Сбросить цвета">Reset colours</button></div>
+   <div class="row colourTools"><button class="link" id="autoPaper" title="Match the background to the paper and restore the default circle and grain" data-title-ru="Подобрать фон под цвет бумаги и вернуть исходные настройки круга и зерна" data-ru="Автоматический фон">Automatic background</button><button class="link" id="clearPalette" title="Restore the default colours for this renderer" data-title-ru="Вернуть исходные цвета этого рендера" data-ru="Сбросить цвета">Reset colours</button></div>
    <details id="metalOptions" hidden><summary>Ligand colours</summary>
     <div id="metalRamp" class="swatches"></div>
    </details>
    <details class="tints">
-    <summary data-ru="Переходы и свет">Transitions &amp; light</summary>
-    <div class="row"><span data-ru="Переходы цвета">Pigment transitions</span><button class="link" id="autoFade" title="Derive the three transition colours from the base palette" data-title-ru="Рассчитать три промежуточных оттенка по основной палитре">Auto</button></div>
+    <summary data-ru="Цвет и освещение">Colour and lighting</summary>
+    <div class="row"><span data-ru="Цветовые переходы">Colour transitions</span><button class="link" id="autoFade" title="Derive the three transition colours from the base palette" data-title-ru="Рассчитать три промежуточных оттенка по основной палитре">Auto</button></div>
     <div id="transitions" class="swatches"></div>
     <div id="details" class="swatches"></div>
    </details>
    <div id="finishOptions" hidden>
-    <button class="link" id="matchGallery" title="Apply the Reef colours, detail and lighting for this atom count" data-title-ru="Применить палитру «Риф» и подобрать детализацию и свет по числу атомов" data-ru="Настройки галереи">Use gallery settings</button>
+    <button class="link" id="matchGallery" title="Restore gallery colours and adjust detail and lighting to the number of atoms" data-title-ru="Вернуть цвета галереи и подобрать детализацию и освещение по числу атомов" data-ru="Применить настройки галереи">Apply gallery settings</button>
     <div class="row" id="rasterOptions"><label for="rasterLight" data-ru="Блики">Highlights</label>
-     <select id="rasterLight"><option value="2" data-ru="Бумага">Paper</option><option value="1" data-ru="Матовые">Matte</option><option value="0" data-ru="Глянец">Gloss</option></select>
+     <select id="rasterLight"><option value="2" data-ru="Бумага">Paper</option><option value="1" data-ru="Без бликов">Matte</option><option value="0" data-ru="Глянец">Gloss</option></select>
     </div>
-    <div class="slider"><label for="pressMix" data-ru="Доля печати">Print mix <output id="pressMixVal"></output></label><input id="pressMix" type="range" min="0" max="100"></div>
-    <div class="slider"><label for="pressInk" data-ru="Краски">Poster inks <output id="pressInkVal"></output></label><input id="pressInk" type="range" min="0" max="100"></div>
+    <div class="slider"><label for="pressMix" data-ru="Сила эффекта" title="Blend the printed image with the underlying shading" data-title-ru="Насколько сильно проявляется печатная фактура">Effect strength <output id="pressMixVal"></output></label><input id="pressMix" type="range" min="0" max="100"></div>
+    <div class="slider"><label for="pressInk" data-ru="Доля краски" title="Mix the renderer’s inks into the base colours" data-title-ru="Насколько сильно краски рендера меняют исходные цвета">Ink mix <output id="pressInkVal"></output></label><input id="pressInk" type="range" min="0" max="100"></div>
     <div class="slider"><label for="pressDots" data-ru="Размер точек">Dot size <output id="pressDotsVal"></output></label><input id="pressDots" type="range" min="45" max="200"></div>
     <div class="row">
-     <label data-ru="ML-свет"><input type="checkbox" id="autoML"> ML lighting</label>
-     <button class="link" id="autoPower" title="Use a strength based on atom count" data-title-ru="Подобрать интенсивность по числу атомов" data-ru="Автоподбор">Auto strength</button>
+     <label data-ru="Коррекция освещения" title="Adjust shading with the built-in neural network" data-title-ru="Скорректировать освещение с помощью встроенной нейросети"><input type="checkbox" id="autoML"> Lighting correction</label>
+     <button class="link" id="autoPower" title="Use a strength based on atom count" data-title-ru="Подобрать интенсивность по числу атомов" data-ru="Авто">Auto</button>
     </div>
-    <div class="slider"><label for="lighting" data-ru="Сила света">Light strength <output id="lightingVal"></output></label><input id="lighting" type="range" min="0" max="100"></div>
+    <div class="slider"><label for="lighting" data-ru="Сила коррекции">Correction strength <output id="lightingVal"></output></label><input id="lighting" type="range" min="0" max="100"></div>
    </div>
    <div class="row"><label for="mode" data-ru="Окраска">Colour by</label>
     <select id="mode">
-     <option value="reference" disabled data-ru="Группы галереи">Gallery groups</option><option value="segments" data-ru="По участкам цепи">Sequence bands</option><option value="domains" data-ru="По областям">Spatial patches</option><option value="chains" data-ru="По цепям">Chains</option><option value="element" data-ru="Группы элементов">Element groups</option><option value="mono" data-ru="Один цвет">One pigment</option><option value="pymol" data-ru="Цвета PyMOL">PyMOL colours</option>
+     <option value="reference" disabled data-ru="Группы галереи">Gallery groups</option><option value="segments" data-ru="По участкам цепи">Sequence bands</option><option value="domains" data-ru="По областям">Spatial patches</option><option value="chains" data-ru="По цепям">Chains</option><option value="element" data-ru="Группы элементов">Element groups</option><option value="mono" data-ru="Один цвет">Single colour</option><option value="pymol" data-ru="Цвета PyMOL">PyMOL colours</option>
     </select>
    </div>
    <div class="row" id="chains" hidden><label for="chain" data-ru="Цепь">Chain</label><select id="chain"></select><input type="color" id="chroma" aria-label="Chain colour" data-label-ru="Цвет цепи"><button class="link" id="unset" data-ru="Сбросить">Clear</button></div>
@@ -434,16 +434,16 @@ body:has(#compare[open]){overflow:hidden}
    <label data-ru="Вода"><input id="water" type="checkbox"> Water</label>
    <label data-ru="Водород"><input id="hydrogen" type="checkbox"> Hydrogen</label>
   </div></details>
-  <div class="foot"><button id="save" data-ru="Сохранить стиль">Save style</button><button id="load" data-ru="Загрузить стиль">Load style</button><input id="json" type="file" hidden accept=".json"></div>
+  <div class="foot"><button id="save" data-ru="Сохранить пресет">Save preset</button><button id="load" data-ru="Загрузить пресет">Load preset</button><input id="json" type="file" hidden accept=".json"></div>
  </aside>
 </main>
 <dialog id="download" aria-labelledby="exportTitle"><form method="dialog">
- <div class="row"><h2 id="exportTitle">Export print</h2><button id="close" class="link" aria-label="Close" data-label-ru="Закрыть">✕</button></div>
+ <div class="row"><h2 id="exportTitle">Export image</h2><button id="close" class="link" aria-label="Close" data-label-ru="Закрыть">✕</button></div>
  <div class="row"><label for="format" data-ru="Формат">Format</label><select id="format"><option>PNG</option><option>GIF</option></select></div>
- <div class="row"><label for="res" data-ru="Длинная сторона">Long edge</label><select id="res"></select></div>
- <div class="row"><label for="shape" data-ru="Пропорции">Aspect</label><select id="shape"><option value="screen" data-ru="Как на экране">Current view</option><option value="1" data-ru="Квадрат · 1:1">Square · 1:1</option><option value="1.777778" data-ru="Альбом · 16:9">Wide · 16:9</option><option value=".8" data-ru="Портрет · 4:5">Portrait · 4:5</option></select></div>
+ <div class="row"><label for="res" data-ru="Длинная сторона, пикс.">Long edge (px)</label><select id="res"></select></div>
+ <div class="row"><label for="shape" data-ru="Пропорции">Aspect ratio</label><select id="shape"><option value="screen" data-ru="Как на экране">Current view</option><option value="1" data-ru="Квадрат · 1:1">Square · 1:1</option><option value="1.777778" data-ru="Альбом · 16:9">Wide · 16:9</option><option value=".8" data-ru="Портрет · 4:5">Portrait · 4:5</option></select></div>
  <label id="alphaLine" data-ru="Прозрачный фон"><input type="checkbox" id="alpha"> Transparent background</label>
- <div id="movie" hidden><div class="row"><label for="fps" data-ru="Кадров в секунду">Frames / s</label><select id="fps"><option>12</option><option selected>20</option><option>25</option></select></div>
+ <div id="movie" hidden><div class="row"><label for="fps" data-ru="Кадров в секунду">Frames per second</label><select id="fps"><option>12</option><option selected>20</option><option>25</option></select></div>
  <small id="time"></small></div>
  <div class="row"><span id="status" role="status"></span><button type="button" class="primary" id="render">Save PNG</button></div>
 </form></dialog>
@@ -453,9 +453,9 @@ body:has(#compare[open]){overflow:hidden}
   <div class="bar identity"><span class="brand">Glint <em>Inertia</em></span><select id="substance" aria-label="Molecule" data-label-ru="Молекула"></select><span id="chemFormula" class="formula"></span></div>
   <div class="language" role="group" aria-label="Language" data-label-ru="Язык"></div>
   <div class="bar modes">
-   <div class="seg" role="group" aria-label="Palette" data-label-ru="Палитра"><button id="nativeInk" data-ink="style" aria-pressed="false" data-ru="Стиль">Style</button><button id="balanceInk" data-ink="balance" aria-pressed="true" data-ru="Баланс">Balance</button><button id="cpkInk" data-ink="cpk" aria-pressed="false">CPK</button></div>
+   <div class="seg" role="group" aria-label="Palette" data-label-ru="Палитра"><button id="nativeInk" data-ink="style" aria-pressed="false" data-ru="Исходная">Original</button><button id="balanceInk" data-ink="balance" aria-pressed="true" data-ru="Баланс">Balance</button><button id="cpkInk" data-ink="cpk" aria-pressed="false">CPK</button></div>
    <label class="hToggle"><input type="checkbox" id="explicitH" checked aria-label="Hydrogen" data-label-ru="Водород"><span data-ru="Водород">Hydrogen</span></label>
-   <button id="editOne" data-ru="Студия">Studio</button>
+   <button id="editOne" data-ru="Редактор">Editor</button>
   </div>
  </div>
  <div class="sheet">
@@ -467,7 +467,7 @@ body:has(#compare[open]){overflow:hidden}
    <button class="primary" id="goOrbit">Rotate</button>
    <input type="range" min="0" max="360" step=".1" value="0" aria-label="Rotation angle" data-label-ru="Угол поворота всех моделей" id="orbitAngle">
    <output id="orbitDegrees" for="orbitAngle">0°</output>
-   <button id="originAngle" data-ru="Сброс">Reset</button>
+   <button id="originAngle" data-ru="Сбросить">Reset</button>
   </div>
  </div>
 </dialog>
@@ -1036,7 +1036,7 @@ function mountLanguage(){
   }
   function apply(lang){
     language=document.documentElement.lang=lang;
-    document.title='Glint Inertia · '+tr('Molecular print studio','Студия молекулярной графики');
+    document.title='Glint Inertia · '+tr('Molecular graphics editor','Редактор молекулярной графики');
     for(const update of bindings)update();
   }
   for(const group of document.querySelectorAll('.language')){
@@ -1099,9 +1099,9 @@ const englishNames={
 const galleryName=name=>tr(englishNames[name]||name,name);
 
 const ruControls={
-  Print:'Печать','Pixel & squares':'Пиксели и квадраты',Inertia:'Инерция',
+  Rendering:'Отрисовка',Texture:'Текстура',Inertia:'Инерция',
   radius:'Радиус атомов',line:'Контур',ghost:'Тонкие линии',relief:'Рельеф',contrast:'Контраст',
-  flow:'Пигмент',pixel:'Размер ячейки',strength:'Пикселизация',squares:'Плотность',size:'Размер квадратов',
+  flow:'Смешение цветов',pixel:'Размер ячейки',strength:'Пикселизация',squares:'Плотность квадратов',size:'Размер квадратов',
   gain:'Отклик',grid:'Задержка сетки',strain:'Сжатие',dye:'Задержка краски',fine:'Задержка линий',period:'Цикл, с'
 };
 const ruColours={
@@ -1125,17 +1125,17 @@ const ruErrors={
   'WebGL 2 is unavailable. Enable graphics acceleration or try a WebGL 2 browser.':'WebGL 2 недоступен. Включите аппаратное ускорение или откройте файл в браузере с WebGL 2.',
   'Image exceeds this device’s texture limit.':'Размер изображения превышает предел текстуры на этом устройстве.',
   'GPU memory limit. Choose a smaller image.':'Недостаточно видеопамяти. Уменьшите размер изображения.',
-  'GPU readback failed. Try a smaller export.':'Не удалось получить кадр с видеокарты. Уменьшите размер изображения.',
+  'GPU readback failed. Try a smaller export.':'Не удалось сохранить кадр. Выберите меньшее разрешение.',
   'Invalid atom coordinates in the PDB file.':'В файле PDB неверные координаты атомов.',
   'Over 200,000 atoms. Send a smaller selection from PyMOL.':'Более 200 000 атомов. Выберите меньший фрагмент в PyMOL.',
   'No PDB atoms found. For mmCIF use the PyMOL plugin.':'В PDB не найдены атомы. Для mmCIF используйте плагин PyMOL.',
   'No atoms left. Enable water, hydrogen or ligands under Structure.':'Все атомы скрыты. В разделе «Структура» включите воду, водород или лиганды.',
-  'Use PyMOL to select part of this file first.':'Сначала выделите нужную часть структуры в PyMOL.',
-  'Style file too big.':'Файл стиля слишком большой.',
-  'Expected a Glint style.':'Нужен файл стиля Glint в формате JSON.',
+  'File exceeds 50 MB. Select a smaller part of the structure in PyMOL.':'Файл больше 50 МБ. Выделите в PyMOL нужную часть структуры.',
+  'Preset file exceeds 1 MB.':'Файл пресета больше 1 МБ.',
+  'Choose a Glint preset in JSON format.':'Выберите пресет Glint в формате JSON.',
   'Invalid atom count.':'Неверное число атомов.',
   'Invalid coordinates.':'Неверные координаты.',
-  'Graphics context lost. Reopen this file to restore the studio.':'Потеряно соединение с WebGL. Заново откройте файл студии.',
+  'Graphics context lost. Reopen this file to restore the studio.':'WebGL перестал отвечать. Заново откройте HTML-файл.',
   'Open a structure first.':'Сначала откройте структуру.',
   'PNG encoding failed.':'Не удалось сохранить PNG.'
 };
@@ -2406,7 +2406,7 @@ function updateColourLabels(o){
       model?.small&&o.mode==='element'&&i<3?['Other','O','C'][i]:labels[k];
     labelSwatch(k,name);
   });
-  $('autoFade').textContent=fades.some(k=>o.paint[k])?tr('Restore auto','Вернуть авто'):tr('Auto','Авто');
+  $('autoFade').textContent=fades.some(k=>o.paint[k])?tr('Recalculate','Пересчитать'):tr('Auto','Авто');
 }
 function syncColours(){
   syncFinish();
@@ -2621,7 +2621,8 @@ function layoutLabels(){
   if(!dual)return;
   for(const [i,o] of paneOptions(opt,layout).entries()){
     const name=o.press===1?'Riso':'Raster · '+$('rasterLight').options[2-o.rasterLight].text;
-    const label=name+(layout==='light'?' · ML '+(i===0||!o.autoML?tr('off','выкл.'):$('lightingVal').value):'');
+    const label=layout!=='light'?name:i===0||!o.autoML?
+      tr('No correction','Без коррекции'):tr('Correction','Коррекция')+' '+$('lightingVal').value;
     const button=$('pane'+i);
     button.textContent=label;button.disabled=layout==='light';
     button.setAttribute('aria-pressed',String(layout==='duet'&&o.press===opt.press));
@@ -3074,7 +3075,7 @@ function mountStylePresets(){
   const select=$('stylePreset');
   for(const press of [1,2,0]){
     const group=document.createElement('optgroup');
-    group.label=['Glint','Glint + Riso','Glint + Raster'][press];
+    group.label=['Glint','Riso','Raster'][press];
     for(const entry of atlasStyles.filter(e=>e.settings.press===press)){
       group.append(styleOption(entry));
       for(const modes of [['element','domains','mono'],['segments','domains','mono'],['reference','segments','domains','mono']]){
@@ -3267,18 +3268,18 @@ function mountComparison(){
 }
 
 const controls={
-  'Print':[
+  'Rendering':[
     ['radius','Atom radius',.6,1.5,.01,1],
     ['line','Contour',0,2,.05,1],
     ['ghost','Fine lines',0,1.6,.05,1],
     ['relief','Relief',0,1.6,.05,1],
     ['contrast','Contrast',.35,1.6,.05,1],
-    ['flow','Pigment',0,1,.01,.92]
+    ['flow','Colour blending',0,1,.01,.92]
   ],
-  'Pixel & squares':[
+  'Texture':[
     ['pixel','Cell size',1,16,1,4],
     ['strength','Pixelation',0,1,.01,.88],
-    ['squares','Density',0,2,.05,1],
+    ['squares','Square density',0,2,.05,1],
     ['size','Square size',.45,1.65,.05,1]
   ],
   'Inertia':[
@@ -3465,7 +3466,7 @@ function mount(){
     const f=e.target.files[0];e.target.value='';
     if(!f)return;
     try{
-      if(f.size>50000000)throw Error('Use PyMOL to select part of this file first.');
+      if(f.size>50000000)throw Error('File exceeds 50 MB. Select a smaller part of the structure in PyMOL.');
       const parse=/\.(mol|sdf)$/i.test(f.name)?parseMol:parsePDB;
       imported=parse(await f.text(),f.name.replace(/\.[^.]*$/,''));
       sources();pickSource('file');
@@ -3478,13 +3479,13 @@ function mount(){
     if(!f)return;
     const prev=opt;
     try{
-      if(f.size>1e6)throw Error('Style file too big.');
+      if(f.size>1e6)throw Error('Preset file exceeds 1 MB.');
       const data=JSON.parse(await f.text());
-      if(data?.glint!==1||!data.settings)throw Error('Expected a Glint style.');
+      if(data?.glint!==1||!data.settings)throw Error('Choose a Glint preset in JSON format.');
       opt=readStyle(data.settings,availableModes());
       if(!opt.press||opt.press===3)$('layout').value='single';
       applyOptions();
-    }catch(error){opt=prev;applyOptions();warn(error instanceof SyntaxError?Error('Expected a Glint style.'):error);}
+    }catch(error){opt=prev;applyOptions();warn(error instanceof SyntaxError?Error('Choose a Glint preset in JSON format.'):error);}
   };
 }
 function styleData(o){
@@ -3623,9 +3624,9 @@ function tick(){
     const {body,total}=renderer.ribbon;
     const note=model.small?tr('Voxel model','Воксельная модель')+' · '+
       (model.elementPalette==='cpk'?'CPK':model.elementPalette==='balance'?tr('Balance','Баланс'):tr('element groups','группы элементов')):
-      !body?tr('No protein trace. Select residues with Cα atoms.','Нет белкового остова. Выберите остатки с атомами Cα.'):
+      !body?tr('Select residues with Cα atoms to draw the ribbon.','Для построения ленты выберите остатки с атомами Cα.'):
       total===body?tr('No ligands or ions in this selection.','В выделении нет лигандов и ионов.'):
-      tr('Schematic view · small side groups omitted.','Схематичный вид · мелкие боковые группы скрыты.');
+      tr('Ligands are schematic. Some side groups are hidden.','Лиганды показаны схематично. Часть боковых групп скрыта.');
     if($('ribbonNote').textContent!==note)$('ribbonNote').textContent=note;
   }
   $('zoom').textContent=Math.round(100*pose.zoom)+'%';
@@ -3712,7 +3713,7 @@ function exportUI(){
   $('format').onchange=refresh;
   $('export').onclick=()=>{
     if(!pose){warn(Error('Open a structure first.'));return;}
-    $('exportTitle').textContent=tr('Export ','Экспорт ')+['Glint','Riso','Raster','Ribbon'][opt.press];
+    $('exportTitle').textContent=tr('Export ','Экспорт · ')+['Glint','Riso','Raster','Ribbon'][opt.press];
     pause();refresh();dialog.showModal();
   };
   dialog.addEventListener('cancel',e=>{if(rendering){e.preventDefault();cancel=true;}});

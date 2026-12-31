@@ -1,31 +1,28 @@
 <p align="center">
   <picture>
     <source media="(max-width: 580px)" srcset="docs/ui/masthead-ru-mobile.jpg">
-    <img src="docs/ui/masthead-ru.jpg" width="100%" alt="Glint Inertia · Студия молекулярной графики для PyMOL и WebGL 2">
+    <img src="docs/ui/masthead-ru.jpg" width="100%" alt="Glint Inertia · Молекулярная графика · PyMOL и WebGL 2">
   </picture>
 </p>
 
 <p align="center">
-  <a href="downloads/Glint-Inertia.html?raw=true"><img src="docs/ui/studio-ru.svg" width="140" alt="Скачать студию (HTML)"></a>&nbsp;<a href="downloads/glint-inertia.zip?raw=true"><img src="docs/ui/pymol.svg" width="133" alt="Скачать плагин PyMOL (ZIP)"></a>
+  <a href="downloads/Glint-Inertia.html?raw=true"><img src="docs/ui/studio-ru.svg" width="140" alt="Скачать редактор (HTML)"></a>&nbsp;<a href="downloads/glint-inertia.zip?raw=true"><img src="docs/ui/pymol.svg" width="133" alt="Скачать плагин PyMOL (ZIP)"></a>
   <a href="docs/guide.ru.md"><img src="docs/ui/guide-ru.svg" width="110" alt="Руководство"></a>&nbsp;<a href="README.md" title="Switch to English"><img src="docs/ui/language-ru.svg" width="170" alt="English"></a>
 </p>
 
-**Glint Inertia** превращает белки и малые молекулы в иллюстрации с фактурой печатного оттиска и зацикленные анимации. Откройте структуру в браузере или передайте выделение из PyMOL. Выберите краски, настройте ракурс и запустите вращение.
+**Glint Inertia** рисует белки и малые молекулы в браузере. Для иллюстрации можно взять целую структуру из PDB или выделить в PyMOL одну цепь. Редактор сохраняет отдельные кадры в PNG, а вращение модели — в GIF.
 
-На крупных планах проследите за контурами атомов. Когда молекула останавливается, краска и тонкие линии ещё долю секунды скользят по её поверхности. Так возникает эффект инерции.
+Когда модель останавливается, краска и тонкие линии ещё долю секунды скользят по поверхности атомов. Линии замирают чуть позже краски. Сами атомы остаются на своих местах.
 
 https://github.com/user-attachments/assets/6e6e16ef-a401-4500-ac7c-bd51f69643b5
 
 <p align="center">
-  <strong>Form. Colour. Depth. Motion.</strong> &nbsp;·&nbsp; 15 с<br>
-  GFP &nbsp;·&nbsp; Гемоглобин &nbsp;·&nbsp; Нуклеосома &nbsp;·&nbsp; GroEL<br>
-  <a href="docs/media/Glint-Inertia.mp4?raw=true">Скачать 1080p · 48 кадров/с</a> &emsp;
-  <a href="docs/media/Glint-Inertia-Web.mp4?raw=true">720p · 24 кадра/с</a>
+  GFP, гемоглобин, нуклеосома и GroEL &nbsp;·&nbsp; 15 с<br>
+  <a href="docs/media/Glint-Inertia.mp4?raw=true">Скачать видео в 1080p</a> &emsp;
+  <a href="docs/media/Glint-Inertia-Web.mp4?raw=true">720p</a>
 </p>
 
-## Четыре стиля, два масштаба
-
-В каждом стиле показаны белок и малая молекула. **Glint** очерчивает каждый атом, **Riso** накладывает два слоя краски, **Raster** собирает тени из точек. В **Ribbon** видно, как лента миоглобина огибает оранжевый гем.
+## Белки и малые молекулы
 
 <p align="center">
   <a href="docs/guide.ru.md#подборка"><picture>
@@ -36,16 +33,18 @@ https://github.com/user-attachments/assets/6e6e16ef-a401-4500-ac7c-bd51f69643b5
   <a href="downloads/Glint-Balance.html?raw=true"><picture>
     <source media="(max-width: 700px)" srcset="docs/prints/ru/molecules-mobile.jpg">
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/prints/ru/molecules.jpg">
-    <img width="100%" src="docs/prints/ru/molecules.webp" alt="Glint · кофеин, Riso · объёмная модель ДМСО, Raster · аспирин, Ribbon · адамантан. Скачать сравнение восьми моделей.">
+    <img width="100%" src="docs/prints/ru/molecules.webp" alt="Glint · кофеин, Riso · пространственная модель ДМСО, Raster · аспирин, Ribbon · адамантан. Скачать файл для сравнения восьми вариантов.">
   </picture></a>
 </p>
 
-[**Кофеин в восьми вариантах**](downloads/Glint-Balance.html?raw=true) · Шаростержневые и пространственные модели вращаются синхронно. Переключайте палитры **Стиль**, **Баланс** и **CPK**, чтобы сравнить, как меняются цвета атомов.
+**Glint** обводит каждый атом тонким контуром. В **Riso** оттенки получаются при наложении двух красок, а в **Raster** тени складываются из точек. В **Ribbon** лента повторяет изгибы белковой цепи. Малые молекулы этот рендер строит из вокселей.
+
+[**Кофеин в восьми вариантах**](downloads/Glint-Balance.html?raw=true) — интерактивное сравнение четырёх рендеров. Шаростержневые и пространственные модели вращаются синхронно. В режиме **Баланс** углерод в Glint тёмно-бирюзовый, в Riso — цвета индиго. В режиме **CPK** базовый цвет каждого элемента одинаков во всех восьми окнах.
 
 ## Быстрый старт
 
-1. Скачайте [автономную студию](downloads/Glint-Inertia.html?raw=true) и откройте HTML в браузере с **WebGL 2**. Переключатель **EN / RU** находится вверху. Для работы с выделением из PyMOL [установите плагин](docs/guide.ru.md#быстрый-старт).
-2. Откройте свой файл в формате PDB, MOL или SDF. В галерее уже есть [28 белков](examples/orbit/README.ru.md) и [16 малых молекул](examples/molecules/README.ru.md).
-3. Поверните модель мышью. Чтобы увидеть инерцию, выберите **Поворот и пауза** и нажмите <kbd>Пробел</kbd>. Сохраните результат в **PNG** с прозрачным фоном или в виде зацикленного **GIF**.
+1. Скачайте [редактор](downloads/Glint-Inertia.html?raw=true) и откройте HTML-файл в браузере с WebGL 2. Он работает без интернета. Язык меняется кнопками **EN / RU**.
+2. Откройте PDB, MOL или SDF либо [передайте выделение из PyMOL](docs/guide.ru.md#быстрый-старт). В галерее уже есть [28 белков](examples/orbit/README.ru.md) и [16 малых молекул](examples/molecules/README.ru.md).
+3. Поверните модель мышью. Для анимации выберите **Поворот и пауза** и нажмите <kbd>Пробел</kbd>. Прозрачный фон для PNG и частота кадров для GIF настраиваются в меню **Экспорт**.
 
-[Управление](docs/guide.ru.md#в-редакторе) · [Настройки галереи](docs/guide.ru.md#подборка) · [Сборка и тесты](docs/guide.ru.md#сборка-и-тесты)
+[Управление](docs/guide.ru.md#в-редакторе) · [Настройки примеров](docs/guide.ru.md#подборка) · [Сборка и тесты](docs/guide.ru.md#сборка-и-тесты)

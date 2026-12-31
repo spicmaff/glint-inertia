@@ -5,9 +5,17 @@
   <a href="README.ru.md" title="Переключить на русский"><img src="../../docs/ui/language-en.svg" width="170" alt="Русский"></a>
 </p>
 
-[Download the comparison](../../downloads/Glint-360.html) using **Download raw file**. It opens the same offline studio as the PyMOL plugin with the Riso and Raster prints side by side. Switch to **Single** for Glint. In **ML off / on**, the two panes use the same colours. Changing a palette affects all entries for that finish. The comparison uses one fixed reference view per entry. A full turn takes eight seconds with brief stops at 180° and 360°. The camera fits the projected radii over the entire orbit. The scale varies between structures.
+Download [Glint-360.html](../../downloads/Glint-360.html?raw=true) and open it in your browser. The same protein rotates in Riso and Raster side by side. Click either panel title to edit its palette. Both palettes carry over to the next protein.
 
-[structures.json](structures.json) contains derived display coordinates from the PDB entries below. For multi-model entries this gallery uses one reference conformer. A row is one displayed residue with a pigment index followed by repeated groups of element symbol and XYZ coordinates in thousandths of an ångström. The stored groups are for illustration. Consult the linked entries for the original coordinates, authors, assemblies, sequences and citations.
+Choose **View → Compare lighting** to see how the correction affects one palette. To switch to Glint or Ribbon, select the renderer under **Appearance**.
+
+Each protein has its own starting angle and scale so that it stays in frame throughout the turn. The default **Turn & pause** cycle lasts eight seconds, with brief stops at 180° and 360°.
+
+## Structure sources
+
+[structures.json](structures.json) contains display coordinates derived from the PDB entries below. For entries with multiple models, the gallery uses one conformer. Each row represents one residue. A colour index is followed by a series of element symbols and XYZ coordinates in thousandths of an ångström. The colour groups are for illustration.
+
+The PDB links give the original coordinates, sequences, biological assemblies, authors and citations.
 
 | PDB | Reference | Displayed atoms |
 | --- | --- | ---: |

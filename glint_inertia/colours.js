@@ -203,7 +203,7 @@ function updateColourLabels(o){
       model?.small&&o.mode==='element'&&i<3?['Other','O','C'][i]:labels[k];
     labelSwatch(k,name);
   });
-  $('autoFade').textContent=fades.some(k=>o.paint[k])?tr('Restore auto','Вернуть авто'):tr('Auto','Авто');
+  $('autoFade').textContent=fades.some(k=>o.paint[k])?tr('Recalculate','Пересчитать'):tr('Auto','Авто');
 }
 function syncColours(){
   syncFinish();
