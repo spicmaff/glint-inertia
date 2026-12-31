@@ -1,0 +1,32 @@
+# Glint Inertia on GitHub Pages
+
+Run these commands from the repository root with Python 3.9 or later.
+
+```sh
+python3 web/build_site.py
+python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
+```
+
+Open [the project page](http://127.0.0.1:8000/pages/) or [the studio](http://127.0.0.1:8000/pages/studio/). Serving the site under a directory keeps the relative links under test.
+
+## How the site uses the renderer
+
+- `turntable.js` is a build template. It uses the studio’s renderer, shaders, inertia code and the 1EMA gallery record. The illustration stays static if WebGL 2 is unavailable. The page respects reduced motion and suspends the animation off screen.
+- `studio/` contains the complete editor. `launch.js` adds a home link and handles the predefined scenes on the project page. The editor keeps its original content security policy, including `connect-src 'none'`. It processes imported structures locally.
+- `?lang=ru` and `?lang=en` set the language. Without a parameter the site and editor use the same local preference.
+- `studio/?scene=1CLL` opens calmodulin in Riso. Other scene keys are `1EMA`, `1IGT`, `1A6M`, `caffeine`, `dmso`, `aspirin`, `adamantane` and `compare`. The last one opens the eight caffeine views.
+- The MP4 loads on demand. The offline HTML files and ZIP in `downloads/` come from the normal release build.
+
+## Browser checks
+
+With the Playwright Python package and a WebGL 2 browser installed, run the following command after building.
+
+```sh
+python3 web/check_site.py /path/to/chromium
+```
+
+The check starts a local HTTP server. It covers language switching, touch-sized layouts, gallery links, animation, downloads and the fallback image. Add `--images` to regenerate the eight WebP illustrations in `web/assets` using the hosted editor. Build again to include updated illustrations.
+
+## Publishing
+
+Publish the contents of `dist/pages/` at the root of the `gh-pages` branch, including `.nojekyll`. The project site and the studio use relative links. Rebuild and republish after changes to the site, renderer, galleries or downloadable files.

@@ -1,0 +1,178 @@
+"""Check a site built by build_site.py, optionally regenerating the eight prints."""
+import argparse
+import base64
+from pathlib import Path
+from functools import partial
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from threading import Thread
+
+from playwright.sync_api import sync_playwright
+
+WEB = Path(__file__).resolve().parent
+SITE = WEB.parent / 'dist/pages'
+EXAMPLES = {
+    '1EMA': ('1EMA', 0), '1CLL': ('1CLL', 1), '1IGT': ('1IGT', 2), '1A6M': ('1A6M', 3),
+    'caffeine': ('Caffeine', 0), 'dmso': ('DMSO', 1),
+    'aspirin': ('Aspirin', 2), 'adamantane': ('Adamantane', 3),
+}
+
+
+def capture(page, name, source):
+    data = page.evaluate(source)
+    assert data.startswith('data:image/webp;base64,')
+    (WEB / 'assets' / (name + '.webp')).write_bytes(base64.b64decode(data.split(',')[1]))
+
+
+def examples(page, root, images):
+    for key, (name, number) in EXAMPLES.items():
+        page.goto(root + 'studio/?scene=' + key)
+        actual = page.evaluate("""() => [
+          reference?.id || scene.name, opt.press, opt.spaceFill, opt.atomColours,
+          opt.smallHydrogen, $('ribbonStyle').value, renderer.gl.getError()
+        ]""")
+        print(key, actual)
+        assert actual[:2] == [name, number] and actual[-1] == 0
+        if key.islower():
+            assert actual[2] == (key == 'dmso')
+            expected = ['balance', 'show'] if key in ['caffeine', 'dmso'] else ['style', 'hide']
+            assert actual[3:5] == expected
+        if number == 3:
+            assert actual[5] == '05'
+        if images:
+            capture(page, key, """() => {
+                const wide = opt.press === 2;
+                renderer.resize(740, 590)
+                const zoom = scene.small ? 1 : (wide ? 1.15 : 1.045)
+                renderer.draw({...pose, zoom: pose.zoom * zoom}, forPress(opt), !wide)
+                return renderer.canvas.toDataURL('image/webp', .94)
+            }""")
+    page.goto(root + 'studio/?scene=compare')
+    assert page.locator('#compare').is_visible()
+    assert page.locator('#compare .tile').count() == 8
+    page.click('#editOne')
+    assert page.evaluate("() => [scene.name,opt.atomColours,opt.smallHydrogen]") == ['Caffeine','balance','show']
+
+
+def landing(page, root):
+    page.goto(root)
+    page.wait_for_selector('#figure.live')
+    assert page.get_attribute('#spin','data-running') == 'false'
+    assert page.locator('#film video').evaluate('v => v.networkState !== 2')
+    page.click('#spin')
+    page.wait_for_function("() => Number(document.querySelector('#angle').value) > 1")
+    page.click('#spin')
+    page.locator('#angle').focus()
+    page.keyboard.press('End')
+    page.wait_for_function("() => document.querySelector('#degrees').value === '360°'")
+    page.keyboard.press('Home')
+    page.wait_for_function("() => document.querySelector('#degrees').value === '0°'")
+    box = page.locator('#gfp').bounding_box()
+    x, y = box['x'] + box['width']/2, box['y'] + box['height']/2
+    page.mouse.move(x, y)
+    page.mouse.down()
+    page.mouse.move(x+50, y+5, steps=3)
+    page.mouse.up()
+    page.wait_for_function("() => Number(document.querySelector('#angle').value) > 5")
+    print('GFP motion, keyboard and drag passed')
+    page.click('#watch')
+    page.wait_for_selector('dialog[open]')
+    video = page.locator('video')
+    if video.evaluate("""v => !!v.canPlayType('video/mp4; codecs="avc1.42E01E"')"""):
+        page.wait_for_function("() => document.querySelector('video').currentTime > 0")
+        print('MP4 playback passed')
+    else:
+        print('This Chromium build does not support H.264')
+    page.keyboard.press('Escape')
+    page.wait_for_function("() => document.querySelector('video').paused")
+    page.click('.language [lang=ru]')
+    page.click('.launch')
+    page.wait_for_url('**/studio/')
+    assert page.evaluate("() => [document.documentElement.lang, model.atoms.length, opt.press]") == ['ru',1771,0]
+    page.click('header h1 a')
+    page.wait_for_url(root)
+    assert page.locator('html').get_attribute('lang') == 'ru'
+    page.set_viewport_size({'width': 360, 'height': 741})
+    page.click('#menu')
+    assert page.locator('#nav').is_visible()
+    page.click('#nav a[href="#gallery"]')
+    page.click('[data-set=molecules]')
+    page.click('[href*="scene=caffeine"]')
+    page.wait_for_url('**/studio/?scene=caffeine')
+    assert page.evaluate("() => [scene.name, model.atoms.length, language]") == ['Caffeine',24,'ru']
+    print('Direct links and language persistence passed')
+    page.goto(root + '?lang=en')
+    page.click('#menu')
+    page.click('#nav [href="#downloads"]')
+    for item in page.locator('a[download]').all():
+        with page.expect_download() as info:
+            item.click()
+        file = info.value
+        assert file.path().read_bytes() == (SITE/'downloads'/file.suggested_filename).read_bytes()
+    print('Downloads passed')
+    page.evaluate("() => localStorage.clear()")
+    page.set_viewport_size({'width': 1060, 'height': 780})
+
+
+def fallback(page,root):
+    page.add_init_script("""HTMLCanvasElement.prototype.getContext = () => null;
+        Object.defineProperty(window, 'localStorage', {get: () => { throw Error('unavailable') }})""")
+    page.goto(root + '?lang=ru')
+    page.wait_for_selector('html[lang=ru]')
+    assert page.locator('#fallback').evaluate('img => !!img.naturalWidth')
+    assert page.locator('#transport').is_hidden()
+    assert page.locator('.launch').get_attribute('href').endswith('studio/?lang=ru')
+    for lang in ['ru','en']:
+        page.click('.language [lang=' + lang + ']')
+        for width in [320,360,375,390,396,412,480,481,535,540,640,740,741,768,819,851,980,981,1024,1130,1280,1440,1920]:
+            page.set_viewport_size({'width': width, 'height':800})
+            issues = page.evaluate("""() => {
+              const bad = []
+              for (const selector of ['.wrap','.actions','.cap','.foot','h1','figcaption','body']) {
+                for (const el of document.querySelectorAll(selector)) {
+                  if (el.scrollWidth > el.clientWidth + 2) bad.push(selector)
+                }
+              }
+              return bad
+            }""")
+            assert not issues,(lang,width,issues)
+    page.click('.launch')
+    page.wait_for_selector('#compat img')
+    assert page.locator('#compat img').evaluate('img => !!img.naturalWidth')
+    assert page.locator('main').is_hidden()
+    assert page.locator('#compat [lang=en]').first.is_visible()
+    page.click('#other-lang')
+    page.wait_for_selector('#compat[lang=ru]')
+    page.click('#compat .return')
+    page.wait_for_url('**/?lang=ru#gallery')
+    print('Static fallback, storage disabled and responsive widths passed')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('chrome')
+    parser.add_argument('--images', action='store_true')
+    args = parser.parse_args()
+    handler = partial(SimpleHTTPRequestHandler, directory=SITE.parent)
+    server = ThreadingHTTPServer(('127.0.0.1', 0), handler)
+    Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        root = f'http://127.0.0.1:{server.server_port}/pages/'
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(executable_path=args.chrome,
+                args=['--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--disable-dev-shm-usage'])
+            page = browser.new_page(locale='en-US', reduced_motion='reduce',
+                                    viewport={'width': 1060, 'height': 780})
+            errors = []
+            page.on('pageerror', lambda e: errors.append(str(e)))
+            landing(page, root)
+            examples(page, root, args.images)
+            fallback(page,root)
+            assert not errors, errors
+            browser.close()
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+if __name__ == '__main__':
+    main()

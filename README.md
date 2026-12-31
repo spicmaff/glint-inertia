@@ -1,12 +1,12 @@
 <p align="center">
-  <picture>
+  <a href="https://spicmaff.github.io/glint-inertia/?lang=en"><picture>
     <source media="(max-width: 580px)" srcset="docs/ui/masthead-en-mobile.jpg">
     <img src="docs/ui/masthead-en.jpg" width="100%" alt="Glint Inertia · Molecular graphics · PyMOL and WebGL 2">
-  </picture>
+  </picture></a>
 </p>
 
 <p align="center">
-  <a href="downloads/Glint-Inertia.html?raw=true"><img src="docs/ui/studio-en.svg" width="140" alt="Download the editor (HTML)"></a>&nbsp;<a href="downloads/glint-inertia.zip?raw=true"><img src="docs/ui/pymol.svg" width="133" alt="Download the PyMOL plugin (ZIP)"></a>
+  <a href="https://spicmaff.github.io/glint-inertia/studio/?lang=en"><img src="docs/ui/studio-en.svg" width="140" alt="Open studio"></a>&nbsp;<a href="downloads/glint-inertia.zip?raw=true"><img src="docs/ui/pymol.svg" width="133" alt="Download the PyMOL plugin (ZIP)"></a>
   <a href="docs/guide.md"><img src="docs/ui/guide-en.svg" width="110" alt="User guide"></a>&nbsp;<a href="README.ru.md" title="Переключить на русский"><img src="docs/ui/language-en.svg" width="170" alt="Русский"></a>
 </p>
 
@@ -30,20 +30,20 @@ https://github.com/user-attachments/assets/6e6e16ef-a401-4500-ac7c-bd51f69643b5
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/prints/proteins.jpg">
     <img width="100%" src="docs/prints/proteins.webp" alt="Glint · GFP (1EMA), Riso · calmodulin (1CLL), Raster · IgG2a (1IGT), Ribbon · myoglobin (1A6M).">
   </picture></a><br>
-  <a href="downloads/Glint-Balance.html?raw=true"><picture>
+  <a href="https://spicmaff.github.io/glint-inertia/studio/?scene=compare&amp;lang=en"><picture>
     <source media="(max-width: 700px)" srcset="docs/prints/molecules-mobile.jpg">
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/prints/molecules.jpg">
-    <img width="100%" src="docs/prints/molecules.webp" alt="Glint · caffeine, Riso · space-filling DMSO, Raster · aspirin, Ribbon · adamantane. Download the eight-view comparison.">
+    <img width="100%" src="docs/prints/molecules.webp" alt="Glint · caffeine, Riso · space-filling DMSO, Raster · aspirin, Ribbon · adamantane. Compare eight views of caffeine.">
   </picture></a>
 </p>
 
 **Glint** draws a fine outline around each atom. **Riso** layers two inks, while **Raster** uses halftone dots for shadows. **Ribbon** traces the fold of a protein chain and uses voxels to draw small molecules.
 
-[**Compare all four renderers on caffeine**](downloads/Glint-Balance.html?raw=true). The ball-and-stick and space-filling models rotate in sync. With **Balance**, carbon is deep teal in Glint and indigo in Riso. Switch to **CPK** to give each element the same base colour in all eight views.
+[**Compare all four renderers on caffeine**](https://spicmaff.github.io/glint-inertia/studio/?scene=compare&lang=en). The ball-and-stick and space-filling models rotate in sync. With **Balance**, carbon is deep teal in Glint and indigo in Riso. Switch to **CPK** to give each element the same base colour in all eight views.
 
 ## Quick start
 
-1. Download the [editor](downloads/Glint-Inertia.html?raw=true) and open the HTML file in a browser with WebGL 2. It works offline. Use **EN / RU** to change languages.
+1. [Open the studio](https://spicmaff.github.io/glint-inertia/studio/?lang=en) in a browser with WebGL 2. For offline use, download the [HTML file](downloads/Glint-Inertia.html?raw=true). Use **EN / RU** to change languages.
 2. Pick one of [28 proteins](examples/orbit/README.md) or [16 small molecules](examples/molecules/README.md), open a PDB, MOL or SDF file, or [send a selection from PyMOL](docs/guide.md#quick-start).
 3. Drag to rotate the model. For animation, choose **Turn & pause** and press <kbd>Space</kbd>. Use **Export** to set PNG transparency or the GIF frame rate.
 
