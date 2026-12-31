@@ -26,6 +26,7 @@ def build(out=None):
     out = ROOT/'dist' if out is None else Path(out)
     out.mkdir(exist_ok=True, parents=True)
     (out/'Glint-Inertia.html').write_bytes(demo().encode('utf-8'))
+    (out/'Glint-Molecules.html').write_bytes(studio(molecules_only=True).encode('utf-8'))
     (out/'Glint-360.html').write_bytes(comparison().encode('utf-8'))
     with ZipFile(out/'glint-inertia.zip', 'w') as archive:
         files = {path.name: path for path in (ROOT/'glint_inertia').iterdir()
@@ -40,6 +41,7 @@ def build(out=None):
     print(out/'Glint-Inertia.html')
     print(out/'glint-inertia.zip')
     print(out/'Glint-360.html')
+    print(out/'Glint-Molecules.html')
 
 
 if __name__ == '__main__':

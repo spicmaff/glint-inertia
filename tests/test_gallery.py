@@ -29,8 +29,8 @@ class GalleryTests(unittest.TestCase):
     def test_downloads(self):
         with TemporaryDirectory() as d:
             build(d)
-            name = 'Glint-Inertia.html'
-            self.assertEqual((Path(d)/name).read_bytes(), (ROOT/'downloads'/name).read_bytes())
+            for name in ('Glint-Inertia.html', 'Glint-Molecules.html', 'Glint-360.html'):
+                self.assertEqual((Path(d)/name).read_bytes(), (ROOT/'downloads'/name).read_bytes())
             with ZipFile(Path(d)/'glint-inertia.zip') as a, ZipFile(ROOT/'downloads/glint-inertia.zip') as b:
                 self.assertEqual(a.namelist(), b.namelist())
                 for name in a.namelist():

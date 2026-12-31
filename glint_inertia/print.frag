@@ -4,6 +4,7 @@ precision highp int;
 uniform highp sampler2D atoms,ids,depthMap;
 uniform mat3 view;
 uniform vec2 windowSize,shift;
+uniform bool small;
 uniform float span,scale,radius,angle,bgAlpha;
 uniform vec4 gridLag,inkLag,fineLag,etchLag;
 uniform highp sampler2D lightMap;
@@ -53,7 +54,7 @@ vec3 tone(vec3 c,float l){
 mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}
 vec2 inertia(vec4 v,vec3 p){
   // Tangential angular acceleration plus acceleration of the screen translation.
-  vec2 orbit=vec2(p.z,-p.z)/sqrt(p.z*p.z+vec2(81.));
+  vec2 orbit=vec2(p.z,-p.z)/sqrt(p.z*p.z+vec2(small?1.:81.));
   return clamp(orbit*v.xy+v.zw,-1.,1.);
 }
 float box(vec2 p,float r,float w,float aa){
@@ -67,7 +68,7 @@ float cells(vec2 p,float d){
 }
 // Poster inks share Glint's lit surface. Only the ink deposition changes.
 // 0 keeps the original print path intact. 1 uses two inks, 2 uses a key plate.
-uniform int press;
+uniform int press,atomCount;
 uniform int rasterLight; // 0 is Hybrid gloss, 1 matte, 2 screened light
 uniform float pressMix,pressDots,pressInk;
 float grainAt(vec2 p){
@@ -139,7 +140,7 @@ void main(){
   vec2 px=gl_FragCoord.xy;
   int id=at(px);
   float unit=min(windowSize.x,windowSize.y)/448.;
-  float thick=line*max(.77*unit,.120*scale);
+  float thick=line*max(.77*unit,(small?.026:.120)*scale);
   if(id<=0){
     float cover=0.;
     if(line>0.){
@@ -162,6 +163,24 @@ void main(){
     outColor=vec4(mix(page,ink,cover),mix(bgAlpha,1.,cover));
     return;
   }
+  if(id>atomCount){
+    vec4 rod=atom(id,0);
+    vec3 a=view*rod.xyz,b=view*atom(id,1).xyz;
+    vec3 point=vec3((px-windowSize*.5-shift)/scale,zAt(px));
+    vec3 axis=b-a;
+    float t=clamp(dot(point-a,axis)/dot(axis,axis),0.,1.);
+    vec3 n=normalize(point-mix(a,b,t));
+    float l=sat(.49+.36*dot(n,vec3(-.44,.55,.71))+.12*n.z);
+    float ridge=S(.74,.97,dot(n,vec3(-.35,.48,.8)));
+    vec3 c=mix(ink,cream,.10+.54*l+.26*ridge);
+    if(press!=0)c=deposit(c,px,point,rod.w*scale,l,0.,ridge);
+    float rim=0.;
+    if(thick>0.)for(int k=0;k<8;k++){
+      if(at(px+dirs[k]*max(.65,.82*thick))!=id)rim=.86;
+    }
+    outColor=vec4(mix(c,ink,rim),1.);
+    return;
+  }
   vec4 a=atom(id,0), info=atom(id,1), custom=atom(id,2), rnd=atom(id,3);
   vec3 center=view*a.xyz;
   float r=a.w*radius, z=zAt(px), R=r*scale;
@@ -171,7 +190,7 @@ void main(){
   int col=int(info.x);
   float seed=info.w;
   vec3 base=custom.r<0.?pigment(col):custom.rgb;
-  float dep=S(-.13,.77,z/span);
+  float dep=small?S(-.75,.85,z/(span-3.)):S(-.13,.77,z/span);
   float occlusion=0.,edge=0.,glaze=0.,reliefShadow=0.,lip=0.;
   float wobble=.97+.14*sin(.91*a.x+uv.y*2.+n.x)+.1*cos(1.14*a.y+n.z*3.2);
   // Depth discontinuities and changes of pigment receive the strongest ink.
@@ -189,7 +208,7 @@ void main(){
     if(j==id||j<0)continue;
     float gap=z-zAt(q);
     float jump=S(.23,1.91,abs(gap));
-    bool junction=j==0||custom.w!=atom(j,2).w;
+    bool junction=small||j==0||custom.w!=atom(j,2).w;
     bool res=info.y!=atom(j,1).y;
     float width=j==0?1.26:junction?(.57+.41*jump):res?(.22+.39*jump):(.10+.19*jump);
     float opacity=junction?.83+.17*jump:res?.23+.49*jump:.10+.27*jump;

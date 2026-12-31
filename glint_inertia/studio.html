@@ -20,8 +20,8 @@
   <button id="next" title="Next gallery structure" aria-label="Next structure">›</button>
  </nav>
  <div class="grow"></div>
- <button id="open"><svg viewBox="0 0 24 24"><path d="M2 19V5h7l3 3h10v11z M2 11h20"/></svg>Open PDB</button>
- <input hidden type="file" id="file" accept=".pdb,.ent,.pdb1,.txt">
+ <button id="open" title="Open PDB, MOL or SDF (V2000)"><svg viewBox="0 0 24 24"><path d="M2 19V5h7l3 3h10v11z M2 11h20"/></svg>Open file</button>
+ <input hidden type="file" id="file" accept=".pdb,.ent,.pdb1,.txt,.mol,.sdf">
  <button class="primary" id="export"><svg viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Export</button>
 </header>
 <main>
@@ -56,6 +56,15 @@
     <button id="fxRiso" aria-pressed="false">+ Riso</button>
     <button id="fxRaster" aria-pressed="false">+ Raster</button>
     <button id="fxRibbon" aria-pressed="false">04 Ribbon</button>
+   </div>
+   <div id="moleculeOptions" hidden>
+    <div class="row"><label for="geometry">Model</label>
+     <select id="geometry"><option value="sticks">Ball and stick</option><option value="fill">Space filling</option></select>
+    </div>
+    <div class="row"><label for="showH">Hydrogen</label>
+     <select id="showH"><option value="auto">Auto</option><option value="show">Show</option><option value="hide">Hide</option></select>
+    </div>
+    <small id="estimate" hidden>Estimated single bonds · no bond table</small>
    </div>
    <div id="ribbonOptions" hidden>
     <div class="row"><label for="ribbonStyle">Style</label>
@@ -131,6 +140,7 @@
 <div id="alert" role="alert" hidden></div>
 <script id="data" type="application/json"><!--scene--></script>
 <script id="library" type="application/json"><!--gallery--></script>
+<script id="molecules" type="application/json"><!--molecules--></script>
 <script id="vert" type="x-shader/x-vertex"><!--sphere.vert--></script>
 <script id="frag" type="x-shader/x-fragment"><!--sphere.frag--></script>
 <script id="print" type="x-shader/x-fragment"><!--print.frag--></script>
@@ -138,6 +148,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 <!--structure.js-->
+<!--molecules.js-->
 <!--inertia.js-->
 const lightNet=<!--light.json-->;
 <!--lighting.js-->

@@ -191,11 +191,14 @@ function syncColours(){
   const fields=paletteFields(o.press),visible=Object.values(fields).flat();
   const ribbon=o.press===3;
   $('printInks').hidden=!o.press||ribbon;
-  $('metalOptions').hidden=!ribbon||o.ligands==='hidden';
+  $('metalOptions').hidden=!ribbon||(!model?.small&&o.ligands==='hidden');
+  $('metalOptions').querySelector('summary').textContent=model?.small?'Accent colours':'Ligand colours';
   keys.forEach((k,i)=>{
-    $(k).parentNode.lastChild.nodeValue=ribbon?['Deep','Ink','Teal','Leaf','Light','Cream'][i]:labels[k];
+    $(k).parentNode.lastChild.nodeValue=ribbon?['Deep','Ink','Teal','Leaf','Light','Cream'][i]:
+      model?.small&&o.mode==='element'&&i<3?['Other','O','C'][i]:labels[k];
   });
-  if(ribbon)for(const k of Ribbon.metalFields(o.ligands==='jade'?'copper':'jade')){
+  const material=model?.small?moleculeAccent(o):o.ligands;
+  if(ribbon)for(const k of Ribbon.metalFields(material==='jade'?'copper':'jade')){
     visible.splice(visible.indexOf(k),1);
   }
   for(const k of Object.keys(paintLabels)){

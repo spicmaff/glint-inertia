@@ -30,7 +30,7 @@ function frameModel(data,n,extent,view,radius=1){
 // Both the plugin and standalone HTML use a single renderer and one camera.
 // Palette banks follow the user between structures. A source change does
 // not alter the selection or coordinates in PyMOL.
-let collection=[],initialScene,imported,reference=null,grouping='segments',galleryMode='reference';
+let collection=[],molecules=[],initialScene,imported,reference=null,grouping='segments',galleryMode='reference';
 function galleryProfile(n){
   const values=printProfile(n);
   for(const k of [...keys,'lighting'])delete values[k];
@@ -59,21 +59,36 @@ function sources(){
   for(const [i,p] of collection.entries()){
     group.append(new Option(String(i+1).padStart(2,'0')+' · '+p.id+' · '+p.name,String(i)));
   }
-  select.append(group);
-  $('prev').hidden=$('next').hidden=!collection.length;
-  $('sourceLabel').textContent=collection.length?'Gallery · '+collection.length:'Source';
-  $('sources').hidden=!collection.length&&!(initialScene&&imported);
+  if(molecules.length){
+    const small=document.createElement('optgroup');
+    small.label='Small molecules · '+molecules.length;
+    molecules.forEach((m,i)=>small.append(new Option(m.name+' · '+formulaText(m.formula),'mol'+i)));
+    select.append(small);
+  }
+  if(collection.length)select.append(group);
+  const count=collection.length+molecules.length;
+  $('prev').hidden=$('next').hidden=!count;
+  $('sourceLabel').textContent=count?'Gallery · '+count:'Source';
+  $('sources').hidden=!count&&!(initialScene&&imported);
 }
+function formulaText(formula){
+  return formula.replace(/\d/g,n=>'₀₁₂₃₄₅₆₇₈₉'[n]);
+}
+let moleculeMode='element';
 function pickSource(value){
-  const data=value==='file'?imported:value==='initial'?initialScene:null;
+  const data=value==='file'?imported:value==='initial'?initialScene:
+    value.startsWith('mol')?moleculeScene(molecules[+value.slice(3)]):null;
+  if(data)prepareMolecule(data);
+  const wasSmall=!!scene?.small,small=!!data?.small;
   const resume=playing;
   pause();
   if(reference)galleryMode=opt.mode;
-  else if(scene)grouping=opt.mode;
+  else if(scene&&!wasSmall)grouping=opt.mode;
+  if(wasSmall)moleculeMode=opt.mode;
   if(data){
     if(!opt.profiles){
       if(reference&&sceneDetail)Object.assign(opt,sceneDetail);
-      opt.mode=grouping;
+      opt.mode=small?moleculeMode:grouping;
     }
     reference=null;
     setScene(data);
@@ -95,22 +110,29 @@ function pickSource(value){
   if(resume)start();
 }
 function stepSource(step){
+  const value=$('protein').value;
+  if(molecules.length&&(value.startsWith('mol')||!collection.length)){
+    const index=value.startsWith('mol')?+value.slice(3):step>0?-1:0;
+    pickSource('mol'+((index+step+molecules.length)%molecules.length));return;
+  }
   if(!collection.length)return;
   const index=reference?Number($('protein').value):step>0?-1:0;
   pickSource(String((index+step+collection.length)%collection.length));
 }
 function updateGrouping(hasPyMOL){
   for(const item of $('mode').options){
-    item.disabled=item.value==='pymol'?!hasPyMOL:item.value==='reference'?!reference:item.value==='chains'&&!!reference;
+    item.disabled=item.value==='pymol'?!hasPyMOL:item.value==='reference'?!reference:
+      item.value==='chains'?!!(reference||scene.small):item.value==='segments'&&!!scene.small;
   }
-  $('structure').hidden=!!reference;
+  $('structure').hidden=!!reference||!!scene.small;
   if(opt.profiles){
     const modes=availableModes();
     for(const row of [opt,...opt.profiles])resolveMode(row,row,modes);
   }
-  if($('mode').querySelector('[value="'+opt.mode+'"]').disabled)opt.mode=reference?'reference':'segments';
+  if($('mode').querySelector('[value="'+opt.mode+'"]').disabled)opt.mode=reference?'reference':scene.small?'element':'segments';
 }
 function mountSources(){
+  molecules=JSON.parse($('molecules').textContent);
   collection=JSON.parse($('library').textContent);
   const data=JSON.parse($('data').textContent);
   initialScene=data?.pdb?{...parsePDB(data.pdb,data.name),view:data.view}:data;
@@ -138,7 +160,8 @@ function mountSources(){
   else if(collection.length){
     opt.press=1;$('layout').value='duet';pickSource('0');
     if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)start();
-  }else $('name').textContent='Open a PDB file';
+  }else if(molecules.length)pickSource('mol0');
+  else $('name').textContent='Open a structure';
 }
 function paneOptions(o,layout){
   if(layout==='duet')return [forPress(o,1),forPress(o,2)];

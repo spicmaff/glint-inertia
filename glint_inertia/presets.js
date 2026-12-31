@@ -12,7 +12,7 @@ function availableModes(){
 function resolveMode(target,source,modes){
   const wanted=source.preferredMode||source.mode;
   const valid=['reference','segments','chains','element','pymol','domains','mono'].includes(wanted);
-  target.mode=modes.includes(wanted)?wanted:'segments';
+  target.mode=modes.includes(wanted)?wanted:modes.includes('segments')?'segments':'element';
   if(valid&&wanted!==target.mode)target.preferredMode=wanted;
   else delete target.preferredMode;
 }
@@ -62,6 +62,12 @@ function ribbonStyleId(o){
   const entry=ribbonIds.get(ribbonKey(o.palettes[3]));
   return entry&&(o.ligands==='hidden'||o.ligands===entry.ligands)?entry.id:'';
 }
+// Hiding protein ligands must not hide a small molecule or suppress its accents.
+function moleculeAccent(o){
+  if(o.ligands!=='hidden')return o.ligands;
+  const id=ribbonStyleId(o);
+  return ribbonStyles.find(style=>style.id===id)?.ligands||'copper';
+}
 function mountStylePresets(){
   const ribbon=$('ribbonStyle');
   for(const entry of ribbonStyles){
@@ -80,7 +86,7 @@ function mountStylePresets(){
     group.label=['Glint','Glint + Riso','Glint + Raster'][press];
     for(const entry of atlasStyles.filter(e=>e.settings.press===press)){
       group.append(new Option(entry.id+' · '+entry.title,entry.id));
-      for(const modes of [['segments','domains','mono'],['reference','segments','domains','mono']]){
+      for(const modes of [['element','domains','mono'],['segments','domains','mono'],['reference','segments','domains','mono']]){
         const sample=defaults();
         applyPreset(sample,entry,modes);
         presetIds.set(styleKey(sample),entry.id);

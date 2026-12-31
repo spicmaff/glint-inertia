@@ -142,6 +142,11 @@ STUDIO = COMMON + """
   if(rgba[3]||!rgba.some((b,i)=>i%4===3&&b===255))throw Error('Ribbon alpha');
   $('fxOriginal').click();
   if(!same(original,draw()))throw Error('Glint after Ribbon');
+  change('protein','mol2');
+  if(!model.small||model.atoms.length!==12||opt.mode!=='element')throw Error('Benzene');
+  change('showH','hide');
+  change('protein','initial');
+  if(model.small||opt.hydrogen||opt.mode!=='segments'||!same(original,draw()))throw Error('Return to GFP');
 """
 VIEWER = COMMON + """
   if($('layout').value!=='duet'||!reference)throw Error('Gallery startup');
@@ -203,6 +208,50 @@ VIEWER = COMMON + """
 """
 
 
+MOLECULES = COMMON + """
+  if(!model.small||opt.press!==0||model.atoms.length!==14||model.bonds.length!==15||
+     $('protein').value!=='mol0'||$('moleculeOptions').hidden||!$('structure').hidden)
+    throw Error('Caffeine startup');
+  const base=draw();
+  change('showH','show');
+  if(model.atoms.length!==24||model.bonds.length!==25||same(base,draw()))throw Error('Explicit H');
+  change('showH','auto');
+  if(!same(base,draw()))throw Error('Auto H');
+  change('geometry','fill');
+  if(model.rods.length||same(base,draw()))throw Error('Space filling');
+  change('geometry','sticks');
+  const prints=new Set();
+  for(const name of finishes){
+    $(name).click();
+    const pixels=draw();
+    prints.add(pixels.reduce((h,v)=>Math.imul(h^v,16777619),2166136261));
+    renderer.draw(pose,forPress(opt),true);
+    const alpha=renderer.pixels().filter((_,i)=>i%4===3);
+    if(alpha[0]||!alpha.includes(255))throw Error('Empty print '+name);
+    edit('angle','82');
+    if(same(draw(),pixels))throw Error('Static molecule '+name);
+    edit('angle','0');
+  }
+  if(prints.size!==4||!renderer.ribbon.body)throw Error('Four finishes');
+  change('ribbonStyle','05');
+  $('prev').click();
+  if($('protein').value!=='mol15'||$('ribbonStyle').value!=='05')throw Error('Small gallery wrap');
+  change('protein','mol8');
+  if(model.rods.length!==7)throw Error('Acetonitrile');
+  change('showH','hide');
+  if(model.atoms.length!==3||model.rods.length!==4)throw Error('Filtered triple bond');
+  change('layout','duet');
+  change('stylePreset','02');
+  if(opt.mode!=='element'||$('stylePreset').value!=='02')throw Error('Element preset fallback');
+  change('stylePreset','14');
+  drawStage(false);
+  if($('left').toDataURL()===$('right').toDataURL())throw Error('Same ink on both prints');
+  $('reset').click();
+  if(!model.small||opt.smallHydrogen!=='auto'||opt.mode!=='element')throw Error('Small reset');
+  if(renderer.gl.getError())throw Error('Small molecule GL error');
+"""
+
+
 def check(browser, folder, name, test):
     page = (ROOT / 'dist' / name).read_text('utf-8')
     script = """<script>
@@ -227,5 +276,6 @@ def check(browser, folder, name, test):
 
 if __name__ == '__main__':
     with tempfile.TemporaryDirectory(prefix='glint-browser-') as temp:
-        for name, test in [('Glint-Inertia.html', STUDIO), ('Glint-360.html', VIEWER)]:
+        for name, test in [('Glint-Inertia.html', STUDIO), ('Glint-360.html', VIEWER),
+                           ('Glint-Molecules.html', MOLECULES)]:
             check(sys.argv[1], Path(temp), name, test)

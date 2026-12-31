@@ -85,7 +85,8 @@ class RibbonRenderer{
     gl.uniform2f(u.scale,scale/w,scale/h);
     gl.uniform2f(u.shift,side*p.x/w,side*(p.y-(fit?.y||0))/h);
     gl.uniform1f(u.depthScale,this.depthScale);
-    gl.uniform3fv(u['palette[0]'],Ribbon.colours(o).flatMap(rgb));
+    const palette=this.model.small?{...o,ligands:moleculeAccent(o)}:o;
+    gl.uniform3fv(u['palette[0]'],Ribbon.colours(palette).flatMap(rgb));
     gl.bindVertexArray(this.vao);
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,o.ligands==='hidden'?this.body:this.total);
     gl.bindVertexArray(null);

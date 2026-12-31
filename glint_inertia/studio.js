@@ -27,7 +27,7 @@ const flags=['hetero','water','hydrogen'];
 const defaults=()=>({
   ...Object.fromEntries(numeric.map(([k,,,,,v])=>[k,v])),
   ligands:'copper',...finishDefaults(),mode:'segments',palettes:readPalettes({}),
-  water:false,hydrogen:false,hetero:true
+  water:false,hydrogen:false,hetero:true,spaceFill:false,smallHydrogen:'auto'
 });
 let opt=defaults(),scene,model,renderer,pose;
 let playing=false,drag=null,panMode=false,rendering=false;
@@ -65,7 +65,20 @@ function syncFinish(){
   const ribbon=opt.press===3;
   document.querySelector('aside').classList.toggle('ribbon',ribbon);
   $('ribbonOptions').hidden=!ribbon;
-  $('ligands').value=opt.ligands;
+  const small=!!model?.small;
+  $('moleculeOptions').hidden=!small;
+  $('showH').value=opt.smallHydrogen;
+  $('geometry').value=opt.spaceFill?'fill':'sticks';
+  $('ligands').previousElementSibling.textContent=small?'Accents':'Ligands & ions';
+  $('ligands').lastElementChild.disabled=small;
+  $('ligands').value=small?moleculeAccent(opt):opt.ligands;
+  if(small){
+    $('showH').disabled=!scene.atoms.some(a=>/^[HD]$/.test(a[3]));
+    if($('showH').disabled)$('showH').value='auto';
+    $('showH').firstElementChild.textContent=$('showH').disabled?'None in file':
+      showHydrogens(scene,'auto')?'Auto · shown':'Auto · hidden';
+    $('estimate').hidden=!scene.estimated;
+  }
   $('params').lastElementChild.querySelector('summary').textContent=ribbon?'Motion':'Inertia';
   $('finishOptions').hidden=!opt.press||ribbon;
   $('rasterOptions').hidden=opt.press!==2;
@@ -90,6 +103,10 @@ function choosePress(i){
 }
 function mount(){
   finishes.forEach((id,i)=>$(id).onclick=()=>choosePress(i));
+  $('geometry').onchange=()=>{
+    opt.spaceFill=$('geometry').value==='fill';reload();
+  };
+  $('showH').onchange=()=>{opt.smallHydrogen=$('showH').value;reload();};
   $('ligands').onchange=()=>{
     opt.ligands=$('ligands').value;
     syncColours();wake();
@@ -138,6 +155,7 @@ function mount(){
       Object.assign(opt,galleryProfile(model.atoms.length),{mode:'reference',press:1,period:8});
     }else{
       $('layout').value='single';
+      if(scene?.small)opt.mode='element';
       if(scene){try{filterAtoms(scene,opt);}catch(e){for(const k of flags)opt[k]=true;}}
     }
     applyOptions();
@@ -148,7 +166,8 @@ function mount(){
     if(!f)return;
     try{
       if(f.size>50000000)throw Error('Use PyMOL to select part of this file first.');
-      imported=parsePDB(await f.text(),f.name.replace(/\.[^.]*$/,''));
+      const parse=/\.(mol|sdf)$/i.test(f.name)?parseMol:parsePDB;
+      imported=parse(await f.text(),f.name.replace(/\.[^.]*$/,''));
       sources();pickSource('file');
     }catch(error){warn(error);}
   };
@@ -177,11 +196,14 @@ function styleData(o){
 function readStyle(s,modes,includeProfiles=true){
   const next=defaults();
   Object.assign(next,readFinish(s));
+  next.spaceFill=s.spaceFill===true;
+  if(['auto','show','hide'].includes(s.smallHydrogen))next.smallHydrogen=s.smallHydrogen;
   if(['copper','jade','hidden'].includes(s.ligands))next.ligands=s.ligands;
   next.palettes=readPalettes(s);
   for(const [key,,min,max,step] of numeric)if(Number.isFinite(s[key]))next[key]=+Math.max(min,Math.min(max,Math.round(s[key]/step)*step)).toFixed(3);
   if(modes.includes(s.mode))next.mode=s.mode;
   else if(modes.includes('reference'))next.mode='reference';
+  else if(!modes.includes('segments'))next.mode='element';
   if(!s.palettes&&['element','pymol'].includes(s.mode))next.press=0;
   for(const key of flags)if(typeof s[key]==='boolean')next[key]=s[key];
   if(includeProfiles&&Array.isArray(s.profiles)&&[3,4].includes(s.profiles.length)&&
@@ -208,11 +230,16 @@ function refreshModel(){
 }
 function reload(){
   if(!scene)return;
-  if(!reference)model=filterAtoms(scene,opt.press===3?{hetero:true}:opt);
+  if(!reference)model=filterAtoms(scene,opt.press===3&&!scene.small?{hetero:true}:opt);
   const old=$('chain').value;
   optionList($('chain'),model.chains);if(model.chains.includes(old))$('chain').value=old;
   $('name').textContent=scene.name;
   $('meta').textContent=model.atoms.length.toLocaleString('en-US')+' atoms'+(reference?' · Gallery': ' · '+model.chains.length+' chain'+(model.chains.length===1?'':'s'))+(scene.state?' · State '+scene.state:'');
+  if(model.small){
+    const count=model.bonds.length;
+    $('meta').textContent=(scene.formula?formulaText(scene.formula)+' · ':'')+
+      model.atoms.length+' atom'+(model.atoms.length===1?'':'s')+' shown · '+count+' bond'+(count===1?'':'s');
+  }
   refreshModel();
 }
 function setScene(input){
@@ -279,7 +306,7 @@ function tick(){
   drawStage(playing||drag);
   if(opt.press===3){
     const {body,total}=renderer.ribbon;
-    $('ribbonNote').textContent=!body?'No protein trace. Select residues with Cα atoms.':
+    $('ribbonNote').textContent=model.small?'Voxel model · element groups':!body?'No protein trace. Select residues with Cα atoms.':
       total===body?'No ligands or ions in this selection.':'Schematic view · small side groups omitted.';
   }
   $('zoom').textContent=Math.round(100*pose.zoom)+'%';

@@ -39,6 +39,19 @@ class FinishTests(unittest.TestCase):
                 self.assertGreater(len(row), 1)
                 self.assertEqual(len(row) % 4, 1)
 
+    def test_molecules(self):
+        tiny = (ROOT / 'downloads' / 'Glint-Molecules.html').read_text('utf-8')
+        full = comparison()
+        collection = payload(tiny, 'molecules')
+        self.assertEqual(len(collection), 16)
+        self.assertEqual(payload(full, 'molecules'), collection)
+        self.assertEqual(payload(tiny, 'library'), [])
+        self.assertIsNone(payload(tiny))
+        self.assertNotIn('<!--', tiny)
+        self.assertEqual(tiny.split('<script>')[-1], full.split('<script>')[-1])
+        with ZipFile(ROOT / 'downloads' / 'glint-inertia.zip') as archive:
+            self.assertEqual(json.loads(archive.read('glint_inertia/molecules.json')), collection)
+
     def test_presets(self):
         presets = (ROOT / 'glint_inertia' / 'presets.json').read_text('utf-8')
         entries = json.loads(presets)
@@ -94,6 +107,7 @@ class FinishTests(unittest.TestCase):
             registered['glint']('enabled', -1, str(small), 0, 0)
             compact = small.read_text('utf-8')
             self.assertEqual(payload(compact, 'library'), [])
+            self.assertEqual(payload(compact, 'molecules'), [])
             for rendered in (html, compact):
                 self.assertIn((ROOT / 'glint_inertia' / 'presets.json').read_text('utf-8'), rendered)
                 self.assertIn((ROOT / 'glint_inertia' / 'ribbon-presets.json').read_text('utf-8'), rendered)
