@@ -13,17 +13,33 @@ from build import build
 
 
 class GalleryTests(unittest.TestCase):
+    def test_selected_prints(self):
+        for suffix in ('.md', '.ru.md'):
+            home = (ROOT / ('README' + suffix)).read_text('utf-8')
+            self.assertIn('docs/guide' + suffix, home)
+            for name in ('proteins', 'molecules'):
+                for ending in ('.webp', '.jpg', '-mobile.jpg'):
+                    path = 'docs/prints/' + name + ending
+                    self.assertIn(path, home)
+                    image = (ROOT / path).read_bytes()
+                    if ending == '.webp':
+                        self.assertEqual(image[8:12], b'WEBP')
+                        self.assertIn(b'ANIM', image)
+                        self.assertIn(b'ANMF', image)
+                    else:
+                        self.assertTrue(image.startswith(b'\xff\xd8'))
+
     def test_examples(self):
-        for name in ('README.md', 'README.ru.md'):
+        for name in ('docs/guide.md', 'docs/guide.ru.md'):
             readme = (ROOT/name).read_text('utf-8')
-            paths = set(re.findall(r'docs/gallery/([a-z]+)\.gif', readme))
+            paths = set(re.findall(r'gallery/([a-z]+)\.gif', readme))
             self.assertEqual(paths, {'gfp', 'hemoglobin', 'groel', 'nucleosome'})
             for slug in paths:
                 gif = (ROOT/'docs/gallery'/f'{slug}.gif').read_bytes()
                 self.assertEqual(gif[:6], b'GIF89a')
                 self.assertIn(b'NETSCAPE2.0', gif)
                 preset = ROOT/'examples'/f'{slug}.json'
-                self.assertIn('examples/' + preset.name, readme)
+                self.assertIn('../examples/' + preset.name, readme)
                 self.assertEqual(json.loads(preset.read_text('utf-8'))['glint'], 1)
 
     def test_downloads(self):
