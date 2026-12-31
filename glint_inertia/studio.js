@@ -27,7 +27,7 @@ const flags=['hetero','water','hydrogen'];
 const defaults=()=>({
   ...Object.fromEntries(numeric.map(([k,,,,,v])=>[k,v])),
   ligands:'copper',...finishDefaults(),mode:'segments',palettes:readPalettes({}),
-  water:false,hydrogen:false,hetero:true,spaceFill:false,smallHydrogen:'auto'
+  water:false,hydrogen:false,hetero:true,spaceFill:false,smallHydrogen:'auto',atomColours:'style'
 });
 let opt=defaults(),scene,model,renderer,pose;
 let playing=false,drag=null,panMode=false,rendering=false;
@@ -60,13 +60,35 @@ function readFinish(s){
   }
   return next;
 }
+function syncElementKey(){
+  const key=$('elementKey'),mode=model?.elementPalette;
+  key.hidden=!mode;
+  if(!mode)return;
+  const pair=mode==='balance'&&$('layout').value==='duet';
+  const visible=new Set(model.atoms.map(a=>a.element));
+  const signature=[mode,opt.press,pair,...visible].join('/');
+  if(key.dataset.palette===signature)return;
+  key.dataset.palette=signature;
+  key.replaceChildren();
+  for(const el of [...visible].sort((a,b)=>cpkIndex(a)-cpkIndex(b))){
+    const chip=document.createElement('span'),slot=cpkIndex(el);
+    chip.textContent=el[0]+el.slice(1).toLowerCase();
+    const colour=pair?'linear-gradient(90deg,'+balancePalettes[1][slot]+' 50%,'+balancePalettes[2][slot]+' 50%)':
+      elementPalette(mode,opt.press)[slot];
+    chip.style.setProperty('--atom',colour);
+    key.append(chip);
+  }
+}
 function syncFinish(){
+  syncElementKey();
   finishes.forEach((id,i)=>$(id).setAttribute('aria-pressed',String(i===opt.press)));
   const ribbon=opt.press===3;
   document.querySelector('aside').classList.toggle('ribbon',ribbon);
   $('ribbonOptions').hidden=!ribbon;
   const small=!!model?.small;
   $('moleculeOptions').hidden=!small;
+  document.querySelector('aside').classList.toggle('byElement',!!model?.elementPalette);
+  $('atomColours').value=opt.atomColours;
   $('showH').value=opt.smallHydrogen;
   $('geometry').value=opt.spaceFill?'fill':'sticks';
   $('ligands').previousElementSibling.textContent=small?'Accents':'Ligands & ions';
@@ -103,6 +125,7 @@ function choosePress(i){
 }
 function mount(){
   finishes.forEach((id,i)=>$(id).onclick=()=>choosePress(i));
+  $('atomColours').onchange=()=>{opt.atomColours=$('atomColours').value;reload();};
   $('geometry').onchange=()=>{
     opt.spaceFill=$('geometry').value==='fill';reload();
   };
@@ -197,6 +220,7 @@ function readStyle(s,modes,includeProfiles=true){
   const next=defaults();
   Object.assign(next,readFinish(s));
   next.spaceFill=s.spaceFill===true;
+  next.atomColours=atomColourMode(s);
   if(['auto','show','hide'].includes(s.smallHydrogen))next.smallHydrogen=s.smallHydrogen;
   if(['copper','jade','hidden'].includes(s.ligands))next.ligands=s.ligands;
   next.palettes=readPalettes(s);
@@ -306,7 +330,7 @@ function tick(){
   drawStage(playing||drag);
   if(opt.press===3){
     const {body,total}=renderer.ribbon;
-    $('ribbonNote').textContent=model.small?'Voxel model · element groups':!body?'No protein trace. Select residues with Cα atoms.':
+    $('ribbonNote').textContent=model.elementPalette?'Voxel model · '+(model.elementPalette==='balance'?'Balance':'CPK'):model.small?'Voxel model · element groups':!body?'No protein trace. Select residues with Cα atoms.':
       total===body?'No ligands or ions in this selection.':'Schematic view · small side groups omitted.';
   }
   $('zoom').textContent=Math.round(100*pose.zoom)+'%';
@@ -361,6 +385,7 @@ function init(){
   renderer=new Renderer($('canvas'));controlsForCanvas();
   mountSources();
   exportUI();
+  mountComparison();
 }
 try{init();}catch(e){warn(e);console.error(e);}
 

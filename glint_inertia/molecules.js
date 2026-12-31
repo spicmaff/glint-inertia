@@ -1,3 +1,43 @@
+// CPK-inspired inks. The first entry is for bonds and the last for unlisted
+// elements. The voxel shader and the atom texture share these same indices.
+const cpkInks={
+  bond:'#989893',C:'#3b414a',H:'#fff9e9',N:'#2456ce',O:'#e23923',
+  S:'#e9b416',P:'#fa7822',CL:'#239451',F:'#89cc61',BR:'#952f25',
+  I:'#8346aa',B:'#ec91a4',SI:'#c99d76',FE:'#b55d34',other:'#ae699b'
+};
+const cpkPalette=Object.values(cpkInks);
+// The palette follows the active finish, while the slot in the atom buffer
+// stays fixed. Riso and Raster can therefore draw the same molecule in a pair.
+const balancePalettes=[
+  // Glint: pine, cornflower and vermilion.
+  {bond:'#b99a73',C:'#126560',H:'#fff3da',N:'#677ddc',O:'#e75036',
+   S:'#d9a324',P:'#eb8334',CL:'#6c9637',F:'#add45c',BR:'#933c2b',
+   I:'#884590',B:'#df87a2',SI:'#c59672',FE:'#b46648',other:'#ab7198'},
+  // Riso: dense indigo, light cyan and raspberry.
+  {bond:'#9787ae',C:'#302d70',H:'#fff3db',N:'#60c0e0',O:'#f04073',
+   S:'#edb439',P:'#ff7e3b',CL:'#2b9e77',F:'#90cd6a',BR:'#a33b49',
+   I:'#8c47b9',B:'#f59fb7',SI:'#c6927b',FE:'#c16d41',other:'#b073b2'},
+  // Raster: a dark key plate with two spot colours.
+  {bond:'#a48b56',C:'#39322f',H:'#fff9e9',N:'#398dc9',O:'#f25b35',
+   S:'#d3a014',P:'#f68d21',CL:'#488d55',F:'#98be39',BR:'#a13a2a',
+   I:'#7d50ac',B:'#ec85a7',SI:'#b59265',FE:'#b86430',other:'#b273a2'},
+  // Ribbon: lagoon, periwinkle and tangerine.
+  {bond:'#639399',C:'#268b89',H:'#fff1d2',N:'#8688f1',O:'#fa744e',
+   S:'#e6bc47',P:'#ff9c3d',CL:'#74bd61',F:'#c7e97b',BR:'#ba4b41',
+   I:'#ba65ce',B:'#fa9bc0',SI:'#e1b58a',FE:'#c57646',other:'#c37eb3'}
+].map(palette=>Object.keys(cpkInks).map(el=>palette[el]));
+function atomColourMode(s){
+  if(['style','balance','cpk'].includes(s.atomColours))return s.atomColours;
+  return s.cpk===true?'cpk':'style'; // Read the original CPK preview.
+}
+function elementPalette(mode,finish){
+  return mode==='balance'?balancePalettes[finish]:cpkPalette;
+}
+const cpkSlots=new Map(Object.keys(cpkInks).map((el,i)=>[el,i]));
+function cpkIndex(el){
+  return cpkSlots.get(el==='D'?'H':el)??cpkSlots.get('other');
+}
+
 // Coordinates in Å. Bond endpoints always index the original atom table until
 // filtering. Keep actual connectivity separate from the cylinders used to draw it.
 function moleculeScene({atoms,bonds,name,formula}){
@@ -63,13 +103,16 @@ function showHydrogens(scene,mode){
   return mode==='show'||(mode!=='hide'&&scene.atoms.length<=12)||
     scene.atoms.every(a=>/^[HD]$/.test(a[3]));
 }
-function moleculeModel(model,scene,indices,spaceFill){
+function moleculeModel(model,scene,indices,settings){
+  const {spaceFill}=settings;
   const atoms=model.atoms;
   const bonds=[];
   for(const [a,b,order] of scene.bonds){
     if(indices.has(a)&&indices.has(b))bonds.push([indices.get(a),indices.get(b),order]);
   }
   model.small=true;
+  const mode=atomColourMode(settings);
+  model.elementPalette=mode==='style'?null:mode;
   model.bonds=bonds;
   model.rods=[];
   if(!spaceFill){

@@ -125,6 +125,10 @@ class Renderer{
       }else{
         gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.disable(gl.DEPTH_TEST);
         gl.uniform1i(u.small,this.model.small||false);
+        const balance=this.model.elementPalette==='balance';
+        gl.uniform1i(u.byElement,!!this.model.elementPalette);
+        gl.uniform1i(u.balance,balance);
+        if(balance)gl.uniform3fv(u['dyes[0]'],balancePalettes[o.press].flatMap(rgb));
         gl.uniform1i(u.press,press);
         gl.uniform1f(u.pressMix,o.pressMix);
         gl.uniform1f(u.pressDots,o.pressDots);

@@ -47,6 +47,11 @@ class FinishTests(unittest.TestCase):
         self.assertEqual(payload(full, 'molecules'), collection)
         self.assertEqual(payload(tiny, 'library'), [])
         self.assertIsNone(payload(tiny))
+        balance = (ROOT / 'downloads' / 'Glint-Balance.html').read_text('utf-8')
+        self.assertIn('<body data-start="balance">', balance)
+        self.assertEqual(balance.replace('<body data-start="balance">', '<body>'), tiny)
+        self.assertIn('id="goCompare"', tiny)
+        self.assertIn('id="compare"', tiny)
         self.assertNotIn('<!--', tiny)
         self.assertEqual(tiny.split('<script>')[-1], full.split('<script>')[-1])
         with ZipFile(ROOT / 'downloads' / 'glint-inertia.zip') as archive:

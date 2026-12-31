@@ -225,6 +225,19 @@ MOLECULES = COMMON + """
     $(name).click();
     const pixels=draw();
     prints.add(pixels.reduce((h,v)=>Math.imul(h^v,16777619),2166136261));
+    change('atomColours','cpk');
+    const cpk=draw();
+    if(model.elementPalette!=='cpk'||same(pixels,cpk)||$('elementKey').textContent!=='CNO')throw Error('CPK '+name);
+    change('showH','show');
+    if($('elementKey').textContent!=='CHNO')throw Error('CPK legend '+name);
+    change('showH','auto');
+    change('atomColours','balance');
+    const balance=draw();
+    if(model.elementPalette!=='balance'||same(pixels,balance)||same(cpk,balance))throw Error('Balance '+name);
+    const legend=[...$('elementKey').children].map(el=>el.style.getPropertyValue('--atom'));
+    if(legend.join()!==[1,3,4].map(i=>balancePalettes[opt.press][i]).join())throw Error('Legend '+name);
+    change('atomColours','style');
+    if(model.elementPalette||!same(pixels,draw()))throw Error('Palette restore '+name);
     renderer.draw(pose,forPress(opt),true);
     const alpha=renderer.pixels().filter((_,i)=>i%4===3);
     if(alpha[0]||!alpha.includes(255))throw Error('Empty print '+name);
@@ -274,8 +287,93 @@ def check(browser, folder, name, test):
     print('WebGL 2 passed', name)
 
 
+PAGES = [('Glint-Inertia.html', STUDIO), ('Glint-360.html', VIEWER),
+         ('Glint-Molecules.html', MOLECULES)]
+
+
+def check_playwright(browser):
+    """Also exercise animation frames and modal transitions in the 8-view grid."""
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as pw:
+        chrome = pw.chromium.launch(executable_path=browser, headless=True,
+                                    args=['--enable-unsafe-swiftshader', '--use-angle=swiftshader'])
+        for name, test in PAGES:
+            page = chrome.new_page(viewport={'width': 540, 'height': 680})
+            page.goto((ROOT / 'dist' / name).as_uri())
+            page.evaluate('() => {' + test + '}')
+            print('WebGL 2 passed', name, flush=True)
+            page.close()
+        page = chrome.new_page(viewport={'width': 390, 'height': 838}, locale='ru-RU')
+        errors = []
+        page.on('pageerror', lambda error: errors.append(str(error)))
+        page.goto((ROOT / 'dist' / 'Glint-Balance.html').as_uri())
+        page.evaluate("""async () => {
+          const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+          const grid=$('compare');
+          if(!grid.open || grid.scrollWidth>innerWidth || $('substance').options.length!==16)
+            throw Error('Comparison startup');
+          const tiles=Array.from(grid.querySelectorAll('canvas'));
+          if(tiles.length!==8)throw Error('Missing panels');
+          function fingerprints(){
+            return tiles.map(canvas=>{
+              const {width:w,height:h}=canvas;
+              const ctx=canvas.getContext('2d');
+              const data=ctx.getImageData(0,0,w,h).data;
+              if(!data[3]||new Set(data).size<12)throw Error('Empty panel');
+              return data.reduce((h,v)=>Math.imul(h^v,16777619),2166136261);
+            });
+          }
+          function rotate(deg){
+            $('orbitAngle').value=deg;
+            $('orbitAngle').dispatchEvent(new Event('input'));
+          }
+          const all=new Set();
+          for(const hydrogen of [true,false]){
+            if($('explicitH').checked!==hydrogen)$('explicitH').click();
+            rotate(37);
+            for(const button of ['nativeInk','balanceInk','cpkInk']){
+              $(button).click();
+              await frame();
+              if($('orbitDegrees').value!=='37°'||$(button).getAttribute('aria-pressed')!=='true')
+                throw Error('Changed angle or wrong mode');
+              if(button==='balanceInk'&&Array.from(grid.querySelectorAll('.localKey')).some(
+                   key=>key.textContent!==(hydrogen?'CHNO':'CNO')))throw Error('Element labels');
+              for(const hash of fingerprints())all.add(hash);
+            }
+          }
+          if(all.size!==48)throw Error('Expected 48 different views, saw '+all.size);
+          $('balanceInk').click();
+          await frame();
+          const before=fingerprints();
+          rotate(93);await frame();
+          if(fingerprints().some((hash,i)=>hash===before[i]))throw Error('A panel did not turn');
+          rotate(37);await frame();
+          if(fingerprints().some((hash,i)=>hash!==before[i]))throw Error('Angle is not repeatable');
+          $('goOrbit').click();await frame();await frame();await frame();$('goOrbit').click();
+          if($('orbitAngle').value==='37')throw Error('Orbit did not advance');
+          $('substance').value='mol11';
+          $('substance').dispatchEvent(new Event('change'));
+          rotate(42);await frame();
+          if($('chemFormula').textContent!=='CH₂Cl₂'||grid.querySelector('.localKey').textContent!=='CCl')
+            throw Error('Gallery selection');
+          const closed=new Promise(resolve=>grid.addEventListener('close',resolve,{once:true}));
+          $('editOne').click();await closed;
+          if($('protein').value!=='mol11'||!model.small||opt.atomColours!=='balance'||
+             Math.abs(pose.yaw*360/TAU-42)>.01||opt.smallHydrogen!=='hide')throw Error('Studio handoff');
+          $('goCompare').click();await frame();
+          if(!grid.open||$('substance').value!=='mol11'||$('orbitDegrees').value!=='42°')
+            throw Error('Comparison handoff');
+        }""")
+        if errors:
+            raise RuntimeError(errors)
+        print('WebGL 2 passed Glint-Balance.html (48 views, motion, gallery, studio)', flush=True)
+        chrome.close()
+
+
 if __name__ == '__main__':
-    with tempfile.TemporaryDirectory(prefix='glint-browser-') as temp:
-        for name, test in [('Glint-Inertia.html', STUDIO), ('Glint-360.html', VIEWER),
-                           ('Glint-Molecules.html', MOLECULES)]:
-            check(sys.argv[1], Path(temp), name, test)
+    if sys.argv[1:2] == ['--playwright']:
+        check_playwright(sys.argv[2] if len(sys.argv) > 2 else None)
+    else:
+        with tempfile.TemporaryDirectory(prefix='glint-browser-') as temp:
+            for name, test in PAGES:
+                check(sys.argv[1], Path(temp), name, test)

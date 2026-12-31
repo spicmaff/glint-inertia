@@ -215,8 +215,8 @@ function syncColours(){
   const page=paperRGB(o);
   $('stage').style.setProperty('--paper',hex(page));
   $('stage').style.setProperty('--caption',page[0]*.299+page[1]*.587+page[2]*.114>.54?'#302a25':'#fff9ec');
-  $('chains').hidden=ribbon||o.mode!=='chains';
-  $('imports').hidden=ribbon||o.mode!=='pymol';
+  $('chains').hidden=ribbon||model?.elementPalette||o.mode!=='chains';
+  $('imports').hidden=ribbon||model?.elementPalette||o.mode!=='pymol';
   $('chroma').value=o.overrides[$('chain').value]||o[keys[Math.max(0,$('chain').selectedIndex)%3]];
   const orig=$('original').value;
   $('replace').value=o.remap[orig]||orig||'#000000';

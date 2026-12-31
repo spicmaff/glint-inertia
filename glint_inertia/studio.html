@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Glint Inertia · Molecular print studio</title>
-<style><!--print.css--></style>
+<style><!--print.css-->
+<!--compare.css--></style>
 </head>
 <body>
 <header>
@@ -58,12 +59,17 @@
     <button id="fxRibbon" aria-pressed="false">04 Ribbon</button>
    </div>
    <div id="moleculeOptions" hidden>
+    <div class="row"><label for="atomColours">Atom colours</label>
+     <select id="atomColours"><option value="style">Style</option><option value="balance">Balance</option><option value="cpk">CPK</option></select>
+    </div>
+    <div id="elementKey" aria-label="Visible elements" hidden></div>
     <div class="row"><label for="geometry">Model</label>
      <select id="geometry"><option value="sticks">Ball and stick</option><option value="fill">Space filling</option></select>
     </div>
     <div class="row"><label for="showH">Hydrogen</label>
      <select id="showH"><option value="auto">Auto</option><option value="show">Show</option><option value="hide">Hide</option></select>
     </div>
+    <button id="goCompare" data-ru="Сравнить 8 моделей">Compare 8 views</button>
     <small id="estimate" hidden>Estimated single bonds · no bond table</small>
    </div>
    <div id="ribbonOptions" hidden>
@@ -138,6 +144,7 @@
  <div class="row"><span id="status"></span><button type="button" class="primary" id="render">Save PNG</button></div>
 </form></dialog>
 <div id="alert" role="alert" hidden></div>
+<!--compare.html-->
 <script id="data" type="application/json"><!--scene--></script>
 <script id="library" type="application/json"><!--gallery--></script>
 <script id="molecules" type="application/json"><!--molecules--></script>
@@ -162,5 +169,6 @@ const ribbonRanges=<!--ribbon.json-->;
 const atlasStyles=<!--presets.json-->;
 const ribbonPresets=<!--ribbon-presets.json-->;
 <!--presets.js-->
+<!--compare.js-->
 <!--studio.js-->
 </script></body></html>

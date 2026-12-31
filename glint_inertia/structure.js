@@ -81,7 +81,7 @@ function filterAtoms(scene,opts){
       res:residues.get(key),resi:a[5],colour:a[11],isHet:a[9]});
   }
   const model=centreModel(result,[...chains],residues.size);
-  return scene.small?moleculeModel(model,scene,indices,opts.spaceFill):model;
+  return scene.small?moleculeModel(model,scene,indices,opts):model;
 }
 function centreModel(result,chains,residues){
   const lo=[Infinity,Infinity,Infinity], hi=lo.map(v=>-v);
@@ -115,7 +115,10 @@ function atomData(model,opt){
     const [x,y,z]=a.xyz, t=a.res/Math.max(1,model.residues);
     let col=bands.find(stop=>t<stop[0])[1];
     let base=null;
-    if(opt.mode==='reference'){
+    if(model.elementPalette){
+      col=a.element==='C'?2:a.element==='O'?1:0;
+      base=rgb(cpkPalette[cpkIndex(a.element)]);
+    }else if(opt.mode==='reference'){
       col=a.slot;
     }else if(opt.mode==='chains'){
       const j=chains.get(a.ch);col=j%3;
@@ -139,7 +142,8 @@ function atomData(model,opt){
       .078*(random2(a.res+121)-.5)+.058*(random2(i+35)-.5)-
       (a.element==='O'?.117:a.element==='N'?.064:a.element==='C'?0:.149);
     const seed=random2(i+812);
-    const group=base ? 3+Math.round(base[0]*255)*65536+Math.round(base[1]*255)*256+Math.round(base[2]*255) : col;
+    const group=model.elementPalette?cpkIndex(a.element):
+      base ? 3+Math.round(base[0]*255)*65536+Math.round(base[1]*255)*256+Math.round(base[2]*255) : col;
     texels.set([x,y,z,a.radius, col,a.res,lum,seed, ...(base||[-1,-1,-1]),group,
       random2(i,28),random2(i,72),random2(i,15),random2(i,33)],(i+1)*16);
   });

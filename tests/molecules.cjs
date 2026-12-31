@@ -3,13 +3,61 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
 const code=read('downloads/Glint-Molecules.html').split('<script>\n')[1].split('try{init();}')[0];
 const {moleculeScene,parseMol,parsePDB,prepareMolecule,filterAtoms,atomData,Ribbon,
-  readStyle,styleData,defaults,forPress,atlasStyles,applyPreset}=new Function(code+`
+  readStyle,styleData,defaults,forPress,atlasStyles,applyPreset,elementPalette,balanceSteps}=new Function(code+`
 return {moleculeScene,parseMol,parsePDB,prepareMolecule,filterAtoms,atomData,Ribbon,
-  readStyle,styleData,defaults,forPress,atlasStyles,applyPreset}`)();
+  readStyle,styleData,defaults,forPress,atlasStyles,applyPreset,elementPalette,balanceSteps}`)();
 const data=JSON.parse(read('glint_inertia/molecules.json'));
 assert.equal(data.length,16);
 assert.equal(new Set(data.map(m=>m.name)).size,data.length);
 const opts={...defaults(),mode:'element'};
+assert.equal(opts.atomColours,'style');
+// The element override is global across finishes, independent of style presets.
+const chemistry={...opts,atomColours:'cpk',smallHydrogen:'show'};
+const original=moleculeScene(data[0]);
+const coffee=filterAtoms(original,chemistry);
+const pixels=atomData(coffee,forPress(chemistry));
+const slots=coffee.atoms.map((a,i)=>pixels[(i+1)*16+11]);
+const byElement=new Map(coffee.atoms.map((a,i)=>[a.element,slots[i]]));
+assert.equal(new Set(slots).size,4);
+assert(coffee.atoms.every((a,i)=>slots[i]===byElement.get(a.element)));
+assert.equal(byElement.get('N'),3);
+assert.equal(byElement.get('O'),4);
+const voxels=Ribbon.build(coffee,original.view).body;
+const voxelSlots=new Set();
+for(let i=3;i<voxels.length;i+=4)voxelSlots.add(Math.floor(voxels[i]/36));
+assert.deepEqual(voxelSlots,new Set([0,...slots]));
+assert.deepEqual(coffee.rods,filterAtoms(original,{...chemistry,atomColours:'style'}).rods);
+for(const atomColours of ['style','balance','cpk']){
+  const options={...chemistry,atomColours};
+  const saved=readStyle(styleData(options).settings,['element']);
+  assert.equal(saved.atomColours,atomColours);
+  const mol=filterAtoms(original,saved);
+  assert.deepEqual(mol.rods,coffee.rods);
+  assert.deepEqual(mol.bonds,coffee.bonds);
+  assert.equal(mol.elementPalette,atomColours==='style'?null:atomColours);
+  if(atomColours==='balance'){
+    assert.deepEqual(atomData(mol,forPress(saved)),pixels);
+    assert.deepEqual(Ribbon.build(mol,original.view).body,voxels);
+  }
+}
+const ramps=[0,1,2,3].map(finish=>elementPalette('balance',finish));
+for(const colours of ramps){
+  assert.equal(colours.length,15);
+  assert(colours.every(c=>/^#[0-9a-f]{6}$/.test(c)));
+  assert.equal(new Set(colours).size,15);
+}
+for(const k of slots)assert.equal(new Set(ramps.map(r=>r[k])).size,4);
+assert.equal(balanceSteps.length,30);
+assert.equal(readStyle({cpk:true},['element']).atomColours,'cpk');
+assert.equal(readStyle({cpk:'false'},['element']).atomColours,'style');
+const sample=moleculeScene({name:'Test',atoms:['C','H','N','O','S','P','CL','D'].map((el,i)=>[i,0,0,el]),bonds:[]});
+const elements=filterAtoms(sample,chemistry);
+for(let i=0;i<4;i++){
+  const cloud=atomData(elements,forPress(chemistry,i));
+  const colours=elements.atoms.map((_,j)=>cloud.slice((j+1)*16+8,(j+1)*16+11).join(','));
+  assert.equal(new Set(colours).size,7);
+  assert.equal(colours[1],colours[7]);
+}
 for(const entry of data){
   const scene=moleculeScene(entry);
   const elements=entry.atoms.map(a=>a[3]);

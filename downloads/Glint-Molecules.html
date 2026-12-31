@@ -157,6 +157,13 @@ aside .body{gap:12px}
 
 #moleculeOptions{display:grid;gap:8px;border-bottom:1px solid var(--border);padding-bottom:10px}
 #moleculeOptions small{color:#53564f;font-size:11px}
+#elementKey{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;font-weight:600}
+#elementKey span{display:inline-flex;gap:5px;align-items:center}
+#elementKey span::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--atom);box-shadow:inset 0 0 0 1px #23272038}
+aside.byElement .row:has(#mode),aside.byElement .row:has(#ligands),aside.byElement .row:has(#preset),
+aside.byElement .row:has(#autoFade),aside.byElement #transitions,aside.byElement #metalOptions,
+aside.byElement.ribbon #palette,aside.byElement #palette label:nth-child(-n+3){display:none}
+aside.byElement #palette{grid-template-columns:repeat(3,1fr)}
 #ribbonOptions{display:grid;gap:7px}
 #ribbonNote{font-size:12px;color:#53564f}
 #ribbonOptions .row{justify-content:space-between}
@@ -165,6 +172,71 @@ aside.ribbon .row:has(#stylePreset),aside.ribbon .row:has(#mode),
 aside.ribbon .row:has(#preset),aside.ribbon .tints,aside.ribbon #structure,
 aside.ribbon #params details:not(:last-child),aside.ribbon #params .slider:not(:last-child){display:none}
 aside.ribbon #palette label{font-size:10px}
+
+#compare{width:100%;height:100%;max-height:none;max-width:none;inset:0;border:none;border-radius:0;padding:0;background:#f7f6f1;margin:0;color:#242722;overscroll-behavior:contain}
+body:has(#compare[open]){overflow:hidden}
+#compare .bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#compare .top{background:#fffefa;position:sticky;top:0;z-index:2;border-bottom:1px solid #dcdad2;padding:12px clamp(14px,2.4vw,36px);justify-content:space-between}
+#compare .brand{font:600 23px/1.1 Arial;letter-spacing:-1.1px;display:inline-flex;align-items:center;gap:7px}
+#compare .brand em{font:italic 24px/1 Georgia,serif}
+#compare select{font-weight:550;max-width:min(240px,55vw);min-width:185px;font-size:15px}
+#compare .seg{background:#efeee8;border-radius:9px;display:flex;padding:3px}
+#compare .seg button{border:0;height:30px;background:none;color:#454740;padding:0 15px;font-weight:600}
+#compare .seg button[aria-pressed=true]{background:#215e56;color:white;border-radius:7px}
+#compare button:focus-visible,#compare select:focus-visible{outline:2px solid #307f76;outline-offset:2px}
+#compare .hToggle{font-weight:550;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px;padding:0 8px}
+#compare input{accent-color:#216d63}
+#compare input[type=checkbox]{height:16px;width:16px;margin:0}
+#compare .sheet{margin:0 auto;width:min(96vw,max(810px,calc((100dvh - 219px)*2)),1700px);padding-bottom:8px}
+#compare .rowtitle{display:flex;align-items:center;gap:10px;justify-content:space-between;font:normal clamp(17px,1.56vw,25px)/1.2 Georgia,serif;padding:11px 0 9px}
+#compare .key{font:600 14px/1.2 Arial,sans-serif;display:flex;gap:16px}
+#compare .key span{display:flex;align-items:center;gap:6px;font-weight:600}
+#compare .key span::before{content:'';background:var(--dye);box-shadow:inset 0 0 0 1px #23272038;width:15px;height:15px;border-radius:50%}
+#compare .grid{display:grid;grid-template-columns:repeat(4,1fr);border-radius:8px;overflow:hidden}
+#compare .tile{position:relative;aspect-ratio:1;min-width:0}
+#compare .tile canvas{position:absolute;height:100%;width:100%;touch-action:pan-y}
+#compare .tile b{position:absolute;top:4.5%;left:5.7%;pointer-events:none;font:600 clamp(11px,5.1cqw,20px) Arial;letter-spacing:.1px}
+#compare .tile b span{margin-right:2.6cqw;font-size:.81em;opacity:.73;letter-spacing:1px}
+#compare .playbar{display:flex;align-items:center;justify-content:center;gap:15px;padding:14px 0 4px}
+#compare .playbar input{width:min(57%,630px);min-width:0}
+#compare output{text-align:right;min-width:4ch;font-size:14px}
+#compare .playbar button{height:35px}
+#goOrbit{min-width:100px}
+#compare .formula{font-size:15px;letter-spacing:.4px}
+#goCompare{font-weight:600}
+@media(max-width:980px){#compare .brand,#compare .formula{display:none}#compare .top{gap:7px}#compare .bar{gap:8px}}
+@media(max-width:730px){
+ #compare .sheet{width:min(96vw,max(278px,calc((100dvh - 246px) / 2)));padding-bottom:0}
+ #compare .grid{grid-template-columns:repeat(2,1fr)}
+ #compare .rowtitle{font-size:17px}
+ #compare .key{gap:7px;font-size:12px}#compare .key span{gap:3px}#compare .key span::before{height:11px;width:11px}
+ #compare .top{padding:9px 10px;gap:8px}#compare .top .bar{width:100%;justify-content:space-between}
+ #compare .formula{display:block;font-size:13px}
+ #compare .hToggle{font-size:13px;padding:0}
+ #compare .seg button,#compare button{font-size:12px;padding:0 9px}
+ #compare select{min-width:135px;font-size:14px;height:32px}
+ #compare .playbar{position:sticky;bottom:0;padding:10px;background:#fffefa;z-index:3;gap:7px;border-top:1px solid #e8e4de}
+ #goOrbit{min-width:72px} #compare .playbar button{height:32px}
+}
+@media(max-width:445px){#compare .key{gap:5px}#compare .key span::before{width:9px;height:9px}#compare .rowtitle{flex-wrap:wrap;gap:5px}}
+#compare .tile{container-type:inline-size}
+#compare .localKey{position:absolute;right:5.6%;top:4.7%;display:flex;align-items:center;max-width:62%;flex-wrap:wrap;justify-content:end;gap:2.3cqw;font:600 clamp(10px,4.6cqw,18px)/1.2 Arial,sans-serif;pointer-events:none}
+#compare .localKey span{display:inline-flex;align-items:center;gap:1.05cqw}
+#compare .localKey span::before{content:'';background:var(--dye);box-shadow:inset 0 0 0 1px #23272038;width:4cqw;height:4cqw;border-radius:50%}
+#compare .tile:last-child .localKey span::before{box-shadow:inset 0 0 0 1px #fffaef38}
+@container(max-width:215px){
+ #compare .tile b span{display:none}
+ #compare .localKey{font-size:10px;gap:1.75cqw}
+ #compare .localKey span::before{width:5cqw;height:5cqw}
+}
+@media(min-width:731px) and (max-width:820px){
+ #compare .seg button{padding:0 10px}
+ #compare .hToggle{padding:0}
+}
+@media(max-width:410px){
+ #compare .hToggle span{display:none}#compare .hToggle::after{content:"H"}
+ #compare .seg button{padding:0 8px}
+}
 </style>
 </head>
 <body>
@@ -218,12 +290,17 @@ aside.ribbon #palette label{font-size:10px}
     <button id="fxRibbon" aria-pressed="false">04 Ribbon</button>
    </div>
    <div id="moleculeOptions" hidden>
+    <div class="row"><label for="atomColours">Atom colours</label>
+     <select id="atomColours"><option value="style">Style</option><option value="balance">Balance</option><option value="cpk">CPK</option></select>
+    </div>
+    <div id="elementKey" aria-label="Visible elements" hidden></div>
     <div class="row"><label for="geometry">Model</label>
      <select id="geometry"><option value="sticks">Ball and stick</option><option value="fill">Space filling</option></select>
     </div>
     <div class="row"><label for="showH">Hydrogen</label>
      <select id="showH"><option value="auto">Auto</option><option value="show">Show</option><option value="hide">Hide</option></select>
     </div>
+    <button id="goCompare" data-ru="Сравнить 8 моделей">Compare 8 views</button>
     <small id="estimate" hidden>Estimated single bonds · no bond table</small>
    </div>
    <div id="ribbonOptions" hidden>
@@ -298,6 +375,29 @@ aside.ribbon #palette label{font-size:10px}
  <div class="row"><span id="status"></span><button type="button" class="primary" id="render">Save PNG</button></div>
 </form></dialog>
 <div id="alert" role="alert" hidden></div>
+<dialog id="compare" aria-label="Glint Inertia">
+ <div class="top bar">
+  <div class="bar"><span class="brand">Glint <em>Inertia</em></span><select id="substance" aria-label="Molecule" data-label-ru="Молекула"></select><span id="chemFormula" class="formula"></span></div>
+  <div class="bar">
+   <div class="seg" role="group" aria-label="Palette" data-label-ru="Палитра"><button id="nativeInk" data-ink="style" aria-pressed="false" data-ru="Стиль">Style</button><button id="balanceInk" data-ink="balance" aria-pressed="true" data-ru="Баланс">Balance</button><button id="cpkInk" data-ink="cpk" aria-pressed="false">CPK</button></div>
+   <label class="hToggle"><input type="checkbox" id="explicitH" checked aria-label="Hydrogen" data-label-ru="Водороды"><span data-ru="Водороды">Hydrogen</span></label>
+   <button id="editOne" data-ru="Студия">Studio</button>
+  </div>
+ </div>
+ <div class="sheet">
+  <div class="rowtitle"><span id="geometry0" data-ru="Шаростержневая модель">Ball and stick</span> <div class="key" id="key0"></div></div>
+  <div class="grid" id="grid0"></div>
+  <div class="rowtitle"><span id="geometry1" data-ru="Пространственная модель">Space filling</span> <div class="key" id="key1"></div></div>
+  <div class="grid" id="grid1"></div>
+  <div class="playbar">
+   <button class="primary" id="goOrbit" data-ru="Вращать">Rotate</button>
+   <input type="range" min="0" max="360" step=".1" value="0" aria-label="Rotation angle" data-label-ru="Угол поворота всех моделей" id="orbitAngle">
+   <output id="orbitDegrees" for="orbitAngle">0°</output>
+   <button id="originAngle" data-ru="Сброс">Reset</button>
+  </div>
+ </div>
+</dialog>
+
 <script id="data" type="application/json">null</script>
 <script id="library" type="application/json">[]</script>
 <script id="molecules" type="application/json">[
@@ -395,7 +495,8 @@ precision highp int;
 uniform highp sampler2D atoms,ids,depthMap;
 uniform mat3 view;
 uniform vec2 windowSize,shift;
-uniform bool small;
+uniform bool small,byElement,balance;
+uniform vec3 dyes[15];
 uniform float span,scale,radius,angle,bgAlpha;
 uniform vec4 gridLag,inkLag,fineLag,etchLag;
 uniform highp sampler2D lightMap;
@@ -440,6 +541,10 @@ vec3 pigment(int k){return k==0?sand:k==1?coral:teal;}
 vec3 tone(vec3 c,float l){
   vec3 dark=c*shadeTint;
   vec3 light=mix(c,cream,.61)+warmth;
+  if(balance){
+    dark=c*shadeTint*vec3(.81,1.,1.16)+vec3(.012,.009,.038);
+    light=mix(c,cream,.42)+warmth*.20;
+  }
   return mix(mix(dark,c,sat(l*2.)),light,sat(2.*l-1.));
 }
 mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}
@@ -486,7 +591,7 @@ float circleMask(vec2 px){
 vec3 substrate(vec2 px){
   return press==1?risoSheet:mix(rasterSheet,disc,circleMask(px));
 }
-vec3 deposit(vec3 shaded,vec2 px,vec3 p,float R,float lum,float occlusion,float lift){
+vec3 deposit(vec3 shaded,vec2 px,vec3 p,float R,float lum,float occlusion,float lift,int element){
   vec3 c=clamp(shaded,0.,1.);
   float light=dot(c,vec3(.279,.606,.115));
   float u=min(windowSize.x,windowSize.y)/1350.;
@@ -510,6 +615,20 @@ vec3 deposit(vec3 shaded,vec2 px,vec3 p,float R,float lum,float occlusion,float 
     coloured=sheet*mix(vec3(1.),risoA,mixB)*mix(vec3(1.),risoB,mixR);
     coloured+=g*(.05+.154*max(blue,rose));
     screen=c+screenA*(blue-b)+screenB*(rose-h)+g*.115;
+    if(balance&&element>0){
+      // Keep the pale cyan reserved for N clear of the indigo carbon ink.
+      vec3 overprint=mix(c,coloured,element==1?.38:element==4?.41:.095);
+      if(element==1)overprint=mix(overprint,risoA,.14);
+      if(element==4)overprint=mix(overprint,risoB,.14);
+      coloured=overprint+screenA*(blue-b)*.90+screenB*(rose-h)*.95+g*.19;
+    }else if(element>0){
+      // Print the colour separations on a plate tinted by the atom.
+      vec3 textureInk=screenA*(blue-b)+screenB*(rose-h);
+      vec3 plate=mix(c,coloured,element==1?.38:.31);
+      if(element==3)plate=mix(plate,risoA,.30);
+      if(element==4)plate=mix(plate,risoB,.30);
+      coloured=plate+textureInk*.95+g*.162;
+    }
   }else{
     // Fewer dots per sphere on large assemblies would hide the original contacts.
     float pitch=max(2.4,min(15.2*u,max(3.,1.055*scale)))*pressDots;
@@ -517,12 +636,34 @@ vec3 deposit(vec3 shaded,vec2 px,vec3 p,float R,float lum,float occlusion,float 
     // Expose the stock by taking ink out of the key plate BEFORE screening.
     // The dot centres, paper colour and the contact lines stay in place.
     if(rasterLight==2)load*=1.-.72*lift;
-    float dots=ruling(px-.12*R*flowF+.7*g*u,load,pitch,.785398);
+    float angleInk=.785398;
+    if(element>0){
+      // N and O differ in both screen angle and spacing. Keep the white
+      // hydrogen plate light, even where it crosses the yellow sheet.
+      angleInk=element==3?.0:element==4?.785398:.392699;
+      pitch*=element==3?.84:element==4?1.12:1.;
+      load=clamp(.17+.52*load-.09*lum,.035,.66);
+      if(element==2)load*=.44;
+      if(balance){
+        if(element==1)load=clamp(.65+.54*(.50-lum)+.10*occlusion-.18*lift,.35,.84);
+        else if(element==3||element==4)load*=.72;
+      }
+    }
+    float dots=ruling(px-.12*R*flowF+.7*g*u,load,pitch,angleInk);
     float cover=mix(load,dots,.87);
     vec3 paperInk=substrate(px);
     vec3 pale=mix(paperInk,litPaper,.86*S(.60,.82,light));
     coloured=mix(pale,keyInk,cover)+g*.077;
     screen=mix(mix(c,cream,.15*load),ink,.68*dots)+g*.062;
+    if(balance&&element>0){
+      // Cut through carbon to the paper disc. The two spot inks have
+      // different screen angles and keep their colour over both stocks.
+      vec3 plate=element==1?mix(c,paperInk,.83):mix(c,litPaper,.045);
+      coloured=mix(plate,mix(keyInk,c,element==1?.05:.16),cover)+g*.074;
+    }else if(element>0){
+      vec3 plate=mix(c,litPaper,element==1?.36:.065);
+      coloured=mix(plate,mix(keyInk,c,.17),cover)+g*.074;
+    }
   }
   return mix(shaded,clamp(mix(screen,coloured,pressInk),0.,1.),pressMix);
 }
@@ -564,7 +705,8 @@ void main(){
     float l=sat(.49+.36*dot(n,vec3(-.44,.55,.71))+.12*n.z);
     float ridge=S(.74,.97,dot(n,vec3(-.35,.48,.8)));
     vec3 c=mix(ink,cream,.10+.54*l+.26*ridge);
-    if(press!=0)c=deposit(c,px,point,rod.w*scale,l,0.,ridge);
+    if(balance)c=mix(c,dyes[0],.37);
+    if(press!=0)c=deposit(c,px,point,rod.w*scale,l,0.,ridge,0);
     float rim=0.;
     if(thick>0.)for(int k=0;k<8;k++){
       if(at(px+dirs[k]*max(.65,.82*thick))!=id)rim=.86;
@@ -581,6 +723,8 @@ void main(){
   int col=int(info.x);
   float seed=info.w;
   vec3 base=custom.r<0.?pigment(col):custom.rgb;
+  int element=byElement?int(custom.w):0;
+  if(balance)base=dyes[element];
   float dep=small?S(-.75,.85,z/(span-3.)):S(-.13,.77,z/span);
   float occlusion=0.,edge=0.,glaze=0.,reliefShadow=0.,lip=0.;
   float wobble=.97+.14*sin(.91*a.x+uv.y*2.+n.x)+.1*cos(1.14*a.y+n.z*3.2);
@@ -634,7 +778,8 @@ void main(){
     vec3 aLab=col==0?lab0:col==1?lab1:lab2;
     // The accent is a small, soft highlight. A broad moving window keeps
     // only a few neighbouring surface patches active at once.
-    if(custom.r<0.)base=fromOKLab(mix(aLab,tintB.rgb,.54*t));
+    if(byElement)base=mix(base,cream,(balance?.085:.12)*t);
+    else if(custom.r<0.)base=fromOKLab(mix(aLab,tintB.rgb,.54*t));
     else base=mix(base,fadeOverride[col]?fromOKLab(tintB.rgb):mix(base,cream,.36),.54*t);
     vec2 uvObj=surface.xy/span;
     float arcLight=cos(dot(uvObj,vec2(8.7,10.4))+.92*sin(uvObj.x*5.+angle)+1.15*sin(2.*angle)-.76);
@@ -679,6 +824,12 @@ void main(){
   }
   lum=sat(.5+(lum-.5)*contrast);
   if(printed)lum=.5+.79*(lum-.5);
+  if(balance){
+    // Leave room for the light to travel across the surface. The light
+    // nitrogen plate must stay distinct from carbon on the far side.
+    float slope=element==3?.62:element==2?.59:.84;
+    lum=mix(element==1?.38:.56,lum,slope);
+  }else if(byElement)lum=clamp(lum,.18,.72);
   vec3 color=tone(base,lum);
   vec2 dye=uv-inertia(inkLag,center+n*r)*.245;
   vec2 trace=uv-inertia(fineLag,center+n*r)*.298;
@@ -693,7 +844,12 @@ void main(){
   if(!printed){
     float dyeEdge=S(-.074,.074,boundary)*flow*(.14+.72*S(.35,.9,rnd.y));
     vec3 secondary=custom.r<0.?pigment((col+(rnd.w>.5?1:2))%3):mix(base,cream,.45);
-    if(fadeOverride[col])secondary=col==0?fade0:col==1?fade1:fade2;
+    if(balance){
+      secondary=element==1?vec3(.245,.610,.507):element==3?vec3(.584,.55,.872):
+        element==4?vec3(1.,.51,.255):mix(base,cream,.22);
+    }
+    else if(byElement)secondary=mix(base,cream,.19);
+    else if(fadeOverride[col])secondary=col==0?fade0:col==1?fade1:fade2;
     color=mix(color,tone(secondary,lum),dyeEdge);
   }
   color=mix(color,tone(base,lum+.125),ghost*.24*S(-.08,.03,arc));
@@ -759,7 +915,7 @@ void main(){
     color=mix(color,ink,ring*min(1.,squares)*.91);
   }
   if(printed){
-    color=deposit(color,px,center+n*r,R,lum,occlusion,lift);
+    color=deposit(color,px,center+n*r,R,lum,occlusion,lift,element);
     vec3 gleam=mix(fromOKLab(tintB.rgb),glossTint,.75);
     vec3 core=mix(gleam,glossCore,S(.38,.98,accent)*.96);
     color=mix(color,core,sat(accent*1.14));
@@ -858,7 +1014,7 @@ function filterAtoms(scene,opts){
       res:residues.get(key),resi:a[5],colour:a[11],isHet:a[9]});
   }
   const model=centreModel(result,[...chains],residues.size);
-  return scene.small?moleculeModel(model,scene,indices,opts.spaceFill):model;
+  return scene.small?moleculeModel(model,scene,indices,opts):model;
 }
 function centreModel(result,chains,residues){
   const lo=[Infinity,Infinity,Infinity], hi=lo.map(v=>-v);
@@ -892,7 +1048,10 @@ function atomData(model,opt){
     const [x,y,z]=a.xyz, t=a.res/Math.max(1,model.residues);
     let col=bands.find(stop=>t<stop[0])[1];
     let base=null;
-    if(opt.mode==='reference'){
+    if(model.elementPalette){
+      col=a.element==='C'?2:a.element==='O'?1:0;
+      base=rgb(cpkPalette[cpkIndex(a.element)]);
+    }else if(opt.mode==='reference'){
       col=a.slot;
     }else if(opt.mode==='chains'){
       const j=chains.get(a.ch);col=j%3;
@@ -916,13 +1075,54 @@ function atomData(model,opt){
       .078*(random2(a.res+121)-.5)+.058*(random2(i+35)-.5)-
       (a.element==='O'?.117:a.element==='N'?.064:a.element==='C'?0:.149);
     const seed=random2(i+812);
-    const group=base ? 3+Math.round(base[0]*255)*65536+Math.round(base[1]*255)*256+Math.round(base[2]*255) : col;
+    const group=model.elementPalette?cpkIndex(a.element):
+      base ? 3+Math.round(base[0]*255)*65536+Math.round(base[1]*255)*256+Math.round(base[2]*255) : col;
     texels.set([x,y,z,a.radius, col,a.res,lum,seed, ...(base||[-1,-1,-1]),group,
       random2(i,28),random2(i,72),random2(i,15),random2(i,33)],(i+1)*16);
   });
   // Bond cylinders follow the atom rows, sharing the depth and ID buffers.
   model.rods?.forEach(({a,b,r},i)=>texels.set([...a,r,...b],(model.atoms.length+i+1)*16));
   return texels;
+}
+
+// CPK-inspired inks. The first entry is for bonds and the last for unlisted
+// elements. The voxel shader and the atom texture share these same indices.
+const cpkInks={
+  bond:'#989893',C:'#3b414a',H:'#fff9e9',N:'#2456ce',O:'#e23923',
+  S:'#e9b416',P:'#fa7822',CL:'#239451',F:'#89cc61',BR:'#952f25',
+  I:'#8346aa',B:'#ec91a4',SI:'#c99d76',FE:'#b55d34',other:'#ae699b'
+};
+const cpkPalette=Object.values(cpkInks);
+// The palette follows the active finish, while the slot in the atom buffer
+// stays fixed. Riso and Raster can therefore draw the same molecule in a pair.
+const balancePalettes=[
+  // Glint: pine, cornflower and vermilion.
+  {bond:'#b99a73',C:'#126560',H:'#fff3da',N:'#677ddc',O:'#e75036',
+   S:'#d9a324',P:'#eb8334',CL:'#6c9637',F:'#add45c',BR:'#933c2b',
+   I:'#884590',B:'#df87a2',SI:'#c59672',FE:'#b46648',other:'#ab7198'},
+  // Riso: dense indigo, light cyan and raspberry.
+  {bond:'#9787ae',C:'#302d70',H:'#fff3db',N:'#60c0e0',O:'#f04073',
+   S:'#edb439',P:'#ff7e3b',CL:'#2b9e77',F:'#90cd6a',BR:'#a33b49',
+   I:'#8c47b9',B:'#f59fb7',SI:'#c6927b',FE:'#c16d41',other:'#b073b2'},
+  // Raster: a dark key plate with two spot colours.
+  {bond:'#a48b56',C:'#39322f',H:'#fff9e9',N:'#398dc9',O:'#f25b35',
+   S:'#d3a014',P:'#f68d21',CL:'#488d55',F:'#98be39',BR:'#a13a2a',
+   I:'#7d50ac',B:'#ec85a7',SI:'#b59265',FE:'#b86430',other:'#b273a2'},
+  // Ribbon: lagoon, periwinkle and tangerine.
+  {bond:'#639399',C:'#268b89',H:'#fff1d2',N:'#8688f1',O:'#fa744e',
+   S:'#e6bc47',P:'#ff9c3d',CL:'#74bd61',F:'#c7e97b',BR:'#ba4b41',
+   I:'#ba65ce',B:'#fa9bc0',SI:'#e1b58a',FE:'#c57646',other:'#c37eb3'}
+].map(palette=>Object.keys(cpkInks).map(el=>palette[el]));
+function atomColourMode(s){
+  if(['style','balance','cpk'].includes(s.atomColours))return s.atomColours;
+  return s.cpk===true?'cpk':'style'; // Read the original CPK preview.
+}
+function elementPalette(mode,finish){
+  return mode==='balance'?balancePalettes[finish]:cpkPalette;
+}
+const cpkSlots=new Map(Object.keys(cpkInks).map((el,i)=>[el,i]));
+function cpkIndex(el){
+  return cpkSlots.get(el==='D'?'H':el)??cpkSlots.get('other');
 }
 
 // Coordinates in Å. Bond endpoints always index the original atom table until
@@ -990,13 +1190,16 @@ function showHydrogens(scene,mode){
   return mode==='show'||(mode!=='hide'&&scene.atoms.length<=12)||
     scene.atoms.every(a=>/^[HD]$/.test(a[3]));
 }
-function moleculeModel(model,scene,indices,spaceFill){
+function moleculeModel(model,scene,indices,settings){
+  const {spaceFill}=settings;
   const atoms=model.atoms;
   const bonds=[];
   for(const [a,b,order] of scene.bonds){
     if(indices.has(a)&&indices.has(b))bonds.push([indices.get(a),indices.get(b),order]);
   }
   model.small=true;
+  const mode=atomColourMode(settings);
+  model.elementPalette=mode==='style'?null:mode;
   model.bonds=bonds;
   model.rods=[];
   if(!spaceFill){
@@ -1346,12 +1549,12 @@ const Ribbon=(()=>{
       if(!this.grid[i])this.used.push(i);
       this.grid[i]=Math.min(2047,score)*32+colour+1;
     }
-    faces(){
+    faces(colourMask=31){
       const {n,off,grid,used}=this,step=[-1,1,-n,n,-n*n,n*n];
       let data=new Int16Array(Math.max(100,used.length*8)),i=0,radius=0;
       for(const q of used){
         const x=q%n-off,y=Math.floor(q/n)%n-off,z=Math.floor(q/(n*n))-off;
-        const col=(grid[q]&31)-1;
+        const col=(grid[q]&colourMask)-1;
         radius=Math.max(radius,Math.hypot(Math.abs(x+.5)+.5,Math.abs(z+.5)+.5),Math.abs(y+.5)+.5);
         for(let k=0;k<6;k++)if(!grid[q+step[k]]){
           if(i===data.length){const grown=new Int16Array(i*2);grown.set(data);data=grown;}
@@ -1604,6 +1807,7 @@ const Ribbon=(()=>{
     const turn=p=>[0,1,2].map(k=>(k===1?-1:1)*(p[0]*view[k]+p[1]*view[k+3]+p[2]*view[k+6]));
     function fill(a,b,r,element){
       const d=minus(b,a),dd=dot(d,d);
+      const slot=model.elementPalette&&element?cpkIndex(element):0;
       const lo=a.map((x,k)=>V.cell(Math.min(x,b[k])-r));
       const hi=a.map((x,k)=>V.cell(Math.max(x,b[k])+r));
       for(let z=lo[2];z<=hi[2];z++)for(let y=lo[1];y<=hi[1];y++)for(let x=lo[0];x<=hi[0];x++){
@@ -1615,7 +1819,8 @@ const Ribbon=(()=>{
         const light=Math.max(dot(n,[-.44,-.64,.63]),dot(n,[.42,-.64,-.63]));
         const tone=clamp(.37+.54*light+.07*Math.abs(n[2]),0,.999);
         let ink=Math.floor(tone*6);
-        if(!element)ink=1+Math.floor(tone*4);
+        if(model.elementPalette)ink+=slot*6;
+        else if(!element)ink=1+Math.floor(tone*4);
         else if(element==='O')ink=11+Math.floor(tone*4);
         else if(/^[HD]$/.test(element))ink=3+Math.floor(tone*3);
         else if(element!=='C')ink=6+Math.floor(tone*5);
@@ -1627,7 +1832,8 @@ const Ribbon=(()=>{
       const p=turn(atom.xyz);
       fill(p,p,atom.radius,atom.element);
     }
-    return {body:V.faces().data,ligand:new Int16Array(),span:R/.445,pitch,depth:R/14};
+    // This grid has no priority scores. Use the high bits for additional inks.
+    return {body:V.faces(65535).data,ligand:new Int16Array(),span:R/.445,pitch,depth:R/14};
   }
 
   function build(model,view){
@@ -1651,6 +1857,14 @@ const Ribbon=(()=>{
   return {build,trace,colours,fields,metalFields,amberFields,ocean};
 })();
 
+// Ordered from shadow to highlight, matching the six voxel light levels.
+const balanceSteps=[
+  ['#263e53','#305969','#437884','#639399','#8bb7b4','#b1d6c3'],
+  ['#153649','#1b535f','#1f7279','#268b89','#56b7a4','#9be1bf'],
+  ['#887f84','#b7a492','#dbc7a8','#f3dfbc','#fff1d2','#fffbe7'],
+  ['#393567','#454699','#6064cc','#8688f1','#a8b2fd','#d0d5ff'],
+  ['#873752','#b83f53','#e7584b','#fa744e','#ff9d5c','#ffda91']
+].flat();
 // Exposed voxel faces are instanced quads. Ligands have their own draw call:
 // hiding them exposes the intact backbone and never changes framing or depth.
 class RibbonRenderer{
@@ -1662,6 +1876,8 @@ class RibbonRenderer{
       uniform vec2 scale, shift;
       uniform float depthScale;
       uniform vec3 palette[15];
+      uniform bool byElement, balance;
+      uniform vec3 steps[30];
       flat out vec3 pigment;
       void main(){
         int code=int(face.w), axis=(code%6)/2, ink=code/6;
@@ -1673,6 +1889,19 @@ class RibbonRenderer{
         gl_Position=vec4(pt.xy*scale+shift,-pt.z/512.,1);
         vec3 c=turn*((face.xyz+.5)*vec3(1,-1,1));
         float z=(c.z+.5)*depthScale;
+        if(balance && ink<30){
+          pigment=mix(vec3(.055,.105,.17),steps[ink],.72+.28*smoothstep(-10.,4.7,z));
+          return;
+        }
+        if(byElement){
+          // Six discrete light levels per element. Preserve hue in deep shadows.
+          float level=float(ink%6)/5.;
+          vec3 dye=palette[ink/6];
+          vec3 shade=dye*mix(vec3(.44,.49,.59),vec3(1.),min(1.,level*1.6));
+          pigment=mix(shade,vec3(1.,.976,.91),.37*smoothstep(.61,1.,level));
+          pigment*=.71+.29*smoothstep(-9.,4.,z);
+          return;
+        }
         float back=.839*(1.-smoothstep(-10.,4.7,z))*(ink<6?1.:.13);
         pigment=mix(palette[ink],palette[0],back);
         if(ink<6)pigment*=.945+.105*smoothstep(2.,13.,z);
@@ -1739,7 +1968,11 @@ class RibbonRenderer{
     gl.uniform2f(u.shift,side*p.x/w,side*(p.y-(fit?.y||0))/h);
     gl.uniform1f(u.depthScale,this.depthScale);
     const palette=this.model.small?{...o,ligands:moleculeAccent(o)}:o;
-    gl.uniform3fv(u['palette[0]'],Ribbon.colours(palette).flatMap(rgb));
+    const mode=this.model.elementPalette;
+    gl.uniform1i(u.byElement,!!mode);
+    gl.uniform1i(u.balance,mode==='balance');
+    if(mode==='balance')gl.uniform3fv(u['steps[0]'],balanceSteps.flatMap(rgb));
+    gl.uniform3fv(u['palette[0]'],(mode?elementPalette(mode,3):Ribbon.colours(palette)).flatMap(rgb));
     gl.bindVertexArray(this.vao);
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,o.ligands==='hidden'?this.body:this.total);
     gl.bindVertexArray(null);
@@ -1969,8 +2202,8 @@ function syncColours(){
   const page=paperRGB(o);
   $('stage').style.setProperty('--paper',hex(page));
   $('stage').style.setProperty('--caption',page[0]*.299+page[1]*.587+page[2]*.114>.54?'#302a25':'#fff9ec');
-  $('chains').hidden=ribbon||o.mode!=='chains';
-  $('imports').hidden=ribbon||o.mode!=='pymol';
+  $('chains').hidden=ribbon||model?.elementPalette||o.mode!=='chains';
+  $('imports').hidden=ribbon||model?.elementPalette||o.mode!=='pymol';
   $('chroma').value=o.overrides[$('chain').value]||o[keys[Math.max(0,$('chain').selectedIndex)%3]];
   const orig=$('original').value;
   $('replace').value=o.remap[orig]||orig||'#000000';
@@ -2312,6 +2545,10 @@ class Renderer{
       }else{
         gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.disable(gl.DEPTH_TEST);
         gl.uniform1i(u.small,this.model.small||false);
+        const balance=this.model.elementPalette==='balance';
+        gl.uniform1i(u.byElement,!!this.model.elementPalette);
+        gl.uniform1i(u.balance,balance);
+        if(balance)gl.uniform3fv(u['dyes[0]'],balancePalettes[o.press].flatMap(rgb));
         gl.uniform1i(u.press,press);
         gl.uniform1f(u.pressMix,o.pressMix);
         gl.uniform1f(u.pressDots,o.pressDots);
@@ -2622,6 +2859,172 @@ function syncStylePreset(){
   else $('stylePreset').value=presetIds.get(styleKey(opt))||'';
 }
 
+// One renderer per geometry, shared by four finishes. Allocate the extra
+// WebGL contexts only when a comparison is first opened.
+function mountComparison(){
+  const panel=$('compare'), select=$('substance'), angle=$('orbitAngle'), playButton=$('goOrbit');
+  const buttons=panel.querySelectorAll('[data-ink]');
+  const russian=navigator.language.toLowerCase().startsWith('ru');
+  const names={
+    Caffeine:'Кофеин',Aspirin:'Аспирин',Benzene:'Бензол',Pyridine:'Пиридин',
+    Naphthalene:'Нафталин',Cyclohexane:'Циклогексан',Ethanol:'Этанол',Acetone:'Ацетон',
+    Acetonitrile:'Ацетонитрил','Acetic acid':'Уксусная кислота',DMSO:'Диметилсульфоксид',
+    Dichloromethane:'Дихлорметан',Glycine:'Глицин',Vanillin:'Ванилин',
+    'β-D-Glucose':'β-D-глюкоза',Adamantane:'Адамантан'
+  };
+  if(russian){
+    panel.lang='ru';
+    for(const node of document.querySelectorAll('[data-ru]'))node.textContent=node.dataset.ru;
+    for(const node of panel.querySelectorAll('[data-label-ru]'))node.setAttribute('aria-label',node.dataset.labelRu);
+  }
+  const rotate=playButton.textContent;
+  const cfg={...defaults(),mode:'element',atomColours:'balance'};
+  const tide=ribbonStyles.find(style=>style.id==='05');
+  applyRibbonStyle(cfg,tide);
+  const titles=['Glint','Riso','Raster','Ribbon'],inks=['#222824','#203aa3','#211e13','#fff7e2'];
+  const camera={view:identity,x:0,y:-.04,yaw:0,pitch:0,zoom:.941,lag:new Inertia().sample(0)};
+  const rows=[];
+  let theta=0,spin=false,mark=null,request=0,dragX=null,hydrogenChanged=false;
+
+  function makeRow(index){
+    const draw=new Renderer(document.createElement('canvas'));
+    const tiles=titles.map((title,i)=>{
+      const div=document.createElement('div'), label=document.createElement('b'), tag=document.createElement('span');
+      const canvas=document.createElement('canvas'), key=document.createElement('div');
+      div.className='tile'; tag.textContent='0'+(i+1);
+      label.append(tag,title);label.style.color=inks[i];
+      canvas.setAttribute('aria-label',title+' · '+$('geometry'+index).textContent);
+      key.className='localKey';key.style.color=inks[i];
+      div.append(canvas,label,key);
+      $('grid'+index).append(div);
+      return {ctx:canvas.getContext('2d',{alpha:false}),key};
+    });
+    return {draw,tiles};
+  }
+  function update(){
+    if(!request&&panel.open)request=requestAnimationFrame(paint);
+  }
+  function play(flag){
+    spin=flag;mark=null;
+    playButton.textContent=flag?(russian?'Пауза':'Pause'):rotate;
+    playButton.setAttribute('aria-pressed',String(flag));update();
+  }
+  function load(){
+    const input=select.value===$('protein').value?scene:moleculeScene(molecules[+select.value.slice(3)]);
+    $('chemFormula').textContent=input.formula?formulaText(input.formula):'';
+    for(const button of buttons)button.setAttribute('aria-pressed',String(button.dataset.ink===cfg.atomColours));
+    const hydrogen=$('explicitH');
+    const hasH=input.atoms.some(a=>/^[HD]$/.test(a[3]));
+    const allH=input.atoms.every(a=>/^[HD]$/.test(a[3]));
+    hydrogen.disabled=!hasH||allH;
+    hydrogen.checked=hasH&&showHydrogens(input,cfg.smallHydrogen);
+    camera.view=input.view||identity;
+    rows.forEach(({draw,tiles},i)=>{
+      const mol=filterAtoms(input,{...cfg,spaceFill:!!i});
+      draw.load(mol,cfg);
+      const elements=[...new Set(mol.atoms.map(a=>a.element))].sort((a,b)=>cpkIndex(a)-cpkIndex(b));
+      function chips(key,palette){
+        key.replaceChildren();
+        if(!palette)return;
+        for(const el of elements){
+          const chip=document.createElement('span');
+          chip.textContent=el[0]+el.slice(1).toLowerCase();
+          chip.style.setProperty('--dye',palette[cpkIndex(el)]);
+          key.append(chip);
+        }
+      }
+      chips($('key'+i),cfg.atomColours==='cpk'?cpkPalette:null);
+      tiles.forEach(({key},j)=>chips(key,cfg.atomColours==='balance'?balancePalettes[j]:null));
+    });
+    mark=null;update();
+  }
+  function paint(now){
+    request=0;
+    if(!panel.open)return;
+    if(spin&&mark!==null)theta=(theta+(now-mark)*360/8000)%360;
+    mark=now;
+    camera.yaw=theta*TAU/360;angle.value=theta;$('orbitDegrees').value=Math.round(theta)+'°';
+    const width=rows[0].tiles[0].ctx.canvas.clientWidth,moving=spin||dragX!==null;
+    const side=Math.max(128,Math.min(moving?390:850,Math.round(width*(moving?Math.min(devicePixelRatio,1.28):2))));
+    for(const {draw,tiles} of rows){
+      draw.resize(side,side);
+      tiles.forEach(({ctx},i)=>{
+        if(ctx.canvas.width!==side||ctx.canvas.height!==side)ctx.canvas.width=ctx.canvas.height=side;
+        draw.draw(camera,forPress(cfg,i));
+        ctx.drawImage(draw.canvas,0,0);
+      });
+    }
+    if(spin)update();
+  }
+  for(const button of buttons)button.onclick=()=>{
+    if(cfg.atomColours===button.dataset.ink)return;
+    cfg.atomColours=button.dataset.ink;load();
+  };
+  select.onchange=load;
+  $('explicitH').onchange=()=>{
+    hydrogenChanged=true;
+    cfg.smallHydrogen=$('explicitH').checked?'show':'hide';load();
+  };
+  playButton.onclick=()=>play(!spin);
+  angle.oninput=()=>{theta=+angle.value;play(false);};
+  $('originAngle').onclick=()=>{theta=0;play(false);};
+  panel.onpointerdown=e=>{
+    if(e.target.tagName!=='CANVAS'||!e.isPrimary)return;
+    e.target.setPointerCapture(e.pointerId);
+    dragX={id:e.pointerId,x:e.clientX,angle:theta,scale:180/e.target.clientWidth};play(false);
+  };
+  panel.onpointermove=e=>{
+    if(!dragX||e.pointerId!==dragX.id)return;
+    theta=((dragX.angle+(e.clientX-dragX.x)*dragX.scale)%360+360)%360;update();
+  };
+  panel.onlostpointercapture=()=>{dragX=null;update();};
+  panel.onkeydown=e=>{
+    e.stopPropagation();
+    if(e.code==='Space'&&!e.target.closest('button,input,select')){
+      e.preventDefault();play(!spin);
+    }
+  };
+  function enter(){
+    if(!model?.small)return;
+    pause();
+    const source=$('protein').value;
+    select.replaceChildren();
+    if(!source.startsWith('mol'))select.add(new Option(scene.name,source));
+    molecules.forEach((m,i)=>select.add(new Option((russian&&names[m.name])||m.name,'mol'+i)));
+    select.value=source;
+    cfg.atomColours=opt.atomColours;
+    cfg.smallHydrogen=opt.smallHydrogen;
+    hydrogenChanged=false;
+    theta=((pose.yaw*360/TAU)%360+360)%360;
+    camera.pitch=pose.pitch;
+    try{
+      while(rows.length<2)rows.push(makeRow(rows.length));
+      panel.showModal();load();
+    }catch(error){
+      if(panel.open)panel.close();
+      warn(error);
+    }
+  }
+  $('goCompare').onclick=enter;
+  $('editOne').onclick=()=>panel.close();
+  panel.onclose=()=>{
+    play(false);dragX=null;
+    opt.atomColours=cfg.atomColours;
+    if(hydrogenChanged)opt.smallHydrogen=cfg.smallHydrogen;
+    if($('protein').value!==select.value)pickSource(select.value);
+    else reload();
+    pose.yaw=theta*TAU/360;pose.pitch=camera.pitch;
+    sync();wake();
+  };
+  new ResizeObserver(update).observe($('grid0'));
+  if(document.body.dataset.start==='balance'&&model?.small){
+    opt.atomColours='balance';opt.smallHydrogen='show';
+    applyRibbonStyle(opt,tide);
+    $('track').value='steady';opt.period=8;
+    reload();sync();enter();
+  }
+}
+
 const controls={
   'Print':[
     ['radius','Atom radius',.6,1.5,.01,1],
@@ -2651,7 +3054,7 @@ const flags=['hetero','water','hydrogen'];
 const defaults=()=>({
   ...Object.fromEntries(numeric.map(([k,,,,,v])=>[k,v])),
   ligands:'copper',...finishDefaults(),mode:'segments',palettes:readPalettes({}),
-  water:false,hydrogen:false,hetero:true,spaceFill:false,smallHydrogen:'auto'
+  water:false,hydrogen:false,hetero:true,spaceFill:false,smallHydrogen:'auto',atomColours:'style'
 });
 let opt=defaults(),scene,model,renderer,pose;
 let playing=false,drag=null,panMode=false,rendering=false;
@@ -2684,13 +3087,35 @@ function readFinish(s){
   }
   return next;
 }
+function syncElementKey(){
+  const key=$('elementKey'),mode=model?.elementPalette;
+  key.hidden=!mode;
+  if(!mode)return;
+  const pair=mode==='balance'&&$('layout').value==='duet';
+  const visible=new Set(model.atoms.map(a=>a.element));
+  const signature=[mode,opt.press,pair,...visible].join('/');
+  if(key.dataset.palette===signature)return;
+  key.dataset.palette=signature;
+  key.replaceChildren();
+  for(const el of [...visible].sort((a,b)=>cpkIndex(a)-cpkIndex(b))){
+    const chip=document.createElement('span'),slot=cpkIndex(el);
+    chip.textContent=el[0]+el.slice(1).toLowerCase();
+    const colour=pair?'linear-gradient(90deg,'+balancePalettes[1][slot]+' 50%,'+balancePalettes[2][slot]+' 50%)':
+      elementPalette(mode,opt.press)[slot];
+    chip.style.setProperty('--atom',colour);
+    key.append(chip);
+  }
+}
 function syncFinish(){
+  syncElementKey();
   finishes.forEach((id,i)=>$(id).setAttribute('aria-pressed',String(i===opt.press)));
   const ribbon=opt.press===3;
   document.querySelector('aside').classList.toggle('ribbon',ribbon);
   $('ribbonOptions').hidden=!ribbon;
   const small=!!model?.small;
   $('moleculeOptions').hidden=!small;
+  document.querySelector('aside').classList.toggle('byElement',!!model?.elementPalette);
+  $('atomColours').value=opt.atomColours;
   $('showH').value=opt.smallHydrogen;
   $('geometry').value=opt.spaceFill?'fill':'sticks';
   $('ligands').previousElementSibling.textContent=small?'Accents':'Ligands & ions';
@@ -2727,6 +3152,7 @@ function choosePress(i){
 }
 function mount(){
   finishes.forEach((id,i)=>$(id).onclick=()=>choosePress(i));
+  $('atomColours').onchange=()=>{opt.atomColours=$('atomColours').value;reload();};
   $('geometry').onchange=()=>{
     opt.spaceFill=$('geometry').value==='fill';reload();
   };
@@ -2821,6 +3247,7 @@ function readStyle(s,modes,includeProfiles=true){
   const next=defaults();
   Object.assign(next,readFinish(s));
   next.spaceFill=s.spaceFill===true;
+  next.atomColours=atomColourMode(s);
   if(['auto','show','hide'].includes(s.smallHydrogen))next.smallHydrogen=s.smallHydrogen;
   if(['copper','jade','hidden'].includes(s.ligands))next.ligands=s.ligands;
   next.palettes=readPalettes(s);
@@ -2930,7 +3357,7 @@ function tick(){
   drawStage(playing||drag);
   if(opt.press===3){
     const {body,total}=renderer.ribbon;
-    $('ribbonNote').textContent=model.small?'Voxel model · element groups':!body?'No protein trace. Select residues with Cα atoms.':
+    $('ribbonNote').textContent=model.elementPalette?'Voxel model · '+(model.elementPalette==='balance'?'Balance':'CPK'):model.small?'Voxel model · element groups':!body?'No protein trace. Select residues with Cα atoms.':
       total===body?'No ligands or ions in this selection.':'Schematic view · small side groups omitted.';
   }
   $('zoom').textContent=Math.round(100*pose.zoom)+'%';
@@ -2985,6 +3412,7 @@ function init(){
   renderer=new Renderer($('canvas'));controlsForCanvas();
   mountSources();
   exportUI();
+  mountComparison();
 }
 try{init();}catch(e){warn(e);console.error(e);}
 
