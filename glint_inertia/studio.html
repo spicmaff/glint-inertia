@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Glint Inertia · Molecular print studio</title>
-<style><!--print.css--></style>
+<style><!--print.css-->
+<!--compare.css--></style>
 </head>
 <body>
 <header>
@@ -20,8 +21,8 @@
   <button id="next" title="Next gallery structure" aria-label="Next structure">›</button>
  </nav>
  <div class="grow"></div>
- <button id="open"><svg viewBox="0 0 24 24"><path d="M2 19V5h7l3 3h10v11z M2 11h20"/></svg>Open PDB</button>
- <input hidden type="file" id="file" accept=".pdb,.ent,.pdb1,.txt">
+ <button id="open" title="Open PDB, MOL or SDF (V2000)"><svg viewBox="0 0 24 24"><path d="M2 19V5h7l3 3h10v11z M2 11h20"/></svg>Open file</button>
+ <input hidden type="file" id="file" accept=".pdb,.ent,.pdb1,.txt,.mol,.sdf">
  <button class="primary" id="export"><svg viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Export</button>
 </header>
 <main>
@@ -56,6 +57,20 @@
     <button id="fxRiso" aria-pressed="false">+ Riso</button>
     <button id="fxRaster" aria-pressed="false">+ Raster</button>
     <button id="fxRibbon" aria-pressed="false">04 Ribbon</button>
+   </div>
+   <div id="moleculeOptions" hidden>
+    <div class="row"><label for="atomColours">Atom colours</label>
+     <select id="atomColours"><option value="style">Style</option><option value="balance">Balance</option><option value="cpk">CPK</option></select>
+    </div>
+    <div id="elementKey" aria-label="Visible elements" hidden></div>
+    <div class="row"><label for="geometry">Model</label>
+     <select id="geometry"><option value="sticks">Ball and stick</option><option value="fill">Space filling</option></select>
+    </div>
+    <div class="row"><label for="showH">Hydrogen</label>
+     <select id="showH"><option value="auto">Auto</option><option value="show">Show</option><option value="hide">Hide</option></select>
+    </div>
+    <button id="goCompare" data-ru="Сравнить 8 моделей">Compare 8 views</button>
+    <small id="estimate" hidden>Estimated single bonds · no bond table</small>
    </div>
    <div id="ribbonOptions" hidden>
     <div class="row"><label for="ribbonStyle">Style</label>
@@ -129,8 +144,10 @@
  <div class="row"><span id="status"></span><button type="button" class="primary" id="render">Save PNG</button></div>
 </form></dialog>
 <div id="alert" role="alert" hidden></div>
+<!--compare.html-->
 <script id="data" type="application/json"><!--scene--></script>
 <script id="library" type="application/json"><!--gallery--></script>
+<script id="molecules" type="application/json"><!--molecules--></script>
 <script id="vert" type="x-shader/x-vertex"><!--sphere.vert--></script>
 <script id="frag" type="x-shader/x-fragment"><!--sphere.frag--></script>
 <script id="print" type="x-shader/x-fragment"><!--print.frag--></script>
@@ -138,6 +155,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 <!--structure.js-->
+<!--molecules.js-->
 <!--inertia.js-->
 const lightNet=<!--light.json-->;
 <!--lighting.js-->
@@ -151,5 +169,6 @@ const ribbonRanges=<!--ribbon.json-->;
 const atlasStyles=<!--presets.json-->;
 const ribbonPresets=<!--ribbon-presets.json-->;
 <!--presets.js-->
+<!--compare.js-->
 <!--studio.js-->
 </script></body></html>

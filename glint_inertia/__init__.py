@@ -1,4 +1,4 @@
-# Version: 0.4.1
+# Version: 0.5.0
 """Glint Inertia. Send one PyMOL selection to a local interactive print studio."""
 import atexit
 import json
@@ -18,18 +18,20 @@ def gallery_file():
     return bundled if bundled.is_file() else ROOT.parent / 'examples' / 'orbit' / 'structures.json'
 
 
-def studio(scene=None, gallery=True):
+def studio(scene=None, gallery=True, *, molecules_only=False):
     """Assemble a portable file. Never interpolate molecular data as executable JS."""
     html = (ROOT / 'studio.html').read_text(encoding='utf-8')
     # Keep examples separate from private scene data. The studio expands one display model at a time.
-    library = gallery_file().read_text('utf-8') if gallery else '[]'
+    library = gallery_file().read_text('utf-8') if gallery and not molecules_only else '[]'
     html = assemble(html, scene)
+    molecules = (ROOT / 'molecules.json').read_text('utf-8') if gallery else '[]'
+    html = html.replace('<!--molecules-->', molecules.replace('<', r'\u003c').replace('>', r'\u003e'))
     return html.replace('<!--gallery-->', library.replace('<', r'\u003c').replace('>', r'\u003e'))
 
 
 def assemble(html, scene):
     """Share the offline renderer between the plugin, demo and comparison viewer."""
-    for resource in ('print.css', 'structure.js', 'inertia.js', 'lighting.js', 'light.json',
+    for resource in ('print.css', 'compare.css', 'compare.html', 'compare.js', 'structure.js', 'molecules.js', 'inertia.js', 'lighting.js', 'light.json',
                      'colours.js', 'gallery.js', 'presets.json', 'ribbon-presets.json', 'presets.js',
                      'ribbon.json', 'ribbon.js', 'ribbon-renderer.js', 'renderer.js', 'sphere.vert', 'sphere.frag', 'print.frag', 'gif.js', 'studio.js'):
         if '<!--' + resource + '-->' not in html:
@@ -71,7 +73,11 @@ def snapshot(api, selection, state):
                      atom.resi, atom.resn, atom.name, atom.alt, int(atom.hetatm),
                      atom.model, get_colour(idx) if idx is not None else None, atom.segi,
                      getattr(atom, 'ss', '')])
-    return dict(name=' + '.join(sorted(objects)), view=view, atoms=rows, state=state)
+    scene = dict(name=' + '.join(sorted(objects)), view=view, atoms=rows, state=state)
+    if len(rows) <= 256 and getattr(model, 'bond', None):
+        scene['bonds'] = [[*bond.index, bond.order] for bond in model.bond
+                          if bond.order in (1, 2, 3, 4)]
+    return scene
 
 
 def glint(selection='enabled', state=-1, filename='', launch=1, gallery=1):
@@ -107,7 +113,7 @@ def _launch():
     from pymol.Qt import QtWidgets as Q
     choices = list(dict.fromkeys(cmd.get_names('selections', enabled_only=1) +
                                 ['enabled'] + cmd.get_names('objects') + ['all']))
-    choices.append('Gallery · 28 proteins')
+    choices.append('Gallery · proteins and small molecules')
     selection, ok = Q.QInputDialog.getItem(None, 'Glint Inertia',
         'PyMOL selection · current state', choices, 0, True)
     if ok and selection.strip():

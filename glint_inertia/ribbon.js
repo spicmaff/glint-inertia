@@ -123,12 +123,12 @@ const Ribbon=(()=>{
       if(!this.grid[i])this.used.push(i);
       this.grid[i]=Math.min(2047,score)*32+colour+1;
     }
-    faces(){
+    faces(colourMask=31){
       const {n,off,grid,used}=this,step=[-1,1,-n,n,-n*n,n*n];
       let data=new Int16Array(Math.max(100,used.length*8)),i=0,radius=0;
       for(const q of used){
         const x=q%n-off,y=Math.floor(q/n)%n-off,z=Math.floor(q/(n*n))-off;
-        const col=(grid[q]&31)-1;
+        const col=(grid[q]&colourMask)-1;
         radius=Math.max(radius,Math.hypot(Math.abs(x+.5)+.5,Math.abs(z+.5)+.5),Math.abs(y+.5)+.5);
         for(let k=0;k<6;k++)if(!grid[q+step[k]]){
           if(i===data.length){const grown=new Int16Array(i*2);grown.set(data);data=grown;}
@@ -374,7 +374,44 @@ const Ribbon=(()=>{
     for(const {p} of singles)rod(p,p,Math.max(.64,h),11,1);
   }
 
+  // Small molecules use the same voxel grid, palette and stepped lighting as
+  // the protein print. Keep every visible atom and the actual bond geometry.
+  function smallPrint(model,view){
+    const R=model.extent,pitch=R/91,V=new Volume(pitch,R+.25);
+    const turn=p=>[0,1,2].map(k=>(k===1?-1:1)*(p[0]*view[k]+p[1]*view[k+3]+p[2]*view[k+6]));
+    function fill(a,b,r,element){
+      const d=minus(b,a),dd=dot(d,d);
+      const slot=model.elementPalette&&element?cpkIndex(element):0;
+      const lo=a.map((x,k)=>V.cell(Math.min(x,b[k])-r));
+      const hi=a.map((x,k)=>V.cell(Math.max(x,b[k])+r));
+      for(let z=lo[2];z<=hi[2];z++)for(let y=lo[1];y<=hi[1];y++)for(let x=lo[0];x<=hi[0];x++){
+        const i=(z*V.n+y)*V.n+x;
+        const q=[V.coord(x)-a[0],V.coord(y)-a[1],V.coord(z)-a[2]];
+        const v=dd?minus(q,times(d,clamp(dot(q,d)/dd,0,1))):q;
+        if(dot(v,v)>r*r)continue;
+        const n=unit(v);
+        const light=Math.max(dot(n,[-.44,-.64,.63]),dot(n,[.42,-.64,-.63]));
+        const tone=clamp(.37+.54*light+.07*Math.abs(n[2]),0,.999);
+        let ink=Math.floor(tone*6);
+        if(model.elementPalette)ink+=slot*6;
+        else if(!element)ink=1+Math.floor(tone*4);
+        else if(element==='O')ink=11+Math.floor(tone*4);
+        else if(/^[HD]$/.test(element))ink=3+Math.floor(tone*3);
+        else if(element!=='C')ink=6+Math.floor(tone*5);
+        V.put(i,0,ink);
+      }
+    }
+    for(const {a,b,r} of model.rods)fill(turn(a),turn(b),Math.max(pitch*.8,r));
+    for(const atom of model.atoms){
+      const p=turn(atom.xyz);
+      fill(p,p,atom.radius,atom.element);
+    }
+    // This grid has no priority scores. Use the high bits for additional inks.
+    return {body:V.faces(65535).data,ligand:new Int16Array(),span:R/.445,pitch,depth:R/14};
+  }
+
   function build(model,view){
+    if(model.small)return smallPrint(model,view);
     const m=trace(model,view);
     let r=0;
     for(const [x,y,z] of [...m.ca,...m.groups.flat().map(a=>a.p)])r=Math.max(r,Math.hypot(x,z),Math.abs(y));

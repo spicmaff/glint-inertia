@@ -6,21 +6,37 @@ const radii = new Map(Object.entries({
   FE:1.72, MG:1.73, ZN:1.39, CA:1.94, NA:2.27, H:1.2, D:1.2
 }));
 function parsePDB(text,name){
-  const atoms=[],ranges=[];
-  let model=false;
+  const atoms=[],ranges=[],serial=new Map(),edges=new Map();
+  let model=false,done=false;
   for(const s of text.split(/\r?\n/)){
     const rec=s.slice(0,6).trim();
+    if(rec==='ENDMDL'){done=true;continue;}
+    if(rec==='CONECT'&&atoms.length<=256){
+      const i=serial.get(s.slice(6,11).trim());
+      if(i==null)continue;
+      for(let pos=11;pos<31;pos+=5){
+        const j=serial.get(s.slice(pos,pos+5).trim());
+        if(j==null||i===j)continue;
+        const key=Math.min(i,j)*256+Math.max(i,j);
+        if(!edges.has(key))edges.set(key,[0,0]);
+        edges.get(key)[i<j?0:1]++;
+      }
+    }
+    if(done)continue;
     if(rec==='HELIX'||rec==='SHEET'){
       const h=rec==='HELIX',start=h?21:22;
       ranges.push({chain:s[h?19:21]?.trim(),lo:+s.slice(start,start+4),hi:+s.slice(33,37),ss:h?'H':'S'});
     }
     if(rec==='MODEL'){if(model || atoms.length)break; model=true;}
-    if(rec==='ENDMDL')break;
     if(rec!=='ATOM' && rec!=='HETATM')continue;
     const field=(i,j)=>s.slice(i,j).trim(), atom=field(12,16);
-    const el=field(76,78)||atom.replace(/^[0-9]+/,'')[0]||'C';
+    const symbol=s.slice(12,14).toUpperCase();
+    const halogen=rec==='HETATM'&&['CL','BR'].includes(symbol)?symbol:'';
+    const el=field(76,78)||halogen||atom.replace(/^[0-9]+/,'')[0]||'C';
     const xyz=[30,38,46].map(i=>Number(field(i,i+8)||NaN));
     if(!xyz.every(Number.isFinite))throw Error('Invalid atom coordinates in the PDB file.');
+    const id=field(6,11);
+    if(id&&atoms.length<256)serial.set(id,atoms.length);
     atoms.push([...xyz,el.toUpperCase(),field(21,22),field(22,27),field(17,20),atom,
       field(16,17),Number(rec==='HETATM'),'',null,field(72,76)]);
     if(atoms.length>LIMIT)throw Error('Over 200,000 atoms. Send a smaller selection from PyMOL.');
@@ -31,32 +47,41 @@ function parsePDB(text,name){
     const pos=parseInt(a[5],10);
     a[13]=ranges.find(r=>r.chain===a[4]&&pos>=r.lo&&pos<=r.hi)?.ss||'';
   }
-  return {atoms,name,view:identity};
+  const scene={atoms,name,view:identity};
+  if(edges.size)scene.bonds=Array.from(edges,([key,counts])=>
+    [Math.floor(key/256),key%256,Math.min(3,Math.max(...counts))]);
+  return scene;
 }
 function filterAtoms(scene,opts){
   // Keep a single alternate per site. Prefer an unlabelled site, then A.
   const uniq=new Map(),chains=new Set(),residues=new Map();
   const objects=new Set(scene.atoms.map(a=>a[10]));
-  for(const a of scene.atoms){
+  const alternates=scene.small?new Set(scene.atoms.filter(a=>a[8]).map(a=>a[7])):null;
+  const hydrogen=scene.small?showHydrogens(scene,opts.smallHydrogen):opts.hydrogen;
+  for(const [index,a] of scene.atoms.entries()){
     if(!opts.water && /^(HOH|WAT|DOD|H2O)$/.test(a[6]))continue;
-    if(!opts.hydrogen && (a[3]==='H'||a[3]==='D'))continue;
-    if(!opts.hetero && a[9] && !/^(MSE|CRO|SEC|SEP|TPO|PTR)$/.test(a[6]))continue;
-    const k=JSON.stringify([a[10],a[12],a[4],a[5],a[6],a[7]]);
-    const prev=uniq.get(k);
-    if(!prev || (prev[8] && (!a[8] || a[8]==='A')))uniq.set(k,a);
+    if(!hydrogen && (a[3]==='H'||a[3]==='D'))continue;
+    if(!scene.small && !opts.hetero && a[9] && !/^(MSE|CRO|SEC|SEP|TPO|PTR)$/.test(a[6]))continue;
+    // MOL and PyMOL may repeat unlabelled names in the same residue.
+    const k=scene.small&&!alternates.has(a[7])?index:JSON.stringify([a[10],a[12],a[4],a[5],a[6],a[7]]);
+    const prev=scene.atoms[uniq.get(k)];
+    if(!prev || (prev[8] && (!a[8] || a[8]==='A')))uniq.set(k,index);
   }
   if(!uniq.size)throw Error('No atoms left. Enable water, hydrogen or ligands under Structure.');
-  const result=[];
-  for(const a of uniq.values()){
+  const result=[],indices=scene.small?new Map():null;
+  for(const index of uniq.values()){
+    const a=scene.atoms[index];
     const ch=(objects.size>1?a[10]+'/':'')+(a[4]||a[12]||'–');
     const key=JSON.stringify([a[10],a[12],a[4],a[5],a[6]]);
     if(!residues.has(key))residues.set(key,residues.size);
     chains.add(ch);
+    if(scene.small)indices.set(index,result.length);
     result.push({xyz:a.slice(0,3),radius:radii.get(a[3])||1.7,element:a[3],
       ch,atomName:a[7],resName:a[6],ss:a[13],polymer:JSON.stringify([a[10],a[12],a[4]]),
       res:residues.get(key),resi:a[5],colour:a[11],isHet:a[9]});
   }
-  return centreModel(result,[...chains],residues.size);
+  const model=centreModel(result,[...chains],residues.size);
+  return scene.small?moleculeModel(model,scene,indices,opts):model;
 }
 function centreModel(result,chains,residues){
   const lo=[Infinity,Infinity,Infinity], hi=lo.map(v=>-v);
@@ -80,7 +105,7 @@ const hex=values=>'#'+values.map(v=>Math.round(v*255).toString(16).padStart(2,'0
 function rgb(hex){return [1,3,5].map(k=>parseInt(hex.slice(k,k+2),16)/255);}
 // Four RGBA texels per atom. No limits on residue numbering or chain letters.
 function atomData(model,opt){
-  const texels=new Float32Array(4096*Math.ceil((model.atoms.length+1)/256));
+  const texels=new Float32Array(4096*Math.ceil((model.atoms.length+(model.rods?.length||0)+1)/256));
   const chains=new Map(model.chains.map((c,i)=>[c,i]));
   // Composition of the original print in normalized sequence coordinates.
   const bands=[[.011,0],[.042,1],[.100,2],[.153,1],[.166,0],[.237,1],
@@ -90,7 +115,10 @@ function atomData(model,opt){
     const [x,y,z]=a.xyz, t=a.res/Math.max(1,model.residues);
     let col=bands.find(stop=>t<stop[0])[1];
     let base=null;
-    if(opt.mode==='reference'){
+    if(model.elementPalette){
+      col=a.element==='C'?2:a.element==='O'?1:0;
+      base=rgb(cpkPalette[cpkIndex(a.element)]);
+    }else if(opt.mode==='reference'){
       col=a.slot;
     }else if(opt.mode==='chains'){
       const j=chains.get(a.ch);col=j%3;
@@ -101,17 +129,25 @@ function atomData(model,opt){
       col=u<-.34?1:u>.38?2:0;
     }else if(opt.mode==='element'){
       col=a.element==='C'?0:a.element==='O'?1:2;
+      if(model.small){
+        col=2-col;
+        if(/^[HD]$/.test(a.element))base=[.96,.927,.838];
+      }
     }else if(opt.mode==='pymol' && a.colour){
       const value=hex(a.colour.map(v=>v/255));
       base=rgb(opt.remap?.[value]||value);
       col=0;
     }else if(opt.mode==='mono'){col=0;}
-    const lum=.078*(random2(a.res+121)-.5)+.058*(random2(i+35)-.5)-
+    const lum=model.small?-.025+.085*(random2(i+35)-.5):
+      .078*(random2(a.res+121)-.5)+.058*(random2(i+35)-.5)-
       (a.element==='O'?.117:a.element==='N'?.064:a.element==='C'?0:.149);
     const seed=random2(i+812);
-    const group=base ? 3+Math.round(base[0]*255)*65536+Math.round(base[1]*255)*256+Math.round(base[2]*255) : col;
+    const group=model.elementPalette?cpkIndex(a.element):
+      base ? 3+Math.round(base[0]*255)*65536+Math.round(base[1]*255)*256+Math.round(base[2]*255) : col;
     texels.set([x,y,z,a.radius, col,a.res,lum,seed, ...(base||[-1,-1,-1]),group,
       random2(i,28),random2(i,72),random2(i,15),random2(i,33)],(i+1)*16);
   });
+  // Bond cylinders follow the atom rows, sharing the depth and ID buffers.
+  model.rods?.forEach(({a,b,r},i)=>texels.set([...a,r,...b],(model.atoms.length+i+1)*16));
   return texels;
 }

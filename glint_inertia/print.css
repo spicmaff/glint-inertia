@@ -148,6 +148,15 @@ aside .body{gap:12px}
  #sources #sourceLabel{display:block;font-size:11px;margin:0 4px 0 0}
 }
 
+#moleculeOptions{display:grid;gap:8px;border-bottom:1px solid var(--border);padding-bottom:10px}
+#moleculeOptions small{color:#53564f;font-size:11px}
+#elementKey{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;font-weight:600}
+#elementKey span{display:inline-flex;gap:5px;align-items:center}
+#elementKey span::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--atom);box-shadow:inset 0 0 0 1px #23272038}
+aside.byElement .row:has(#mode),aside.byElement .row:has(#ligands),aside.byElement .row:has(#preset),
+aside.byElement .row:has(#autoFade),aside.byElement #transitions,aside.byElement #metalOptions,
+aside.byElement.ribbon #palette,aside.byElement #palette label:nth-child(-n+3){display:none}
+aside.byElement #palette{grid-template-columns:repeat(3,1fr)}
 #ribbonOptions{display:grid;gap:7px}
 #ribbonNote{font-size:12px;color:#53564f}
 #ribbonOptions .row{justify-content:space-between}

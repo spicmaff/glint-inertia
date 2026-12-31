@@ -3,13 +3,13 @@
 </p>
 
 <p align="center">
-  <strong>Turn a PyMOL selection or a PDB file into an animated print.</strong><br>
+  <strong>Turn a PyMOL selection, PDB, MOL or SDF file into an animated print.</strong><br>
   Set the colours, ink and motion. Save a transparent PNG or a looping GIF.
 </p>
 
 <p align="center">
-  <a href="https://github.com/spicmaff/glint-inertia/raw/refs/heads/main/downloads/glint-inertia.zip"><img src="docs/plugin.svg" width="37%" alt="Download the PyMOL plugin (ZIP)"></a>
-  <a href="https://github.com/spicmaff/glint-inertia/raw/refs/heads/main/downloads/Glint-Inertia.html"><img src="docs/demo.svg" width="37%" alt="Download the offline GFP demo (HTML)"></a>
+  <a href="downloads/glint-inertia.zip?raw=true"><img src="docs/plugin.svg" width="37%" alt="Download the PyMOL plugin (ZIP)"></a>
+  <a href="downloads/Glint-Inertia.html?raw=true"><img src="docs/demo.svg" width="37%" alt="Download the offline GFP demo (HTML)"></a>
   <a href="README.ru.md"><img src="docs/ru.svg" width="21%" alt="Русская инструкция"></a>
 </p>
 
@@ -53,15 +53,39 @@ https://github.com/user-attachments/assets/6e6e16ef-a401-4500-ac7c-bd51f69643b5
 ## Quick start
 
 **Try GFP in your browser**<br>
-Save the [standalone HTML](https://github.com/spicmaff/glint-inertia/raw/refs/heads/main/downloads/Glint-Inertia.html) and open it locally. Press **Space** to rotate GFP. Use **Open PDB** to load your own file. For mmCIF, open the structure in PyMOL first.
+Save the [standalone HTML](downloads/Glint-Inertia.html?raw=true) and open it locally. Press **Space** to rotate GFP. Use **Open file** to load your own file. For mmCIF, open the structure in PyMOL first.
 
 **Install in PyMOL**
 
-1. Download the [plugin ZIP](https://github.com/spicmaff/glint-inertia/raw/refs/heads/main/downloads/glint-inertia.zip) and keep it zipped.
+1. Download the [plugin ZIP](downloads/glint-inertia.zip?raw=true) and keep it zipped.
 2. In PyMOL, choose **Plugin → Plugin Manager → Install new plugin → Choose file**. Select the ZIP. Restart PyMOL if the menu entry is missing.
 3. Load a structure and set the view. Choose **Plugin → Glint Inertia** and select an object or enter a selection such as `chain A`. The studio opens in your browser.
 
 Both routes run locally in a **WebGL 2** browser. The plugin requires PyMOL with Python 3 and the Qt interface.
+
+## Small molecules
+
+[**Compare eight views**](downloads/Glint-Balance.html) · [Watch caffeine rotate](examples/molecules/caffeine-balance-h.mp4) · [All six clips](examples/molecules/README.md)
+
+Save **Glint-Balance.html** with **Download raw file** and open it locally in a WebGL 2 browser. It opens on caffeine with explicit hydrogens in **Balance**. The first row shows ball and stick, the second shows space filling. **Style**, **Balance** and **CPK** switch all eight views without changing the angle. Drag any model horizontally or press **Rotate** for an eight-second orbit.
+
+**Studio** returns to the editor with the selected molecule, palette mode and angle. **Compare 8 views** also works with imported small molecules. The grid uses the default print settings and the Tide preset for Ribbon. Its labels follow the browser language (English or Russian).
+
+[![Caffeine in the original, Balance and CPK palettes](examples/molecules/caffeine-palettes.jpg)](downloads/Glint-Balance.html)
+
+[![Caffeine in Glint, benzene in Riso, aspirin in Raster and adamantane in Ribbon](docs/molecules.jpg)](downloads/Glint-Molecules.html)
+
+Download [Glint-Molecules.html](downloads/Glint-Molecules.html) with **Download raw file** and open it locally. It starts with caffeine. The same 16 examples are under **Small molecules** in the plugin and both full studios. The arrows cycle within the selected collection.
+
+- **Model** switches between **Ball and stick** and **Space filling**. Glint, Riso and Raster share a depth buffer for atoms and bonds. **04 Ribbon** draws the molecular geometry as voxels with the current Ribbon palette. The fourth print above uses **Прилив / Tide**.
+- **Hydrogen → Auto** shows explicit H and D for up to 12 input atoms. **Show** and **Hide** override this independently of the protein filters. The formula describes the whole example. Counts describe the visible model.
+- **Element groups** starts with teal carbon, coral oxygen, pale hydrogen and sand for the remaining elements. These are artistic palettes. Riso and Raster translate them into print inks. In Ribbon, **Accents** changes the non-carbon palette.
+- **Atom colours → Balance** gives each finish its own palette. Carbon stays darker than nitrogen, oxygen uses a warm accent and hydrogen stays pale. In the paired view, the left half of each swatch shows Riso and the right half shows Raster.
+- **Atom colours → CPK** keeps the elements recognisable across all four finishes. The key follows the visible atoms. This stylised palette covers C, H/D, N, O, S, P, Cl, F, Br, I, B, Si and Fe. Other elements share a mauve fallback. **Style** restores the original colours without changing the camera.
+- **Open file** accepts MOL and the first record of SDF in **V2000** format. Coordinates are used as supplied, including flat 2D layouts. Single, double and triple bonds use one, two or three cylinders. Aromatic type 4 adds a broken line. Charges and stereochemical annotations are not drawn.
+- A single residue of 2–256 atoms without a protein backbone can also come from PyMOL or PDB. The studio uses the PyMOL bond table or PDB **CONECT** records. With neither, it marks estimated single bonds based on distance. Use a bond table to preserve multiple bonds.
+
+[Gallery structures and generation notes](examples/molecules/README.md)
 
 ## 04 Ribbon
 
@@ -69,7 +93,7 @@ Open **Appearance → 04 Ribbon → Style** in the plugin or either offline stud
 
 Use **Ligands & ions** to select **Copper**, **Jade** or **Hide**. Hidden ligands and ions stay hidden across palette changes. The six ribbon swatches run from shadows to highlights. **Ligand colours** and **Background** are independent. Manual edits show **Custom**. Select **Default** or **Reset colours** to restore the original Ribbon colours. Save the choice with **Save style**, or export the active view as PNG or GIF.
 
-The 28 gallery models use fixed secondary structure ranges in `glint_inertia/ribbon.json`. These index the displayed Cα traces, starting at zero. GFP uses the 1EMA sheet and helix records. Other gallery ranges were estimated from backbone geometry. Imports use PyMOL secondary structure or PDB HELIX/SHEET records, with a geometric approximation for unannotated chains. Include Cα atoms in the selection. Ribbon omits water and hydrogen. Ligands are schematic. Heme is a flat ring around iron, and small side groups may be omitted. Use PyMOL for bond-level inspection.
+The 28 protein gallery models use fixed secondary structure ranges in `glint_inertia/ribbon.json`. These index the displayed Cα traces, starting at zero. GFP uses the 1EMA sheet and helix records. Other gallery ranges were estimated from backbone geometry. Imports use PyMOL secondary structure or PDB HELIX/SHEET records, with a geometric approximation for unannotated chains. Include Cα atoms in the selection. Protein Ribbon omits water and hydrogen. Ligands are schematic. Heme is a flat ring around iron, and small side groups may be omitted. Use PyMOL for bond-level inspection.
 
 ## Riso and Raster
 
@@ -77,7 +101,7 @@ The 28 gallery models use fixed secondary structure ranges in `glint_inertia/rib
 
 The plugin, the [standalone studio](downloads/Glint-Inertia.html) and the [comparison shortcut](downloads/Glint-360.html) use the same editor. The first two open in **Glint**. The comparison starts with **Riso + Raster**. Use **Download raw file** on GitHub and open the saved HTML in a WebGL 2 browser.
 
-Choose the current structure or one of [28 gallery entries](examples/orbit/README.md) at the top. Arrow buttons step through the examples. **Open PDB** keeps the original scene available in the list. The PyMOL menu also offers **Gallery · 28 proteins** without a selection.
+Choose the current structure or one of [28 proteins](examples/orbit/README.md) or [16 small molecules](examples/molecules/README.md) at the top. Arrow buttons step through the examples. **Open file** keeps the original scene available in the list. The PyMOL menu also offers **Gallery · proteins and small molecules** without a selection.
 
 | Control | Effect |
 | --- | --- |
@@ -89,7 +113,7 @@ Choose the current structure or one of [28 gallery entries](examples/orbit/READM
 | **Highlights** in Raster | **Paper** shrinks dots, **Matte** removes the glint and **Gloss** adds a reflection. |
 | **Save style / Load style** | One JSON stores all four palettes. Earlier styles retain their original finishes. **Reset colours** affects only the selected finish. **Reset all** restores all three. Export uses the selected finish, including in comparison view. |
 
-For an exact atlas view, select a gallery entry before choosing a style. Styles based on gallery groups use sequence bands on PDB and PyMOL imports. All 36 atlas styles and six Ribbon presets are also available in compact scenes with the gallery omitted.
+For an exact atlas view, select a gallery entry before choosing a style. Styles based on gallery groups use sequence bands on protein imports and element groups on small molecules. All 36 atlas styles and six Ribbon presets are also available in compact scenes with the gallery omitted.
 
 **Use gallery settings** restores the selected palette and size-dependent print settings. **ML lighting** runs locally in Riso and Raster. It adjusts brightness from a 48 × 48 depth and coverage map. The renderer controls pigment, dots and motion. [Model, training and validation](training/README.md)
 
@@ -116,7 +140,7 @@ Inertia responds to **acceleration**. A steady orbit produces no new impulses. T
 - **Print** adjusts atom radius, contour weight, fine lines, relief, contrast and pigment crossover. Set **Pigment** to zero in single-pigment mode for a uniform hue.
 - **Pixel & squares** sets cell size, pixelation, density and square size. The shader checks atom identity before sampling a cell so colours stay within each atom.
 - **Inertia** controls response, grid delay, compression, pigment and line delays, and loop duration from 4 to 18 seconds.
-- **Structure** filters water, hydrogen, ligands and ions. Water and hydrogen start hidden unless this would hide the entire selection. The ligand filter retains common modified residues including CRO and MSE.
+- For proteins, **Structure** filters water, hydrogen, ligands and ions. Water and hydrogen start hidden unless this would hide the entire selection. The ligand filter retains common modified residues including CRO and MSE.
 
 </details>
 
@@ -160,11 +184,14 @@ python3 -m unittest discover -s tests -v
 node tests/core.cjs
 node tests/finishes.cjs
 node tests/ribbon.cjs
+node tests/molecules.cjs
 ```
 
 For a browser check, run `python3 tests/browser.py /path/to/chrome` after building. This opens a temporary headless profile and compares rendered pixels in WebGL 2.
 
-The build writes to `dist/`. Run `python3 build.py --publish-files` to refresh all three files in `downloads/` locally.
+For the full browser suite, install the optional Playwright Python package and run `python3 tests/browser.py --playwright /path/to/chrome`. This also checks the synchronized grid across three palettes, four finishes, both geometries and both hydrogen states.
+
+The build writes to `dist/`. Run `python3 build.py --publish-files` to refresh all five files in `downloads/` locally.
 
 </details>
 

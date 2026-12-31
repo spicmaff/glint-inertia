@@ -35,6 +35,30 @@ class BuildTests(unittest.TestCase):
             self.assertIn('glint_inertia/__init__.py', archive.namelist())
             self.assertFalse(any('__pycache__' in name for name in archive.namelist()))
 
+    def test_bond_orders(self):
+        try:
+            from pymol import cmd
+        except ImportError:
+            self.skipTest('Optional PyMOL package unavailable')
+        mol = """Acetonitrile
+  Glint
+
+  3  2  0  0  0  0  0  0  0  0999 V2000
+   -1.4690    0.0000    0.0000 C   0  0
+    0.0000    0.0000    0.0000 C   0  0
+    1.1570    0.0000    0.0000 N   0  0
+  1  2  1  0
+  2  3  3  0
+M  END
+"""
+        cmd.read_molstr(mol, 'glint_mol')
+        try:
+            result = snapshot(cmd, 'glint_mol', -1)
+            self.assertEqual(len(result['atoms']), 3)
+            self.assertEqual(result['bonds'], [[0, 1, 1], [1, 2, 3]])
+        finally:
+            cmd.delete('glint_mol')
+
     def test_pymol(self):
         try:
             from pymol import cmd

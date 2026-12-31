@@ -1,0 +1,22 @@
+<dialog id="compare" aria-label="Glint Inertia">
+ <div class="top bar">
+  <div class="bar"><span class="brand">Glint <em>Inertia</em></span><select id="substance" aria-label="Molecule" data-label-ru="Молекула"></select><span id="chemFormula" class="formula"></span></div>
+  <div class="bar">
+   <div class="seg" role="group" aria-label="Palette" data-label-ru="Палитра"><button id="nativeInk" data-ink="style" aria-pressed="false" data-ru="Стиль">Style</button><button id="balanceInk" data-ink="balance" aria-pressed="true" data-ru="Баланс">Balance</button><button id="cpkInk" data-ink="cpk" aria-pressed="false">CPK</button></div>
+   <label class="hToggle"><input type="checkbox" id="explicitH" checked aria-label="Hydrogen" data-label-ru="Водороды"><span data-ru="Водороды">Hydrogen</span></label>
+   <button id="editOne" data-ru="Студия">Studio</button>
+  </div>
+ </div>
+ <div class="sheet">
+  <div class="rowtitle"><span id="geometry0" data-ru="Шаростержневая модель">Ball and stick</span> <div class="key" id="key0"></div></div>
+  <div class="grid" id="grid0"></div>
+  <div class="rowtitle"><span id="geometry1" data-ru="Пространственная модель">Space filling</span> <div class="key" id="key1"></div></div>
+  <div class="grid" id="grid1"></div>
+  <div class="playbar">
+   <button class="primary" id="goOrbit" data-ru="Вращать">Rotate</button>
+   <input type="range" min="0" max="360" step=".1" value="0" aria-label="Rotation angle" data-label-ru="Угол поворота всех моделей" id="orbitAngle">
+   <output id="orbitDegrees" for="orbitAngle">0°</output>
+   <button id="originAngle" data-ru="Сброс">Reset</button>
+  </div>
+ </div>
+</dialog>

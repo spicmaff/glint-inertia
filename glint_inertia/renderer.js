@@ -106,7 +106,7 @@ class Renderer{
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D,this.variants.get(o.press));
     }
-    const scale=.417*side*p.zoom/extent;
+    const scale=(this.model.small?.445:.417)*side*p.zoom/extent;
     const rot=orientation(p.view,p.yaw,p.pitch);
     // A zero mix keeps the original print path.
     const press=activePress(o);
@@ -116,13 +116,19 @@ class Renderer{
       gl.uniform1i(u.atoms,0);gl.uniformMatrix3fv(u.view,false,rot);
       gl.uniform2f(u.windowSize,w,h);gl.uniform2f(u.shift,side*p.x,side*p.y);
       gl.uniform1f(u.span,extent+3);gl.uniform1f(u.scale,scale);gl.uniform1f(u.radius,o.radius);
+      gl.uniform1i(u.atomCount,this.model.atoms.length);
       if(pass===this.depth){
         gl.bindFramebuffer(gl.FRAMEBUFFER,this.fb);
         gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0);
         gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-        gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,this.model.atoms.length);
+        gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,this.model.atoms.length+(this.model.rods?.length||0));
       }else{
         gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.disable(gl.DEPTH_TEST);
+        gl.uniform1i(u.small,this.model.small||false);
+        const balance=this.model.elementPalette==='balance';
+        gl.uniform1i(u.byElement,!!this.model.elementPalette);
+        gl.uniform1i(u.balance,balance);
+        if(balance)gl.uniform3fv(u['dyes[0]'],balancePalettes[o.press].flatMap(rgb));
         gl.uniform1i(u.press,press);
         gl.uniform1f(u.pressMix,o.pressMix);
         gl.uniform1f(u.pressDots,o.pressDots);

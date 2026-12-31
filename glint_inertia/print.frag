@@ -4,6 +4,8 @@ precision highp int;
 uniform highp sampler2D atoms,ids,depthMap;
 uniform mat3 view;
 uniform vec2 windowSize,shift;
+uniform bool small,byElement,balance;
+uniform vec3 dyes[15];
 uniform float span,scale,radius,angle,bgAlpha;
 uniform vec4 gridLag,inkLag,fineLag,etchLag;
 uniform highp sampler2D lightMap;
@@ -48,12 +50,16 @@ vec3 pigment(int k){return k==0?sand:k==1?coral:teal;}
 vec3 tone(vec3 c,float l){
   vec3 dark=c*shadeTint;
   vec3 light=mix(c,cream,.61)+warmth;
+  if(balance){
+    dark=c*shadeTint*vec3(.81,1.,1.16)+vec3(.012,.009,.038);
+    light=mix(c,cream,.42)+warmth*.20;
+  }
   return mix(mix(dark,c,sat(l*2.)),light,sat(2.*l-1.));
 }
 mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}
 vec2 inertia(vec4 v,vec3 p){
   // Tangential angular acceleration plus acceleration of the screen translation.
-  vec2 orbit=vec2(p.z,-p.z)/sqrt(p.z*p.z+vec2(81.));
+  vec2 orbit=vec2(p.z,-p.z)/sqrt(p.z*p.z+vec2(small?1.:81.));
   return clamp(orbit*v.xy+v.zw,-1.,1.);
 }
 float box(vec2 p,float r,float w,float aa){
@@ -67,7 +73,7 @@ float cells(vec2 p,float d){
 }
 // Poster inks share Glint's lit surface. Only the ink deposition changes.
 // 0 keeps the original print path intact. 1 uses two inks, 2 uses a key plate.
-uniform int press;
+uniform int press,atomCount;
 uniform int rasterLight; // 0 is Hybrid gloss, 1 matte, 2 screened light
 uniform float pressMix,pressDots,pressInk;
 float grainAt(vec2 p){
@@ -94,7 +100,7 @@ float circleMask(vec2 px){
 vec3 substrate(vec2 px){
   return press==1?risoSheet:mix(rasterSheet,disc,circleMask(px));
 }
-vec3 deposit(vec3 shaded,vec2 px,vec3 p,float R,float lum,float occlusion,float lift){
+vec3 deposit(vec3 shaded,vec2 px,vec3 p,float R,float lum,float occlusion,float lift,int element){
   vec3 c=clamp(shaded,0.,1.);
   float light=dot(c,vec3(.279,.606,.115));
   float u=min(windowSize.x,windowSize.y)/1350.;
@@ -118,6 +124,20 @@ vec3 deposit(vec3 shaded,vec2 px,vec3 p,float R,float lum,float occlusion,float 
     coloured=sheet*mix(vec3(1.),risoA,mixB)*mix(vec3(1.),risoB,mixR);
     coloured+=g*(.05+.154*max(blue,rose));
     screen=c+screenA*(blue-b)+screenB*(rose-h)+g*.115;
+    if(balance&&element>0){
+      // Keep the pale cyan reserved for N clear of the indigo carbon ink.
+      vec3 overprint=mix(c,coloured,element==1?.38:element==4?.41:.095);
+      if(element==1)overprint=mix(overprint,risoA,.14);
+      if(element==4)overprint=mix(overprint,risoB,.14);
+      coloured=overprint+screenA*(blue-b)*.90+screenB*(rose-h)*.95+g*.19;
+    }else if(element>0){
+      // Print the colour separations on a plate tinted by the atom.
+      vec3 textureInk=screenA*(blue-b)+screenB*(rose-h);
+      vec3 plate=mix(c,coloured,element==1?.38:.31);
+      if(element==3)plate=mix(plate,risoA,.30);
+      if(element==4)plate=mix(plate,risoB,.30);
+      coloured=plate+textureInk*.95+g*.162;
+    }
   }else{
     // Fewer dots per sphere on large assemblies would hide the original contacts.
     float pitch=max(2.4,min(15.2*u,max(3.,1.055*scale)))*pressDots;
@@ -125,12 +145,34 @@ vec3 deposit(vec3 shaded,vec2 px,vec3 p,float R,float lum,float occlusion,float 
     // Expose the stock by taking ink out of the key plate BEFORE screening.
     // The dot centres, paper colour and the contact lines stay in place.
     if(rasterLight==2)load*=1.-.72*lift;
-    float dots=ruling(px-.12*R*flowF+.7*g*u,load,pitch,.785398);
+    float angleInk=.785398;
+    if(element>0){
+      // N and O differ in both screen angle and spacing. Keep the white
+      // hydrogen plate light, even where it crosses the yellow sheet.
+      angleInk=element==3?.0:element==4?.785398:.392699;
+      pitch*=element==3?.84:element==4?1.12:1.;
+      load=clamp(.17+.52*load-.09*lum,.035,.66);
+      if(element==2)load*=.44;
+      if(balance){
+        if(element==1)load=clamp(.65+.54*(.50-lum)+.10*occlusion-.18*lift,.35,.84);
+        else if(element==3||element==4)load*=.72;
+      }
+    }
+    float dots=ruling(px-.12*R*flowF+.7*g*u,load,pitch,angleInk);
     float cover=mix(load,dots,.87);
     vec3 paperInk=substrate(px);
     vec3 pale=mix(paperInk,litPaper,.86*S(.60,.82,light));
     coloured=mix(pale,keyInk,cover)+g*.077;
     screen=mix(mix(c,cream,.15*load),ink,.68*dots)+g*.062;
+    if(balance&&element>0){
+      // Cut through carbon to the paper disc. The two spot inks have
+      // different screen angles and keep their colour over both stocks.
+      vec3 plate=element==1?mix(c,paperInk,.83):mix(c,litPaper,.045);
+      coloured=mix(plate,mix(keyInk,c,element==1?.05:.16),cover)+g*.074;
+    }else if(element>0){
+      vec3 plate=mix(c,litPaper,element==1?.36:.065);
+      coloured=mix(plate,mix(keyInk,c,.17),cover)+g*.074;
+    }
   }
   return mix(shaded,clamp(mix(screen,coloured,pressInk),0.,1.),pressMix);
 }
@@ -139,7 +181,7 @@ void main(){
   vec2 px=gl_FragCoord.xy;
   int id=at(px);
   float unit=min(windowSize.x,windowSize.y)/448.;
-  float thick=line*max(.77*unit,.120*scale);
+  float thick=line*max(.77*unit,(small?.026:.120)*scale);
   if(id<=0){
     float cover=0.;
     if(line>0.){
@@ -162,6 +204,25 @@ void main(){
     outColor=vec4(mix(page,ink,cover),mix(bgAlpha,1.,cover));
     return;
   }
+  if(id>atomCount){
+    vec4 rod=atom(id,0);
+    vec3 a=view*rod.xyz,b=view*atom(id,1).xyz;
+    vec3 point=vec3((px-windowSize*.5-shift)/scale,zAt(px));
+    vec3 axis=b-a;
+    float t=clamp(dot(point-a,axis)/dot(axis,axis),0.,1.);
+    vec3 n=normalize(point-mix(a,b,t));
+    float l=sat(.49+.36*dot(n,vec3(-.44,.55,.71))+.12*n.z);
+    float ridge=S(.74,.97,dot(n,vec3(-.35,.48,.8)));
+    vec3 c=mix(ink,cream,.10+.54*l+.26*ridge);
+    if(balance)c=mix(c,dyes[0],.37);
+    if(press!=0)c=deposit(c,px,point,rod.w*scale,l,0.,ridge,0);
+    float rim=0.;
+    if(thick>0.)for(int k=0;k<8;k++){
+      if(at(px+dirs[k]*max(.65,.82*thick))!=id)rim=.86;
+    }
+    outColor=vec4(mix(c,ink,rim),1.);
+    return;
+  }
   vec4 a=atom(id,0), info=atom(id,1), custom=atom(id,2), rnd=atom(id,3);
   vec3 center=view*a.xyz;
   float r=a.w*radius, z=zAt(px), R=r*scale;
@@ -171,7 +232,9 @@ void main(){
   int col=int(info.x);
   float seed=info.w;
   vec3 base=custom.r<0.?pigment(col):custom.rgb;
-  float dep=S(-.13,.77,z/span);
+  int element=byElement?int(custom.w):0;
+  if(balance)base=dyes[element];
+  float dep=small?S(-.75,.85,z/(span-3.)):S(-.13,.77,z/span);
   float occlusion=0.,edge=0.,glaze=0.,reliefShadow=0.,lip=0.;
   float wobble=.97+.14*sin(.91*a.x+uv.y*2.+n.x)+.1*cos(1.14*a.y+n.z*3.2);
   // Depth discontinuities and changes of pigment receive the strongest ink.
@@ -189,7 +252,7 @@ void main(){
     if(j==id||j<0)continue;
     float gap=z-zAt(q);
     float jump=S(.23,1.91,abs(gap));
-    bool junction=j==0||custom.w!=atom(j,2).w;
+    bool junction=small||j==0||custom.w!=atom(j,2).w;
     bool res=info.y!=atom(j,1).y;
     float width=j==0?1.26:junction?(.57+.41*jump):res?(.22+.39*jump):(.10+.19*jump);
     float opacity=junction?.83+.17*jump:res?.23+.49*jump:.10+.27*jump;
@@ -224,7 +287,8 @@ void main(){
     vec3 aLab=col==0?lab0:col==1?lab1:lab2;
     // The accent is a small, soft highlight. A broad moving window keeps
     // only a few neighbouring surface patches active at once.
-    if(custom.r<0.)base=fromOKLab(mix(aLab,tintB.rgb,.54*t));
+    if(byElement)base=mix(base,cream,(balance?.085:.12)*t);
+    else if(custom.r<0.)base=fromOKLab(mix(aLab,tintB.rgb,.54*t));
     else base=mix(base,fadeOverride[col]?fromOKLab(tintB.rgb):mix(base,cream,.36),.54*t);
     vec2 uvObj=surface.xy/span;
     float arcLight=cos(dot(uvObj,vec2(8.7,10.4))+.92*sin(uvObj.x*5.+angle)+1.15*sin(2.*angle)-.76);
@@ -269,6 +333,12 @@ void main(){
   }
   lum=sat(.5+(lum-.5)*contrast);
   if(printed)lum=.5+.79*(lum-.5);
+  if(balance){
+    // Leave room for the light to travel across the surface. The light
+    // nitrogen plate must stay distinct from carbon on the far side.
+    float slope=element==3?.62:element==2?.59:.84;
+    lum=mix(element==1?.38:.56,lum,slope);
+  }else if(byElement)lum=clamp(lum,.18,.72);
   vec3 color=tone(base,lum);
   vec2 dye=uv-inertia(inkLag,center+n*r)*.245;
   vec2 trace=uv-inertia(fineLag,center+n*r)*.298;
@@ -283,7 +353,12 @@ void main(){
   if(!printed){
     float dyeEdge=S(-.074,.074,boundary)*flow*(.14+.72*S(.35,.9,rnd.y));
     vec3 secondary=custom.r<0.?pigment((col+(rnd.w>.5?1:2))%3):mix(base,cream,.45);
-    if(fadeOverride[col])secondary=col==0?fade0:col==1?fade1:fade2;
+    if(balance){
+      secondary=element==1?vec3(.245,.610,.507):element==3?vec3(.584,.55,.872):
+        element==4?vec3(1.,.51,.255):mix(base,cream,.22);
+    }
+    else if(byElement)secondary=mix(base,cream,.19);
+    else if(fadeOverride[col])secondary=col==0?fade0:col==1?fade1:fade2;
     color=mix(color,tone(secondary,lum),dyeEdge);
   }
   color=mix(color,tone(base,lum+.125),ghost*.24*S(-.08,.03,arc));
@@ -349,7 +424,7 @@ void main(){
     color=mix(color,ink,ring*min(1.,squares)*.91);
   }
   if(printed){
-    color=deposit(color,px,center+n*r,R,lum,occlusion,lift);
+    color=deposit(color,px,center+n*r,R,lum,occlusion,lift,element);
     vec3 gleam=mix(fromOKLab(tintB.rgb),glossTint,.75);
     vec3 core=mix(gleam,glossCore,S(.38,.98,accent)*.96);
     color=mix(color,core,sat(accent*1.14));
