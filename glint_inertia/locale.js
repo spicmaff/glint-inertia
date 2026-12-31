@@ -29,7 +29,7 @@ function mountLanguage(){
   }
   function apply(lang){
     language=document.documentElement.lang=lang;
-    document.title='Glint Inertia · '+tr('Molecular print studio','Студия молекулярной графики');
+    document.title='Glint Inertia · '+tr('Molecular graphics editor','Редактор молекулярной графики');
     for(const update of bindings)update();
   }
   for(const group of document.querySelectorAll('.language')){
@@ -92,9 +92,9 @@ const englishNames={
 const galleryName=name=>tr(englishNames[name]||name,name);
 
 const ruControls={
-  Print:'Печать','Pixel & squares':'Пиксели и квадраты',Inertia:'Инерция',
+  Rendering:'Отрисовка',Texture:'Текстура',Inertia:'Инерция',
   radius:'Радиус атомов',line:'Контур',ghost:'Тонкие линии',relief:'Рельеф',contrast:'Контраст',
-  flow:'Пигмент',pixel:'Размер ячейки',strength:'Пикселизация',squares:'Плотность',size:'Размер квадратов',
+  flow:'Смешение цветов',pixel:'Размер ячейки',strength:'Пикселизация',squares:'Плотность квадратов',size:'Размер квадратов',
   gain:'Отклик',grid:'Задержка сетки',strain:'Сжатие',dye:'Задержка краски',fine:'Задержка линий',period:'Цикл, с'
 };
 const ruColours={
@@ -118,17 +118,17 @@ const ruErrors={
   'WebGL 2 is unavailable. Enable graphics acceleration or try a WebGL 2 browser.':'WebGL 2 недоступен. Включите аппаратное ускорение или откройте файл в браузере с WebGL 2.',
   'Image exceeds this device’s texture limit.':'Размер изображения превышает предел текстуры на этом устройстве.',
   'GPU memory limit. Choose a smaller image.':'Недостаточно видеопамяти. Уменьшите размер изображения.',
-  'GPU readback failed. Try a smaller export.':'Не удалось получить кадр с видеокарты. Уменьшите размер изображения.',
+  'GPU readback failed. Try a smaller export.':'Не удалось сохранить кадр. Выберите меньшее разрешение.',
   'Invalid atom coordinates in the PDB file.':'В файле PDB неверные координаты атомов.',
   'Over 200,000 atoms. Send a smaller selection from PyMOL.':'Более 200 000 атомов. Выберите меньший фрагмент в PyMOL.',
   'No PDB atoms found. For mmCIF use the PyMOL plugin.':'В PDB не найдены атомы. Для mmCIF используйте плагин PyMOL.',
   'No atoms left. Enable water, hydrogen or ligands under Structure.':'Все атомы скрыты. В разделе «Структура» включите воду, водород или лиганды.',
-  'Use PyMOL to select part of this file first.':'Сначала выделите нужную часть структуры в PyMOL.',
-  'Style file too big.':'Файл стиля слишком большой.',
-  'Expected a Glint style.':'Нужен файл стиля Glint в формате JSON.',
+  'File exceeds 50 MB. Select a smaller part of the structure in PyMOL.':'Файл больше 50 МБ. Выделите в PyMOL нужную часть структуры.',
+  'Preset file exceeds 1 MB.':'Файл пресета больше 1 МБ.',
+  'Choose a Glint preset in JSON format.':'Выберите пресет Glint в формате JSON.',
   'Invalid atom count.':'Неверное число атомов.',
   'Invalid coordinates.':'Неверные координаты.',
-  'Graphics context lost. Reopen this file to restore the studio.':'Потеряно соединение с WebGL. Заново откройте файл студии.',
+  'Graphics context lost. Reopen this file to restore the studio.':'WebGL перестал отвечать. Заново откройте HTML-файл.',
   'Open a structure first.':'Сначала откройте структуру.',
   'PNG encoding failed.':'Не удалось сохранить PNG.'
 };

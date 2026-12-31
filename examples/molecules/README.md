@@ -5,25 +5,29 @@
   <a href="README.ru.md" title="Переключить на русский"><img src="../../docs/ui/language-en.svg" width="170" alt="Русский"></a>
 </p>
 
-[Open the offline studio](../../downloads/Glint-Molecules.html) using **Download raw file**. The first example is caffeine. Select a molecule by name or use the arrows to step through the list.
+[Glint-Molecules.html](../../downloads/Glint-Molecules.html?raw=true) contains 16 molecules and opens on caffeine. Select a molecule by name or use the arrows to step through the list.
 
-## Synchronized views
+## Caffeine in motion
 
-[Glint-Balance.html](../../downloads/Glint-Balance.html) opens directly on the eight-view comparison. The four columns are Glint, Riso, Raster and Ribbon. **Style** uses each finish's original colours. **Balance** assigns element colours separately for each finish. **CPK** starts with a common element palette. Each of the 16 molecules supports both ball-and-stick and space-filling views.
+[Glint-Balance.html](../../downloads/Glint-Balance.html?raw=true) shows one molecule in all four renderers. The ball-and-stick models in the top row rotate in sync with the space-filling models below.
 
-[![Three palette modes applied to caffeine](caffeine-palettes.jpg)](../../downloads/Glint-Balance.html)
+**Original** keeps each renderer’s inks. **Balance** picks distinct element colours from each renderer’s palette. **CPK** uses the same base colours across all four.
 
-Each H.264 example shows one full turn in eight seconds at 30 fps. The hydrogen switch changes the atoms shown, keeping the molecular formula and the 3D source intact.
+[![Caffeine in three palettes](caffeine-palettes.jpg)](../../downloads/Glint-Balance.html?raw=true)
+
+Each clip shows caffeine making one full turn in eight seconds (H.264, 30 fps). Hiding hydrogen leaves the formula and coordinates unchanged.
 
 | Palette | Hydrogen shown | Hydrogen hidden |
 | --- | --- | --- |
-| Style | [MP4](caffeine-style-h.mp4) | [MP4](caffeine-style.mp4) |
+| Original | [MP4](caffeine-style-h.mp4) | [MP4](caffeine-style.mp4) |
 | Balance | [MP4](caffeine-balance-h.mp4) | [MP4](caffeine-balance.mp4) |
 | CPK | [MP4](caffeine-cpk-h.mp4) | [MP4](caffeine-cpk.mp4) |
 
 ## Coordinates and bonds
 
-The [gallery](../../glint_inertia/molecules.json) stores neutral structures. Each atom row contains X, Y, Z in ångströms and an uppercase element symbol. Each bond row contains two zero-based atom indices and a bond order. The gallery uses explicit hydrogens and Kekulé forms for aromatic rings. The displayed coordinates are illustrative conformers, not experimental measurements. The ring form of glucose is β-D-glucopyranose.
+[molecules.json](../../glint_inertia/molecules.json) stores neutral structures with explicit hydrogens. Each atom row contains XYZ coordinates in ångströms and an uppercase element symbol. Each bond row contains two zero-based atom indices and a bond order.
+
+The coordinates are calculated for illustration and may differ from experimental measurements. Aromatic rings use Kekulé forms. Glucose appears as β-D-glucopyranose.
 
 | Molecule | Formula | Atoms including H | SMILES |
 | --- | --- | ---: | --- |
@@ -44,6 +48,8 @@ The [gallery](../../glint_inertia/molecules.json) stores neutral structures. Eac
 | β-D-Glucose | C6H12O6 | 24 | `OC[C@H]1O[C@@H](O)[C@H](O)[C@@H](O)[C@@H]1O` |
 | Adamantane | C10H16 | 26 | `C1C2CC3CC1CC(C2)C3` |
 
-## Regeneration
+## Regenerating the coordinates
 
-The checked-in gallery is sufficient for the normal build. To regenerate it, run `python3 examples/molecules/generate.py` with NumPy and RDKit (generated with RDKit 2026.09.3). The script embeds 12 conformers per molecule with ETKDGv3, minimizes them with MMFF94 and takes the lowest-energy converged result. A rigid rotation reduces overlaps in the initial projection. The script does not add either dependency to the studio or PyMOL plugin.
+Run `python3 examples/molecules/generate.py` from the repository root with NumPy and RDKit installed. The current gallery was generated with RDKit 2026.09.3. The editor, plugin and standard build all use the existing file.
+
+The script generates 12 conformers per molecule with ETKDGv3 and minimises their energies with MMFF94. It selects the lowest-energy conformer among those that converged, then rotates it to reduce atom overlap in the initial view.
