@@ -557,7 +557,7 @@ function parsePDB(text,name){
       field(16,17),Number(rec==='HETATM'),'',null,field(72,76)]);
     if(atoms.length>LIMIT)throw Error('Over 200,000 atoms. Send a smaller selection from PyMOL.');
   }
-  if(!atoms.length)throw Error('No PDB atoms found. For mmCIF use the PyMOL plugin.');
+  if(!atoms.length)throw Error('No PDB atoms found.');
   for(const a of atoms){
     if(a[7]!=='CA')continue;
     const pos=parseInt(a[5],10);
