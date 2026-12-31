@@ -335,6 +335,20 @@ def check_languages(chrome):
         if(quantity(n,'atom','atoms',['атом','атома','атомов'])!==n+' '+word)throw Error('Count '+n);
       }
     }""")
+    page.set_viewport_size({'width': 768, 'height': 980})
+    page.evaluate("""() => {
+      const meta=$('meta'), bounds=meta.getBoundingClientRect();
+      if(bounds.height>parseFloat(getComputedStyle(meta).lineHeight)+1 ||
+         bounds.right>$('stage').getBoundingClientRect().right)
+        throw Error('Caffeine formula and counts should fit on one line');
+    }""")
+    page.set_viewport_size({'width': 667, 'height': 320})
+    page.locator('#save').scroll_into_view_if_needed()
+    page.evaluate("""() => {
+      const rect=$('save').getBoundingClientRect();
+      if(document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2)!==$('save'))
+        throw Error('Landscape stage covers style controls');
+    }""")
     # Some browsers disable localStorage for file URLs.
     saved = page.evaluate("() => {try{return localStorage.getItem(languageKey)}catch{return null}}")
     if saved:
