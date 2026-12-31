@@ -291,12 +291,81 @@ PAGES = [('Glint-Inertia.html', STUDIO), ('Glint-360.html', VIEWER),
          ('Glint-Molecules.html', MOLECULES)]
 
 
+def check_languages(chrome):
+    """Translations must not touch the camera, styles, data or running animation."""
+    page = chrome.new_page(viewport={'width': 1280, 'height': 800}, locale='de-DE')
+    errors = []
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    page.goto((ROOT / 'dist' / 'Glint-Inertia.html').as_uri())
+    page.evaluate(r"""() => {
+      const languageButton=code=>document.querySelector('header .language [lang="'+code+'"]');
+      function check(code){
+        if(document.documentElement.lang!==code||languageButton(code).getAttribute('aria-pressed')!=='true')
+          throw Error('Language '+code);
+        if(document.querySelectorAll('.language button[aria-pressed=true]').length!==2)
+          throw Error('Expected one active language in each picker');
+        if(document.documentElement.scrollWidth>innerWidth)throw Error('Overflow '+code);
+      }
+      check('en');
+      if(/[А-Яа-я]/.test($('protein').textContent+$('stylePreset').textContent+$('ribbonStyle').textContent))
+        throw Error('Untranslated gallery or presets');
+      pickSource('11');
+      $('fxRaster').click();
+      $('stylePreset').value='14';$('stylePreset').onchange();
+      $('angle').value='83';$('angle').oninput({target:$('angle')});
+      const original=JSON.stringify(styleData(opt)),camera=JSON.stringify(pose),source=model;
+      languageButton('ru').click();check('ru');
+      if(!$('name').textContent.includes('Кальмодулин')||$('stylePreset').selectedOptions[0].text!=='14 · Затмение'||
+         $('protein').value!=='11'||$('open').getAttribute('aria-label')!=='Открыть файл'||
+         $('keyInk').title!=='Точки'||!$('lineVal')||!$('showDisc'))throw Error('Russian controls');
+      if(original!==JSON.stringify(styleData(opt))||camera!==JSON.stringify(pose)||model!==source)
+        throw Error('Switch changed scene');
+      $('export').click();
+      $('format').value='GIF';$('format').onchange();
+      if($('render').textContent!=='Сохранить GIF'||!$('time').textContent.includes('цикл'))throw Error('Export');
+      $('download').close();
+      pickSource('mol0');start();
+      const mark=started;
+      languageButton('en').click();check('en');
+      if(!playing||started!==mark||$('name').textContent!=='Caffeine'||$('play').getAttribute('aria-label')!=='Pause')
+        throw Error('Playback changed');
+      languageButton('ru').click();pause();
+      if($('name').textContent!=='Кофеин'||!$('meta').textContent.includes('15 связей'))throw Error('Molecule caption');
+      for(const [n,word] of [[1,'атом'],[2,'атома'],[5,'атомов'],[11,'атомов'],[21,'атом']]){
+        if(quantity(n,'atom','atoms',['атом','атома','атомов'])!==n+' '+word)throw Error('Count '+n);
+      }
+    }""")
+    # Some browsers disable localStorage for file URLs.
+    saved = page.evaluate("() => {try{return localStorage.getItem(languageKey)}catch{return null}}")
+    if saved:
+        page.reload()
+        if page.locator('html').get_attribute('lang') != 'ru':
+            raise RuntimeError('Language was not restored')
+    page.add_init_script("""Object.defineProperty(window,'localStorage',{get(){throw Error('Storage disabled')}})""")
+    page.set_viewport_size({'width': 320, 'height': 700})
+    page.reload()
+    page.locator('header .language [lang=ru]').click()
+    page.evaluate("""() => {
+      if(document.documentElement.lang!=='ru'||document.documentElement.scrollWidth>innerWidth)
+        throw Error('Narrow offline layout');
+      warn(Error('Invalid MOL atom 7.'));
+      if(!$('alert').textContent.includes('атома 7'))throw Error('Russian warning');
+      document.querySelector('header .language [lang=en]').click();
+      if($('alert').textContent!=='Invalid MOL atom 7.')throw Error('English warning');
+    }""")
+    if errors:
+        raise RuntimeError(errors)
+    page.close()
+    print('Studio languages passed (source, camera, styles, playback, export, storage)', flush=True)
+
+
 def check_playwright(browser):
     """Also exercise animation frames and modal transitions in the 8-view grid."""
     from playwright.sync_api import sync_playwright
     with sync_playwright() as pw:
         chrome = pw.chromium.launch(executable_path=browser, headless=True,
                                     args=['--enable-unsafe-swiftshader', '--use-angle=swiftshader'])
+        check_languages(chrome)
         for name, test in PAGES:
             page = chrome.new_page(viewport={'width': 540, 'height': 680})
             page.goto((ROOT / 'dist' / name).as_uri())
@@ -345,11 +414,22 @@ def check_playwright(browser):
           $('balanceInk').click();
           await frame();
           const before=fingerprints();
+          if(document.documentElement.lang!=='ru'||$('substance').selectedOptions[0].text!=='Кофеин')
+            throw Error('Russian startup');
+          grid.querySelector('.language [lang=en]').click();
+          if($('substance').selectedOptions[0].text!=='Caffeine'||$('geometry0').textContent!=='Ball and stick'||
+             !$('grid1').querySelector('canvas').getAttribute('aria-label').includes('Space filling')||
+             $('explicitH').checked||$('orbitDegrees').value!=='37°'||fingerprints().some((hash,i)=>hash!==before[i]))
+            throw Error('Translation changed the comparison');
+          grid.querySelector('.language [lang=ru]').click();
           rotate(93);await frame();
           if(fingerprints().some((hash,i)=>hash===before[i]))throw Error('A panel did not turn');
           rotate(37);await frame();
           if(fingerprints().some((hash,i)=>hash!==before[i]))throw Error('Angle is not repeatable');
-          $('goOrbit').click();await frame();await frame();await frame();$('goOrbit').click();
+          $('goOrbit').click();await frame();
+          grid.querySelector('.language [lang=en]').click();
+          if($('goOrbit').textContent!=='Pause')throw Error('Comparison playback label');
+          await frame();await frame();$('goOrbit').click();
           if($('orbitAngle').value==='37')throw Error('Orbit did not advance');
           $('substance').value='mol11';
           $('substance').dispatchEvent(new Event('change'));
@@ -358,6 +438,8 @@ def check_playwright(browser):
             throw Error('Gallery selection');
           const closed=new Promise(resolve=>grid.addEventListener('close',resolve,{once:true}));
           $('editOne').click();await closed;
+          if($('name').textContent!=='Dichloromethane'||$('goCompare').textContent!=='Compare 8 views')
+            throw Error('Studio language handoff');
           if($('protein').value!=='mol11'||!model.small||opt.atomColours!=='balance'||
              Math.abs(pose.yaw*360/TAU-42)>.01||opt.smallHydrogen!=='hide')throw Error('Studio handoff');
           $('goCompare').click();await frame();

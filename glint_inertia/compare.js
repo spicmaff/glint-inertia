@@ -3,20 +3,6 @@
 function mountComparison(){
   const panel=$('compare'), select=$('substance'), angle=$('orbitAngle'), playButton=$('goOrbit');
   const buttons=panel.querySelectorAll('[data-ink]');
-  const russian=navigator.language.toLowerCase().startsWith('ru');
-  const names={
-    Caffeine:'Кофеин',Aspirin:'Аспирин',Benzene:'Бензол',Pyridine:'Пиридин',
-    Naphthalene:'Нафталин',Cyclohexane:'Циклогексан',Ethanol:'Этанол',Acetone:'Ацетон',
-    Acetonitrile:'Ацетонитрил','Acetic acid':'Уксусная кислота',DMSO:'Диметилсульфоксид',
-    Dichloromethane:'Дихлорметан',Glycine:'Глицин',Vanillin:'Ванилин',
-    'β-D-Glucose':'β-D-глюкоза',Adamantane:'Адамантан'
-  };
-  if(russian){
-    panel.lang='ru';
-    for(const node of document.querySelectorAll('[data-ru]'))node.textContent=node.dataset.ru;
-    for(const node of panel.querySelectorAll('[data-label-ru]'))node.setAttribute('aria-label',node.dataset.labelRu);
-  }
-  const rotate=playButton.textContent;
   const cfg={...defaults(),mode:'element',atomColours:'balance'};
   const tide=ribbonStyles.find(style=>style.id==='05');
   applyRibbonStyle(cfg,tide);
@@ -43,9 +29,23 @@ function mountComparison(){
   function update(){
     if(!request&&panel.open)request=requestAnimationFrame(paint);
   }
+  function updatePlayLabel(){
+    playButton.textContent=spin?tr('Pause','Пауза'):tr('Rotate','Вращать');
+  }
+  function translateComparison(){
+    updatePlayLabel();
+    for(const item of select.options){
+      if(item.value.startsWith('mol'))item.text=moleculeName(molecules[+item.value.slice(3)].name);
+    }
+    rows.forEach(({tiles},i)=>tiles.forEach(({ctx},j)=>{
+      ctx.canvas.setAttribute('aria-label',titles[j]+' · '+$('geometry'+i).textContent);
+    }));
+  }
+  translateComparison();
+  document.addEventListener('glint-language',translateComparison);
   function play(flag){
     spin=flag;mark=null;
-    playButton.textContent=flag?(russian?'Пауза':'Pause'):rotate;
+    updatePlayLabel();
     playButton.setAttribute('aria-pressed',String(flag));update();
   }
   function load(){
@@ -129,7 +129,7 @@ function mountComparison(){
     const source=$('protein').value;
     select.replaceChildren();
     if(!source.startsWith('mol'))select.add(new Option(scene.name,source));
-    molecules.forEach((m,i)=>select.add(new Option((russian&&names[m.name])||m.name,'mol'+i)));
+    molecules.forEach((m,i)=>select.add(new Option(moleculeName(m.name),'mol'+i)));
     select.value=source;
     cfg.atomColours=opt.atomColours;
     cfg.smallHydrogen=opt.smallHydrogen;

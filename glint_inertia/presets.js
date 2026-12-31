@@ -68,11 +68,18 @@ function moleculeAccent(o){
   const id=ribbonStyleId(o);
   return ribbonStyles.find(style=>style.id===id)?.ligands||'copper';
 }
+function styleOption(entry){
+  const prefix=entry.id+' · ';
+  const item=new Option(prefix+galleryName(entry.title),entry.id);
+  item.dataset.ru=prefix+entry.title;
+  return item;
+}
 function mountStylePresets(){
   const ribbon=$('ribbonStyle');
   for(const entry of ribbonStyles){
-    const label=entry===defaultRibbon?entry.title:entry.id+' · '+entry.title;
-    ribbon.append(new Option(label,entry.id));
+    const item=entry===defaultRibbon?new Option('Default',entry.id):styleOption(entry);
+    if(entry===defaultRibbon)item.dataset.ru='Исходный';
+    ribbon.append(item);
   }
   ribbon.onchange=()=>{
     const entry=ribbonStyles.find(e=>e.id===ribbon.value);
@@ -85,7 +92,7 @@ function mountStylePresets(){
     const group=document.createElement('optgroup');
     group.label=['Glint','Glint + Riso','Glint + Raster'][press];
     for(const entry of atlasStyles.filter(e=>e.settings.press===press)){
-      group.append(new Option(entry.id+' · '+entry.title,entry.id));
+      group.append(styleOption(entry));
       for(const modes of [['element','domains','mono'],['segments','domains','mono'],['reference','segments','domains','mono']]){
         const sample=defaults();
         applyPreset(sample,entry,modes);

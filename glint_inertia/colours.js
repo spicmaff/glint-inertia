@@ -144,6 +144,7 @@ function mountSwatch(group,k,title){
 }
 function mountPalette(){
   optionList($('preset'),[...Object.keys(sets),'Custom']);
+  for(const item of $('preset').options)if(ruColours[item.value])item.dataset.ru=ruColours[item.value];
   $('preset').lastElementChild.disabled=true;
   $('preset').onchange=()=>{
     keys.forEach((key,i)=>opt.palettes[opt.press][key]=sets[$('preset').value][i]);
@@ -183,6 +184,27 @@ function mountPalette(){
     $(remove).onclick=()=>{delete opt.palettes[opt.press][map][$(id).value];refreshModel();};
   }
 }
+function labelSwatch(k,name){
+  const input=$(k),label=colourName(name);
+  input.nextSibling.data=label;
+  input.title=label;
+  input.setAttribute('aria-label',label);
+  const field=$(k+'Hex');
+  if(field)field.setAttribute('aria-label',label+' HEX');
+}
+function translateSwatches(){
+  for(const [k,name] of Object.entries(paintLabels))labelSwatch(k,name);
+}
+function updateColourLabels(o){
+  $('metalOptions').querySelector('summary').textContent=model?.small?
+    tr('Accent colours','Акцентные цвета'):tr('Ligand colours','Цвета лигандов');
+  keys.forEach((k,i)=>{
+    const name=o.press===3?['Deep','Ink','Teal','Leaf','Light','Cream'][i]:
+      model?.small&&o.mode==='element'&&i<3?['Other','O','C'][i]:labels[k];
+    labelSwatch(k,name);
+  });
+  $('autoFade').textContent=fades.some(k=>o.paint[k])?tr('Restore auto','Вернуть авто'):tr('Auto','Авто');
+}
 function syncColours(){
   syncFinish();
   const o=forPress(opt);
@@ -192,11 +214,7 @@ function syncColours(){
   const ribbon=o.press===3;
   $('printInks').hidden=!o.press||ribbon;
   $('metalOptions').hidden=!ribbon||(!model?.small&&o.ligands==='hidden');
-  $('metalOptions').querySelector('summary').textContent=model?.small?'Accent colours':'Ligand colours';
-  keys.forEach((k,i)=>{
-    $(k).parentNode.lastChild.nodeValue=ribbon?['Deep','Ink','Teal','Leaf','Light','Cream'][i]:
-      model?.small&&o.mode==='element'&&i<3?['Other','O','C'][i]:labels[k];
-  });
+  updateColourLabels(o);
   const material=model?.small?moleculeAccent(o):o.ligands;
   if(ribbon)for(const k of Ribbon.metalFields(material==='jade'?'copper':'jade')){
     visible.splice(visible.indexOf(k),1);
@@ -208,7 +226,6 @@ function syncColours(){
     $(k).value=value;
     if(document.activeElement!==$(k+'Hex'))$(k+'Hex').value=value;
   }
-  $('autoFade').textContent=fades.some(k=>o.paint[k])?'Restore auto':'Auto';
   $('paperOptions').hidden=o.press!==2;
   for(const k of ['showDisc','showGrain'])$(k).checked=o[k];
   for(const k of ['disc','discHex'])$(k).disabled=!o.showDisc;

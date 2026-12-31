@@ -31,7 +31,7 @@ def studio(scene=None, gallery=True, *, molecules_only=False):
 
 def assemble(html, scene):
     """Share the offline renderer between the plugin, demo and comparison viewer."""
-    for resource in ('print.css', 'compare.css', 'compare.html', 'compare.js', 'structure.js', 'molecules.js', 'inertia.js', 'lighting.js', 'light.json',
+    for resource in ('print.css', 'compare.css', 'compare.html', 'compare.js', 'locale.js', 'structure.js', 'molecules.js', 'inertia.js', 'lighting.js', 'light.json',
                      'colours.js', 'gallery.js', 'presets.json', 'ribbon-presets.json', 'presets.js',
                      'ribbon.json', 'ribbon.js', 'ribbon-renderer.js', 'renderer.js', 'sphere.vert', 'sphere.frag', 'print.frag', 'gif.js', 'studio.js'):
         if '<!--' + resource + '-->' not in html:
