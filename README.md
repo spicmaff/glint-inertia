@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <strong>Illustrate and animate proteins and small molecules</strong>
+  <strong>A molecular illustration studio for the browser and PyMOL</strong>
 </p>
 
 <p align="center">
@@ -15,6 +15,23 @@
   <a href="docs/guide.md">Guide</a> &emsp;
   <a href="README.ru.md">Русский</a>
 </p>
+
+**Glint Inertia** turns 3D structures into prints and looping animations. Start with a protein or a small molecule, colour it by chain or element, then set the angle and pace of the turn.
+
+Watch the outlines in the close-ups. When the molecule comes to a stop, the ink and fine lines keep moving for a fraction of a second. That slight delay gives Glint its inertia.
+
+https://github.com/user-attachments/assets/6e6e16ef-a401-4500-ac7c-bd51f69643b5
+
+<p align="center">
+  <strong>Form. Colour. Depth. Motion.</strong> &nbsp;·&nbsp; 15 s<br>
+  GFP &nbsp;·&nbsp; Haemoglobin &nbsp;·&nbsp; Nucleosome &nbsp;·&nbsp; GroEL<br>
+  <a href="docs/media/Glint-Inertia.mp4?raw=true">Download 1080p · 48 fps</a> &emsp;
+  <a href="docs/media/Glint-Inertia-Web.mp4?raw=true">720p · 24 fps</a>
+</p>
+
+## Four styles, two scales
+
+Each style pairs a protein with a small molecule. **Glint** traces the contours of individual atoms. **Riso** layers two inks, **Raster** builds shadows from halftone dots, and **Ribbon** shapes the protein backbone into stepped ribbons.
 
 <p align="center">
   <a href="docs/guide.md#selected-prints"><picture>
@@ -29,14 +46,12 @@
   </picture></a>
 </p>
 
-<p align="center">
-  Open the HTML locally in a <strong>WebGL 2</strong> browser. Drag to rotate or press <kbd>Space</kbd> to play.<br>
-  Import PDB, MOL, SDF or a PyMOL selection. Export a transparent PNG or a looping GIF.
-</p>
+See [caffeine in eight synchronized views](downloads/Glint-Balance.html?raw=true). Compare ball-and-stick and space-filling models across all four styles. Switch between **Style**, **Balance** and **CPK** to see how each palette distinguishes the elements.
 
-<p align="center">
-  <a href="examples/orbit/README.md">28&nbsp;proteins</a> &emsp;
-  <a href="examples/molecules/README.md">16&nbsp;small&nbsp;molecules</a> &emsp;
-  <a href="downloads/Glint-Balance.html?raw=true">Compare&nbsp;8&nbsp;views</a> &emsp;
-  <a href="docs/guide.md#form-colour-depth-motion">Watch&nbsp;film&nbsp;(15&nbsp;s)</a>
-</p>
+## Quick start
+
+1. Download the [offline studio](downloads/Glint-Inertia.html?raw=true) and open the HTML in a **WebGL 2** browser. For a PyMOL selection, [install the plugin](docs/guide.md#quick-start).
+2. Load a PDB, MOL or SDF file, or choose from [28 proteins](examples/orbit/README.md) and [16 small molecules](examples/molecules/README.md).
+3. Drag to rotate. Choose **Turn & stop** and press <kbd>Space</kbd> to see the inertia effect. Export a transparent **PNG** or a looping **GIF**.
+
+[Studio controls](docs/guide.md#inside-the-studio) · [Gallery settings](docs/guide.md#selected-prints) · [Build and test](docs/guide.md#build-and-test)
