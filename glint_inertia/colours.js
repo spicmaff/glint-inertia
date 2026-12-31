@@ -234,7 +234,8 @@ function syncColours(){
   $('stage').style.setProperty('--caption',page[0]*.299+page[1]*.587+page[2]*.114>.54?'#302a25':'#fff9ec');
   $('chains').hidden=ribbon||model?.elementPalette||o.mode!=='chains';
   $('imports').hidden=ribbon||model?.elementPalette||o.mode!=='pymol';
-  $('chroma').value=o.overrides[$('chain').value]||o[keys[Math.max(0,$('chain').selectedIndex)%3]];
+  const slot=model?.chainOrder?.indexOf($('chain').value)??$('chain').selectedIndex;
+  $('chroma').value=o.overrides[$('chain').value]||o[keys[Math.max(0,slot)%3]];
   const orig=$('original').value;
   $('replace').value=o.remap[orig]||orig||'#000000';
 }

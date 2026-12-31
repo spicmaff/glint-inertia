@@ -118,6 +118,27 @@ def imports(page, root):
     """Offline browser regression using a tiny synthetic two-model entry."""
     cif = b"""data_4HHB
 _entry.id 4HHB
+_pdbx_struct_assembly.id 1
+_pdbx_struct_assembly.oligomeric_count 2
+_pdbx_struct_assembly_gen.assembly_id 1
+_pdbx_struct_assembly_gen.oper_expression '(1-2)'
+_pdbx_struct_assembly_gen.asym_id_list AA
+loop_
+_pdbx_struct_oper_list.id
+_pdbx_struct_oper_list.matrix[1][1]
+_pdbx_struct_oper_list.matrix[1][2]
+_pdbx_struct_oper_list.matrix[1][3]
+_pdbx_struct_oper_list.vector[1]
+_pdbx_struct_oper_list.matrix[2][1]
+_pdbx_struct_oper_list.matrix[2][2]
+_pdbx_struct_oper_list.matrix[2][3]
+_pdbx_struct_oper_list.vector[2]
+_pdbx_struct_oper_list.matrix[3][1]
+_pdbx_struct_oper_list.matrix[3][2]
+_pdbx_struct_oper_list.matrix[3][3]
+_pdbx_struct_oper_list.vector[3]
+1 1 0 0 0 0 1 0 0 0 0 1 0
+2 1 0 0 0 0 1 0 8 0 0 1 0
 loop_
 _atom_site.group_PDB
 _atom_site.type_symbol
@@ -168,8 +189,34 @@ ATOM C CA GLY AA 1 9 9 9 2
     assert requests == [endpoint + '4HHB.cif']
     assert page.get_attribute('#name a', 'href') == 'https://www.rcsb.org/structure/4HHB'
     assert page.evaluate('() => [scene.atoms.length,model.atoms.length,model.chains]') == [4, 3, ['AA']]
+    page.click('#pickParts')
+    page.select_option('#assembly', '1')
+    assert page.locator('#partsDialog').evaluate('d => d.scrollWidth === d.clientWidth')
+    assert 'Сборка 1' in page.inner_text('#assembly')
+    page.click('#clearChains')
+    assert page.locator('#applyParts').is_disabled()
+    page.click('#allChains')
+    page.click('#applyParts')
+    assert page.evaluate('() => [model.atoms.length,model.chains]') == [6, ['AA','AA-2']]
+    page.click('#pickParts')
+    page.get_by_role('button', name='Только цепь AA-2', exact=True).click()
+    page.click('#applyParts')
+    assert page.evaluate('() => [model.atoms.length,model.chains]') == [3, ['AA-2']]
     page.click('header [lang=en]')
     assert 'Model 1' in page.inner_text('#meta')
+    assert 'Assembly 1' in page.inner_text('#meta')
+    page.click('#pickParts')
+    page.select_option('#assembly', '')
+    page.keyboard.press('Escape')
+    assert page.evaluate("() => scene.selection.names.join() === 'AA-2'")
+    page.select_option('#protein','initial')
+    page.select_option('#protein','file')
+    assert page.evaluate("() => model.chains.join() === 'AA-2'")
+    page.click('#pickParts')
+    page.select_option('#assembly', '')
+    page.click('#applyParts')
+    assert page.evaluate("() => !scene.selection && model.chains.join() === 'AA'")
+    assert len(requests) == 1
     page.click('#lookup')
     page.fill('#pdbID', '1bad')
     page.click('#pdbLoad')
@@ -193,9 +240,16 @@ ATOM C CA GLY AA 1 9 9 9 2
     page.wait_for_selector('#alert')
     assert 'mmCIF' in page.inner_text('#alert') and page.input_value('#protein') == 'initial'
     assert len(requests) == 3
+    page.select_option('#protein', page.evaluate("String(collection.findIndex(p => p.id==='4HHB'))"))
+    page.click('#pickParts')
+    assert page.input_value('#pdbID') == '4HHB' and len(requests) == 3
+    page.click('#pdbLoad')
+    page.wait_for_selector('#partsDialog[open]')
+    assert len(requests) == 4 and page.locator('#assembly option').count() == 2
+    page.click('#closeParts')
     page.unroute(endpoint + '**', respond)
     page.set_viewport_size({'width': 1060, 'height': 780})
-    print('PDB ID, cancellation, local mmCIF and gzip passed')
+    print('PDB ID, local files, biological assemblies, chain selection and cancellation passed')
 
 
 def fallback(page,root):

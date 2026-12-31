@@ -125,7 +125,7 @@ dialog::backdrop{background:#271e1250}
 #pdbLoad{height:40px}
 #pdbExamples{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:#5d5e56}
 #pdbExamples button{height:28px;padding:0 7px;font:12px ui-monospace,monospace;color:var(--teal)}
-#pdbInfo{color:#56594f;margin:0;font-size:13px;line-height:1.55}
+#pdbInfo,#pdbPartsInfo{color:#56594f;margin:0;font-size:13px;line-height:1.55}
 #pdbMessage{font-size:13px;color:var(--teal)}
 #pdbMessage:empty{display:none}
 #pdbMessage.error{color:#a63617}
@@ -331,6 +331,37 @@ body:has(#compare[open]){overflow:hidden}
  #compare .seg button,#compare #editOne{padding:0 5px}
  #compare .top .identity select{font-size:13px}
 }
+
+#pickParts{width:100%;padding:0 20px 0 23px;border:0;border-bottom:1px solid var(--border);border-radius:0;height:51px;gap:8px;color:var(--teal);font-weight:600}
+#pickParts svg{flex:none}
+#pickParts svg:last-child{width:14px}
+#pickParts:hover{background:#f1f5ee}
+#partSummary{margin-left:auto;overflow:hidden;text-overflow:ellipsis;font-size:12px;font-weight:500;color:#50574d}
+#partsDialog{width:min(434px,94vw);padding:22px;overscroll-behavior:contain}
+#partsDialog[open]{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+#partsSource{display:block;color:var(--teal);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:6px}
+#assembly{width:100%;height:40px;background-color:var(--paper)}
+#noAssembly{font-size:12px;color:#56594f;margin:6px 0 0}
+#partsHead{display:flex;align-items:center;gap:14px;font-size:13px}
+#partsHead strong{margin-right:auto}
+#partsHead button{font-size:12px}
+#chainList{max-height:min(38dvh,310px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;margin-top:-8px;border-block:1px solid var(--border)}
+#chainList:empty{display:none}
+#chainList>div{display:flex;align-items:center;gap:8px;padding:0 10px 0 6px}
+#chainList>div+div{border-top:1px solid #e8e7e1}
+#chainList label{display:flex;align-items:center;min-width:0;gap:9px;min-height:42px;cursor:pointer;flex:1}
+#chainList input{flex:none;width:16px;height:16px}
+#chainList b{overflow-wrap:anywhere;font:600 14px ui-monospace,monospace}
+#chainList small{margin-left:auto;color:#56594f;font-size:11px;white-space:nowrap}
+#chainList .link{font-size:12px;min-height:34px;padding-left:9px}
+#chainList>div:has(:checked){background:#f0f5ef}
+#chainList>div:hover{background:#e8efe7}
+#partsSize{color:#56594f;font-size:12px}
+#partsError{color:#a63617;font-size:13px}
+#partsDialog button:disabled{opacity:.55;cursor:default;text-decoration:none}
+@media(max-width:850px){#pickParts{padding:0 15px;height:44px;gap:6px}}
+@media(max-width:400px){#partsDialog{padding:16px}#partsHead{gap:9px}#chainList>div{gap:3px}#chainList label{gap:5px}#chainList small{font-size:10px}#applyParts{padding:0 10px}}
+@media(max-height:500px){#partsDialog[open]{padding:12px 16px;gap:9px}#chainList{max-height:31dvh}}
 </style>
 </head>
 <body>
@@ -374,6 +405,11 @@ body:has(#compare[open]){overflow:hidden}
   <div class="help" data-ru="Поворот мышью · Сдвиг с Shift · Масштаб колёсиком">Drag to rotate · Shift + drag to pan · Scroll to zoom</div>
  </section>
  <aside>
+  <button id="pickParts" hidden aria-haspopup="dialog">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4"/></svg>
+   <span data-ru="Сборка и цепи">Assembly &amp; chains</span>
+   <span id="partSummary"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+  </button>
   <div id="heading"><h2 data-ru="Оформление">Appearance</h2><button class="link" id="reset" title="Reset all palettes and rendering settings" data-title-ru="Сбросить все палитры и настройки отрисовки" data-ru="Сбросить всё">Reset all</button></div>
   <div class="body">
    <div class="row"><label for="layout" data-ru="Вид">View</label>
@@ -484,13 +520,37 @@ body:has(#compare[open]){overflow:hidden}
    <div id="pdbExamples">
     <span data-ru="Примеры">Examples</span>
     <button type="button" title="Haemoglobin" data-title-ru="Гемоглобин">4HHB</button>
-    <button type="button" title="Ubiquitin" data-title-ru="Убиквитин">1UBQ</button>
-    <button type="button" title="Myoglobin" data-title-ru="Миоглобин">1A6M</button>
+    <button type="button" title="Streptavidin · four copies of A" data-title-ru="Стрептавидин · четыре копии A">1STP</button>
+    <button type="button" title="Barnase and barstar · three assemblies" data-title-ru="Барназа и барстар · три сборки">1BRS</button>
    </div>
   </div>
   <p id="pdbInfo" data-ru="Студия запросит файл mmCIF у RCSB и откроет первую модель из записи. Локальные файлы остаются на устройстве.">The studio requests an mmCIF file from RCSB and opens the first model in the entry. Local files stay on your device.</p>
+  <p id="pdbPartsInfo" hidden data-ru="Для выбора цепей нужна полная запись из RCSB. После загрузки откроется список сборок и цепей.">Chain selection needs the full entry from RCSB. The assembly and chain list opens after loading.</p>
   <div id="pdbMessage" role="status" aria-live="polite"></div>
  </form>
+</dialog>
+
+<dialog id="partsDialog" aria-labelledby="partsTitle">
+ <div class="row">
+  <h2 id="partsTitle" data-ru="Сборка и цепи">Assembly &amp; chains</h2>
+  <button id="closeParts" class="link" aria-label="Close" data-label-ru="Закрыть">✕</button>
+ </div>
+ <div>
+  <label id="partsSource" for="assembly"></label>
+  <select id="assembly" autofocus></select>
+  <p id="noAssembly" data-ru="В файле нет данных для построения биологической сборки.">This file has no biological assembly instructions.</p>
+ </div>
+ <div id="partsHead">
+  <strong id="chainCount"></strong>
+  <button id="allChains" class="link" data-ru="Все">All</button>
+  <button id="clearChains" class="link" data-ru="Снять выбор">Clear</button>
+ </div>
+ <div id="chainList" role="group" aria-labelledby="chainCount"></div>
+ <div id="partsError" role="alert" hidden></div>
+ <div class="row">
+  <div id="partsSize" role="status"></div>
+  <button id="applyParts" class="primary" data-ru="Применить">Apply</button>
+ </div>
 </dialog>
 
 <div id="alert" role="alert" hidden></div>
@@ -1165,6 +1225,9 @@ function colourName(name){
 // Parsers and the renderer can also run outside the UI. Translate their
 // diagnostics at the boundary, leaving native shader logs intact.
 const ruErrors={
+  'Missing or invalid biological assembly instructions.':'Данные о сборке неполны или содержат ошибку. Выберите другую сборку или исходные координаты.',
+  'Over 200,000 atoms. Select fewer chains.':'Более 200 000 атомов. Выберите меньше цепей.',
+  'Select at least one chain.':'Выберите хотя бы одну цепь.',
   'Use a V2000 MOL or SDF file.':'Откройте файл MOL или SDF в формате V2000.',
   'Invalid V2000 counts.':'Неверное число атомов или связей в V2000.',
   'Incomplete MOL record.':'Запись MOL неполная.',
@@ -1213,10 +1276,11 @@ const radii = new Map(Object.entries({
   FE:1.72, MG:1.73, ZN:1.39, CA:1.94, NA:2.27, H:1.2, D:1.2
 }));
 function parsePDB(text,name){
-  const atoms=[],ranges=[],serial=new Map(),edges=new Map();
+  const atoms=[],ranges=[],serial=new Map(),edges=new Map(),remark350=[];
   let model=false,done=false;
   for(const s of text.split(/\r?\n/)){
     const rec=s.slice(0,6).trim();
+    if(s.startsWith('REMARK 350 '))remark350.push(s.slice(11).trim());
     if(rec==='ENDMDL'){done=true;continue;}
     if(rec==='CONECT'&&atoms.length<=256){
       const i=serial.get(s.slice(6,11).trim());
@@ -1254,31 +1318,35 @@ function parsePDB(text,name){
     const pos=parseInt(a[5],10);
     a[13]=ranges.find(r=>r.chain===a[4]&&pos>=r.lo&&pos<=r.hi)?.ss||'';
   }
-  const scene={atoms,name,view:identity};
+  const scene={atoms,name,view:identity,remark350};
   if(edges.size)scene.bonds=Array.from(edges,([key,counts])=>
     [Math.floor(key/256),key%256,Math.min(3,Math.max(...counts))]);
   return scene;
+}
+function chainName(a,multiple){
+  return (multiple?a[10]+'/':'')+(a[4]||a[12]||'–');
 }
 function filterAtoms(scene,opts){
   // Keep a single alternate per site. Prefer an unlabelled site, then A.
   const uniq=new Map(),chains=new Set(),residues=new Map();
   const objects=new Set(scene.atoms.map(a=>a[10]));
+  const atoms=scene.selection?.atoms||scene.atoms;
   const alternates=scene.small?new Set(scene.atoms.filter(a=>a[8]).map(a=>a[7])):null;
   const hydrogen=scene.small?showHydrogens(scene,opts.smallHydrogen):opts.hydrogen;
-  for(const [index,a] of scene.atoms.entries()){
+  for(const [index,a] of atoms.entries()){
     if(!opts.water && /^(HOH|WAT|DOD|H2O)$/.test(a[6]))continue;
     if(!hydrogen && (a[3]==='H'||a[3]==='D'))continue;
     if(!scene.small && !opts.hetero && a[9] && !/^(MSE|CRO|SEC|SEP|TPO|PTR)$/.test(a[6]))continue;
     // MOL and PyMOL may repeat unlabelled names in the same residue.
     const k=scene.small&&!alternates.has(a[7])?index:JSON.stringify([a[10],a[12],a[4],a[5],a[6],a[7]]);
-    const prev=scene.atoms[uniq.get(k)];
+    const prev=atoms[uniq.get(k)];
     if(!prev || (prev[8] && (!a[8] || a[8]==='A')))uniq.set(k,index);
   }
   if(!uniq.size)throw Error('No atoms left. Enable water, hydrogen or ligands under Structure.');
   const result=[],indices=scene.small?new Map():null;
   for(const index of uniq.values()){
-    const a=scene.atoms[index];
-    const ch=(objects.size>1?a[10]+'/':'')+(a[4]||a[12]||'–');
+    const a=atoms[index];
+    const ch=chainName(a,objects.size>1);
     const key=JSON.stringify([a[10],a[12],a[4],a[5],a[6]]);
     if(!residues.has(key))residues.set(key,residues.size);
     chains.add(ch);
@@ -1288,6 +1356,8 @@ function filterAtoms(scene,opts){
       res:residues.get(key),resi:a[5],colour:a[11],isHet:a[9]});
   }
   const model=centreModel(result,[...chains],residues.size);
+  // Keep the chain's palette slot when its neighbours are hidden.
+  if(scene.selection)model.chainOrder=scene.selection.order;
   return scene.small?moleculeModel(model,scene,indices,opts):model;
 }
 function centreModel(result,chains,residues){
@@ -1313,7 +1383,7 @@ function rgb(hex){return [1,3,5].map(k=>parseInt(hex.slice(k,k+2),16)/255);}
 // Four RGBA texels per atom. No limits on residue numbering or chain letters.
 function atomData(model,opt){
   const texels=new Float32Array(4096*Math.ceil((model.atoms.length+(model.rods?.length||0)+1)/256));
-  const chains=new Map(model.chains.map((c,i)=>[c,i]));
+  const chains=new Map((model.chainOrder||model.chains).map((c,i)=>[c,i]));
   // Composition of the original print in normalized sequence coordinates.
   const bands=[[.011,0],[.042,1],[.100,2],[.153,1],[.166,0],[.237,1],
     [.246,0],[.378,2],[.414,1],[.493,0],[.551,1],[.586,0],[.723,2],
@@ -1398,7 +1468,8 @@ function cifRows(source,visit){
     return token==='.'||token==='?'?'':token;
   }
 
-  const keep=new Set(['_atom_site','_struct_conf','_struct_sheet_range','_entry','_struct']);
+  const keep=new Set(['_atom_site','_struct_conf','_struct_sheet_range','_entry','_struct',
+    '_pdbx_struct_assembly','_pdbx_struct_assembly_gen','_pdbx_struct_oper_list']);
   const singles=new Map();
   let word=next();
   if(kind==='data')word=next();
@@ -1444,6 +1515,7 @@ function cifRows(source,visit){
 
 function parseMMCIF(text,name){
   const atoms=[],trace=[],ranges=new Map();
+  const assemblyData={definitions:[],generators:[],operators:[]};
   let model,entry='',title='';
   function coordinate(value){
     const number=Number(value?.replace(/\(\d+\)$/,''));
@@ -1469,6 +1541,11 @@ function parseMMCIF(text,name){
     }
   }
   cifRows(text,(category,row)=>{
+    // cifRows reuses the loop record. Keep the assembly instructions, not
+    // the expanded coordinates, until the user picks a specific assembly.
+    if(category==='_pdbx_struct_assembly'){assemblyData.definitions.push({...row});return;}
+    if(category==='_pdbx_struct_assembly_gen'){assemblyData.generators.push({...row});return;}
+    if(category==='_pdbx_struct_oper_list'){assemblyData.operators.push({...row});return;}
     if(category==='_entry'){entry=row.id||'';return;}
     if(category==='_struct'){title=(row.title||'').replace(/\s+/g,' ').trim();return;}
     if(category==='_struct_conf'){
@@ -1500,7 +1577,332 @@ function parseMMCIF(text,name){
         (+auth>r.lo||+auth===r.lo&&ins>=r.begin)&&(+auth<r.hi||+auth===r.hi&&ins<=r.end));
     if(match)a[13]=match.ss;
   }
-  return {atoms,name,view:identity,entry,title,modelNumber:model};
+  return {atoms,name,view:identity,entry,title,modelNumber:model,assemblyData};
+}
+
+// All operators are row-major 3 × 4 affine matrices in Cartesian Å.
+// A plan holds references to original atoms. Expand just the checked copies.
+const assemblyError='Missing or invalid biological assembly instructions.';
+const selectionLimit='Over 200,000 atoms. Select fewer chains.';
+const maxInstances=8192;
+
+function readOperator(values){
+  if(values.length!==12||!values.every(v=>v!=null&&String(v).trim()!==''&&Number.isFinite(+v)))
+    throw Error(assemblyError);
+  const m=values.map(Number);
+  // A rotation must preserve distances, up to rounding of BIOMT fields.
+  for(let i=0;i<12;i+=4)for(let j=i;j<12;j+=4){
+    const dot=m[i]*m[j]+m[i+1]*m[j+1]+m[i+2]*m[j+2];
+    if(!Number.isFinite(dot)||Math.abs(dot-(i===j?1:0))>.001)throw Error(assemblyError);
+  }
+  const det=m[0]*(m[5]*m[10]-m[6]*m[9])-m[1]*(m[4]*m[10]-m[6]*m[8])+m[2]*(m[4]*m[9]-m[5]*m[8]);
+  if(!Number.isFinite(det)||Math.abs(Math.abs(det)-1)>.001)throw Error(assemblyError);
+  return m;
+}
+
+function composeOperators(a,b){
+  const out=[];
+  for(let i=0;i<12;i+=4)for(let j=0;j<4;j++){
+    out.push(a[i]*b[j]+a[i+1]*b[4+j]+a[i+2]*b[8+j]+(j===3?a[i+3]:0));
+  }
+  return out;
+}
+
+// PDBx oper_expression supports lists, ranges and Cartesian products.
+// (X0)(1-60) means apply each numbered operation first, then X0.
+function assemblyOperators(expression,operators){
+  const text=(expression||'').replace(/\s/g,'');
+  const groups=text.startsWith('(')?text.match(/\([^()]+\)/g):[text];
+  if(!groups||groups.join('')!==text||groups.length>8)throw Error(assemblyError);
+  let result=[];
+  for(const group of groups){
+    const choices=[];
+    function append(id){
+      if(choices.length>=maxInstances)throw Error(assemblyError);
+      const row=operators.get(id);
+      if(!row)throw Error(assemblyError);
+      const values=[];
+      for(let i=1;i<=3;i++){
+        for(let j=1;j<=3;j++)values.push(row['matrix['+i+']['+j+']']);
+        values.push(row['vector['+i+']']);
+      }
+      choices.push(readOperator(values));
+    }
+    for(const id of group.replace(/^\(|\)$/g,'').split(',')){
+      const range=id.match(/^(\d+)-(\d+)$/);
+      if(!range){append(id);continue;}
+      const start=+range[1],end=+range[2];
+      if(!Number.isSafeInteger(end)||start>end||end-start>=maxInstances)throw Error(assemblyError);
+      for(let n=start;n<=end;n++)append(String(n));
+    }
+    if(result.length*choices.length>maxInstances)throw Error(assemblyError);
+    result=result.length?result.flatMap(a=>choices.map(b=>composeOperators(a,b))):choices;
+  }
+  return result;
+}
+
+function pdbAssemblies(lines){
+  const entries=new Map();
+  let active=[],group;
+  for(const line of lines){
+    const ids=line.match(/^BIOMOLECULE:\s*(.+)/);
+    if(ids){
+      group=null;
+      active=ids[1].split(',').map(s=>s.trim()).filter(Boolean).map(id=>{
+        if(!entries.has(id))entries.set(id,{groups:[]});
+        return entries.get(id);
+      });
+      continue;
+    }
+    const chains=line.match(/^(APPLY THE FOLLOWING TO CHAINS|AND CHAINS):\s*(.*)/);
+    if(chains){
+      if(chains[1]!=='AND CHAINS'){
+        group={keys:[],matrices:new Map()};
+        for(const entry of active)entry.groups.push(group);
+      }
+      if(group)for(const id of chains[2].split(',').map(s=>s.trim()).filter(Boolean))
+        group.keys.push(id==='NULL'?'':id);
+      continue;
+    }
+    if(!group||!line.startsWith('BIOMT'))continue;
+    const [tag,id,...row]=line.split(/\s+/);
+    if(!/^BIOMT[123]$/.test(tag)||!id||row.length!==4){group.invalid=true;continue;}
+    if(!group.matrices.has(id))group.matrices.set(id,Array(12).fill(null));
+    const m=group.matrices.get(id),offset=(+tag.at(-1)-1)*4;
+    if(m[offset]!==null)group.invalid=true;
+    m.splice(offset,4,...row);
+  }
+  return entries;
+}
+
+function assemblyCatalog(source){
+  const data=source.assemblyData;
+  if(!data)return pdbAssemblies(source.remark350||[]);
+  const entries=new Map(),operators=new Map();
+  for(const row of data.operators)operators.set(row.id,operators.has(row.id)?null:row);
+  for(const row of data.definitions)if(row.id)entries.set(row.id,{groups:[],count:+row.oligomeric_count});
+  for(const row of data.generators){
+    const id=row.assembly_id;
+    if(!id)continue;
+    if(!entries.has(id))entries.set(id,{groups:[]});
+    entries.get(id).groups.push({
+      keys:(row.asym_id_list||'').split(',').map(s=>s.trim()).filter(Boolean),
+      expression:row.oper_expression,operators
+    });
+  }
+  return entries;
+}
+
+function chainPlan(source,id='',catalog=assemblyCatalog(source)){
+  const chains=new Map(),multiple=new Set(source.atoms.map(a=>a[10])).size>1;
+  function add(name,rows,matrix){
+    if(!chains.has(name))chains.set(name,{size:0,parts:[]});
+    const chain=chains.get(name);
+    chain.size+=rows.length;
+    chain.parts.push({rows,matrix});
+  }
+  // Deposited coordinates include all chains, even if none of the
+  // biological assemblies in this entry includes a particular chain.
+  if(!id){
+    const groups=new Map();
+    for(const atom of source.atoms){
+      const name=chainName(atom,multiple);
+      if(!groups.has(name))groups.set(name,[]);
+      groups.get(name).push(atom);
+    }
+    for(const [name,rows] of groups)add(name,rows,null);
+    return {id,chains};
+  }
+  const entry=catalog.get(id);
+  if(!entry?.groups.length)throw Error(assemblyError);
+  const segments=new Map(),reserved=new Set();
+  for(const atom of source.atoms){
+    // Generators address label_asym_id. Ligands and waters often have
+    // different labels but share the polymer's author chain ID.
+    const key=source.assemblyData?atom[12]:atom[4],name=chainName(atom,multiple);
+    reserved.add(name);
+    if(!segments.has(key))segments.set(key,new Map());
+    const segment=segments.get(key);
+    if(!segment.has(name))segment.set(name,[]);
+    segment.get(name).push(atom);
+  }
+  const instances=new Map(),seen=new Set();
+  let work=0;
+  for(const group of entry.groups){
+    if(group.invalid||!group.keys.length)throw Error(assemblyError);
+    const matrices=group.matrices?Array.from(group.matrices.values(),readOperator):
+      assemblyOperators(group.expression,group.operators);
+    if(!matrices.length)throw Error(assemblyError);
+    work+=group.keys.length*matrices.length;
+    if(work>LIMIT)throw Error(assemblyError);
+    for(const matrix of matrices){
+      const op=matrix.join(',');
+      for(const key of group.keys){
+        if(!segments.has(key))throw Error(assemblyError);
+        const pair=JSON.stringify([op,key]);
+        if(seen.has(pair))continue;
+        seen.add(pair);
+        for(const [name,rows] of segments.get(key)){
+          if(!instances.has(name))instances.set(name,new Map());
+          const copies=instances.get(name);
+          if(!copies.has(op)){
+            if(chains.size>=maxInstances)throw Error(assemblyError);
+            let label=name,n=copies.size+1;
+            if(copies.size){
+              do{label=name+'-'+n++;}while(reserved.has(label)||chains.has(label));
+            }
+            copies.set(op,label);
+          }
+          add(copies.get(op),rows,matrix);
+        }
+      }
+    }
+  }
+  if(!chains.size)throw Error(assemblyError);
+  return {id,chains};
+}
+
+function selectChains(plan,selected){
+  const {id,chains}=plan;
+  const names=[...chains.keys()].filter(name=>selected.has(name));
+  if(!names.length)throw Error('Select at least one chain.');
+  if(!id&&names.length===chains.size)return null;
+  if(names.reduce((n,key)=>n+chains.get(key).size,0)>LIMIT)throw Error(selectionLimit);
+  const atoms=[];
+  for(const name of names)for(const {rows,matrix:m} of chains.get(name).parts){
+    for(const atom of rows){
+      if(!m){atoms.push(atom);continue;}
+      const copy=atom.slice(),[x,y,z]=atom;
+      for(let i=0;i<3;i++){
+        const k=i*4;
+        copy[i]=m[k]*x+m[k+1]*y+m[k+2]*z+m[k+3];
+        if(!Number.isFinite(copy[i])||Math.abs(copy[i])>=1e7)throw Error(assemblyError);
+      }
+      copy[4]=name;
+      atoms.push(copy);
+    }
+  }
+  return {assembly:id,names,total:chains.size,order:[...chains.keys()],atoms};
+}
+
+// Selection is per source. Presets, renderers and language changes keep it.
+function partsLabel(selection){
+  if(!selection)return tr('Original','Исходная');
+  const label=selection.assembly?tr('Assembly ','Сборка ')+selection.assembly:'';
+  const subset=selection.names.length<selection.total;
+  const names=subset?(selection.names.length<=3?selection.names.join(', '):
+    selection.names.length+tr(' of ',' из ')+selection.total):'';
+  return [label,names].filter(Boolean).join(' · ');
+}
+
+function syncSelection(){
+  const button=$('pickParts');
+  button.hidden=!scene||!!scene.small||!!(reference&&!$('pdbDialog'));
+  if(button.hidden)return;
+  const label=reference?'RCSB · '+reference.id:partsLabel(scene.selection);
+  $('partSummary').textContent=label;
+  button.title=reference?tr('Load full entry to select chains','Загрузить полную запись для выбора цепей'):label;
+}
+
+function mountSelection(){
+  const dialog=$('partsDialog'),assembly=$('assembly'),list=$('chainList');
+  let catalog,plan;
+  const checks=()=>Array.from(list.querySelectorAll('input'));
+  function message(text){
+    $('partsError').textContent=text;
+    $('partsError').hidden=!text;
+  }
+  function update(){
+    const items=checks(),on=items.filter(c=>c.checked);
+    const count=on.reduce((sum,c)=>sum+plan.chains.get(c.value).size,0);
+    $('chainCount').textContent=tr('Chains ','Цепи ')+on.length+' / '+items.length;
+    $('partsSize').textContent=plan?quantity(count,'atom','atoms',['атом','атома','атомов'])+
+      tr(' before filtering',' до фильтрации'):'';
+    $('clearChains').disabled=!on.length;
+    $('allChains').disabled=on.length===items.length;
+    $('applyParts').disabled=!on.length||count>LIMIT;
+    message(!plan?errorText(assemblyError):count>LIMIT?errorText(selectionLimit):'');
+  }
+  function choose(test){
+    for(const input of checks())input.checked=test(input);
+    update();
+  }
+  function populate(){
+    list.replaceChildren();
+    plan=null;
+    try{plan=chainPlan(scene,assembly.value,catalog);}
+    catch{update();return;}
+    const current=scene.selection;
+    const saved=current?.assembly===plan.id?new Set(current.names):null;
+    const rows=document.createDocumentFragment();
+    for(const [name,chain] of plan.chains){
+      const row=document.createElement('div'),label=document.createElement('label');
+      const check=document.createElement('input'),id=document.createElement('b');
+      check.type='checkbox';check.value=name;check.checked=!saved||saved.has(name);
+      check.setAttribute('aria-label',tr('Chain ','Цепь ')+name);
+      id.textContent=name;
+      const size=document.createElement('small');
+      size.textContent=quantity(chain.size,'atom','atoms',['атом','атома','атомов']);
+      const only=document.createElement('button');
+      only.className='link';
+      only.textContent=tr('Only','Только');
+      only.setAttribute('aria-label',tr('Only chain ','Только цепь ')+name);
+      only.onclick=()=>choose(c=>c===check);
+      label.append(check,id,size);
+      row.append(label,only);
+      rows.append(row);
+    }
+    list.append(rows);
+    list.scrollTop=0;
+    update();
+  }
+  function open(){
+    if(!scene||scene.small)return;
+    if(reference){
+      // Gallery prints lack chain IDs. Let the user explicitly request the
+      // complete record before offering its assemblies.
+      if($('pdbDialog'))openLookup(reference.id);
+      return;
+    }
+    catalog=assemblyCatalog(scene);
+    $('partsSource').textContent=scene.name+' · '+tr('Biological assembly','Биологическая сборка');
+    assembly.replaceChildren(new Option(tr('Original coordinates','Исходные координаты'),''));
+    for(const [id,entry] of catalog){
+      const count=entry.count>0?' · '+quantity(entry.count,'subunit','subunits',['субъединица','субъединицы','субъединиц']):'';
+      assembly.add(new Option(tr('Assembly ','Сборка ')+id+count,id));
+    }
+    assembly.value=scene.selection?.assembly||'';
+    $('noAssembly').hidden=!!catalog.size;
+    assembly.disabled=!catalog.size;
+    populate();
+    dialog.showModal();
+  }
+  $('pickParts').onclick=open;
+  assembly.onchange=populate;
+  list.onchange=update;
+  $('allChains').onclick=()=>choose(()=>true);
+  $('clearChains').onclick=()=>choose(()=>false);
+  $('closeParts').onclick=()=>dialog.close();
+  dialog.onclose=()=>{
+    if(dialog.open)return;
+    plan=catalog=null;
+    list.replaceChildren();
+  };
+  $('applyParts').onclick=()=>{
+    const previous=scene.selection;
+    try{
+      const names=new Set(checks().filter(c=>c.checked).map(c=>c.value));
+      scene.selection=selectChains(plan,names);
+      reload();
+    }catch(error){
+      scene.selection=previous;
+      message(errorText(error.message));
+      return;
+    }
+    // Fit the new extent while retaining the viewing angle and playback.
+    for(const p of playing?[pose,basePose]:[pose])Object.assign(p,{zoom:1,x:0,y:0});
+    dialog.close();
+  };
 }
 
 const byteLimit=50000000;
@@ -2711,7 +3113,8 @@ function syncColours(){
   $('stage').style.setProperty('--caption',page[0]*.299+page[1]*.587+page[2]*.114>.54?'#302a25':'#fff9ec');
   $('chains').hidden=ribbon||model?.elementPalette||o.mode!=='chains';
   $('imports').hidden=ribbon||model?.elementPalette||o.mode!=='pymol';
-  $('chroma').value=o.overrides[$('chain').value]||o[keys[Math.max(0,$('chain').selectedIndex)%3]];
+  const slot=model?.chainOrder?.indexOf($('chain').value)??$('chain').selectedIndex;
+  $('chroma').value=o.overrides[$('chain').value]||o[keys[Math.max(0,slot)%3]];
   const orig=$('original').value;
   $('replace').value=o.remap[orig]||orig||'#000000';
 }
@@ -3736,6 +4139,7 @@ function mount(){
     applyOptions();
   };
   mountImport();
+  mountSelection();
   $('save').onclick=()=>download(new Blob([JSON.stringify(styleData(opt),null,2)],{type:'application/json'}),'glint-style.json');
   $('load').onclick=()=>$('json').click();
   $('json').onchange=async e=>{
@@ -3795,6 +4199,7 @@ function refreshModel(){
   syncColours();wake();
 }
 function updateCaption(){
+  syncSelection();
   if(!model){$('name').textContent=tr('Open a structure','Откройте структуру');return;}
   const builtin=scene!==imported&&scene!==initialScene;
   $('name').textContent=reference?reference.id+' · '+galleryName(reference.name):
@@ -3817,6 +4222,7 @@ function updateCaption(){
     $('meta').textContent=atoms+' · '+info+(scene.state?' · '+tr('State ','Состояние ')+scene.state:'');
   }
   if(scene.modelNumber)$('meta').textContent+=' · '+tr('Model ','Модель ')+scene.modelNumber;
+  if(scene.selection)$('meta').textContent+=' · '+partsLabel(scene.selection);
 }
 function reload(){
   if(!scene)return;
@@ -3999,7 +4405,10 @@ function exportUI(){
     rendering=true;cancel=false;
     const controls=[...dialog.querySelectorAll('select,input')];
     controls.forEach(n=>n.disabled=true);
-    const name=scene.name.replace(/[^a-zA-Z0-9_-]+/g,'-').slice(0,64)+'-glint'+['','-riso','-raster','-04-ribbon'][activePress(opt)];
+    const sel=scene.selection;
+    const suffix=sel?(sel.assembly?'-assembly'+sel.assembly:'')+
+      (sel.names.length<sel.total?'-chains-'+sel.names.join('-'):''):'';
+    const name=(scene.name+suffix).replace(/[^a-zA-Z0-9_-]+/g,'-').slice(0,64)+'-glint'+['','-riso','-raster','-04-ribbon'][activePress(opt)];
     const o=forPress(opt);
     const ratio=$('shape').value==='screen'?($('layout').value==='single'?$('viewport').clientWidth/$('viewport').clientHeight:1):+$('shape').value;
     const L=+$('res').value,w=Math.max(1,Math.round(L*Math.min(ratio,1))),h=Math.max(1,Math.round(L/Math.max(ratio,1)));
@@ -4079,6 +4488,17 @@ async function loadPDBEntry(value,signal){
   return result;
 }
 
+function openLookup(galleryID=''){
+  const parts=!!galleryID;
+  $('pdbInfo').hidden=parts;
+  $('pdbPartsInfo').hidden=!parts;
+  $('pdbID').setAttribute('aria-describedby',(parts?'pdbPartsInfo':'pdbInfo')+' pdbMessage');
+  if(parts)$('pdbID').value=galleryID;
+  $('pdbMessage').textContent='';
+  $('pdbDialog').showModal();
+  $('pdbID').select();
+}
+
 function mountLookup(){
   const dialog=$('pdbDialog'),input=$('pdbID'),message=$('pdbMessage');
   const controls=dialog.querySelectorAll('input,button:not(#pdbClose)');
@@ -4097,11 +4517,7 @@ function mountLookup(){
     busy(false);
   }
   $('lookup').hidden=false;
-  $('lookup').onclick=()=>{
-    showMessage('');
-    dialog.showModal();
-    input.select();
-  };
+  $('lookup').onclick=()=>openLookup();
   $('pdbClose').onclick=()=>{stop();dialog.close();};
   dialog.oncancel=stop;
   input.oninput=()=>showMessage('');
@@ -4125,6 +4541,7 @@ function mountLookup(){
       showImport(data);
       showMessage('');
       dialog.close();
+      if(!$('pdbPartsInfo').hidden&&!data.small)$('pickParts').click();
     }catch(error){
       if(request!==controller)return;
       const reason=controller.signal.aborted?'RCSB took too long to respond. Try again.':

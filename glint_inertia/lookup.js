@@ -29,6 +29,17 @@ async function loadPDBEntry(value,signal){
   return result;
 }
 
+function openLookup(galleryID=''){
+  const parts=!!galleryID;
+  $('pdbInfo').hidden=parts;
+  $('pdbPartsInfo').hidden=!parts;
+  $('pdbID').setAttribute('aria-describedby',(parts?'pdbPartsInfo':'pdbInfo')+' pdbMessage');
+  if(parts)$('pdbID').value=galleryID;
+  $('pdbMessage').textContent='';
+  $('pdbDialog').showModal();
+  $('pdbID').select();
+}
+
 function mountLookup(){
   const dialog=$('pdbDialog'),input=$('pdbID'),message=$('pdbMessage');
   const controls=dialog.querySelectorAll('input,button:not(#pdbClose)');
@@ -47,11 +58,7 @@ function mountLookup(){
     busy(false);
   }
   $('lookup').hidden=false;
-  $('lookup').onclick=()=>{
-    showMessage('');
-    dialog.showModal();
-    input.select();
-  };
+  $('lookup').onclick=()=>openLookup();
   $('pdbClose').onclick=()=>{stop();dialog.close();};
   dialog.oncancel=stop;
   input.oninput=()=>showMessage('');
@@ -75,6 +82,7 @@ function mountLookup(){
       showImport(data);
       showMessage('');
       dialog.close();
+      if(!$('pdbPartsInfo').hidden&&!data.small)$('pickParts').click();
     }catch(error){
       if(request!==controller)return;
       const reason=controller.signal.aborted?'RCSB took too long to respond. Try again.':

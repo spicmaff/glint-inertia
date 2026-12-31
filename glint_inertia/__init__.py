@@ -39,6 +39,7 @@ def assemble(html, scene):
     """Share the offline renderer between the plugin, demo and comparison viewer."""
     for resource in ('print.css', 'compare.css', 'compare.html', 'compare.js', 'locale.js', 'structure.js', 'molecules.js', 'inertia.js', 'lighting.js', 'light.json',
                      'mmcif.js', 'import.js', 'lookup.html', 'lookup.js',
+                     'assemblies.js', 'selection.js', 'selection.html', 'selection.css',
                      'colours.js', 'gallery.js', 'presets.json', 'ribbon-presets.json', 'presets.js',
                      'ribbon.json', 'ribbon.js', 'ribbon-renderer.js', 'renderer.js', 'sphere.vert', 'sphere.frag', 'print.frag', 'gif.js', 'studio.js'):
         if '<!--' + resource + '-->' not in html:

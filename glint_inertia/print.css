@@ -118,7 +118,7 @@ dialog::backdrop{background:#271e1250}
 #pdbLoad{height:40px}
 #pdbExamples{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:#5d5e56}
 #pdbExamples button{height:28px;padding:0 7px;font:12px ui-monospace,monospace;color:var(--teal)}
-#pdbInfo{color:#56594f;margin:0;font-size:13px;line-height:1.55}
+#pdbInfo,#pdbPartsInfo{color:#56594f;margin:0;font-size:13px;line-height:1.55}
 #pdbMessage{font-size:13px;color:var(--teal)}
 #pdbMessage:empty{display:none}
 #pdbMessage.error{color:#a63617}

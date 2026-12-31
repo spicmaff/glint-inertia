@@ -6,10 +6,11 @@ const radii = new Map(Object.entries({
   FE:1.72, MG:1.73, ZN:1.39, CA:1.94, NA:2.27, H:1.2, D:1.2
 }));
 function parsePDB(text,name){
-  const atoms=[],ranges=[],serial=new Map(),edges=new Map();
+  const atoms=[],ranges=[],serial=new Map(),edges=new Map(),remark350=[];
   let model=false,done=false;
   for(const s of text.split(/\r?\n/)){
     const rec=s.slice(0,6).trim();
+    if(s.startsWith('REMARK 350 '))remark350.push(s.slice(11).trim());
     if(rec==='ENDMDL'){done=true;continue;}
     if(rec==='CONECT'&&atoms.length<=256){
       const i=serial.get(s.slice(6,11).trim());
@@ -47,31 +48,35 @@ function parsePDB(text,name){
     const pos=parseInt(a[5],10);
     a[13]=ranges.find(r=>r.chain===a[4]&&pos>=r.lo&&pos<=r.hi)?.ss||'';
   }
-  const scene={atoms,name,view:identity};
+  const scene={atoms,name,view:identity,remark350};
   if(edges.size)scene.bonds=Array.from(edges,([key,counts])=>
     [Math.floor(key/256),key%256,Math.min(3,Math.max(...counts))]);
   return scene;
+}
+function chainName(a,multiple){
+  return (multiple?a[10]+'/':'')+(a[4]||a[12]||'–');
 }
 function filterAtoms(scene,opts){
   // Keep a single alternate per site. Prefer an unlabelled site, then A.
   const uniq=new Map(),chains=new Set(),residues=new Map();
   const objects=new Set(scene.atoms.map(a=>a[10]));
+  const atoms=scene.selection?.atoms||scene.atoms;
   const alternates=scene.small?new Set(scene.atoms.filter(a=>a[8]).map(a=>a[7])):null;
   const hydrogen=scene.small?showHydrogens(scene,opts.smallHydrogen):opts.hydrogen;
-  for(const [index,a] of scene.atoms.entries()){
+  for(const [index,a] of atoms.entries()){
     if(!opts.water && /^(HOH|WAT|DOD|H2O)$/.test(a[6]))continue;
     if(!hydrogen && (a[3]==='H'||a[3]==='D'))continue;
     if(!scene.small && !opts.hetero && a[9] && !/^(MSE|CRO|SEC|SEP|TPO|PTR)$/.test(a[6]))continue;
     // MOL and PyMOL may repeat unlabelled names in the same residue.
     const k=scene.small&&!alternates.has(a[7])?index:JSON.stringify([a[10],a[12],a[4],a[5],a[6],a[7]]);
-    const prev=scene.atoms[uniq.get(k)];
+    const prev=atoms[uniq.get(k)];
     if(!prev || (prev[8] && (!a[8] || a[8]==='A')))uniq.set(k,index);
   }
   if(!uniq.size)throw Error('No atoms left. Enable water, hydrogen or ligands under Structure.');
   const result=[],indices=scene.small?new Map():null;
   for(const index of uniq.values()){
-    const a=scene.atoms[index];
-    const ch=(objects.size>1?a[10]+'/':'')+(a[4]||a[12]||'–');
+    const a=atoms[index];
+    const ch=chainName(a,objects.size>1);
     const key=JSON.stringify([a[10],a[12],a[4],a[5],a[6]]);
     if(!residues.has(key))residues.set(key,residues.size);
     chains.add(ch);
@@ -81,6 +86,8 @@ function filterAtoms(scene,opts){
       res:residues.get(key),resi:a[5],colour:a[11],isHet:a[9]});
   }
   const model=centreModel(result,[...chains],residues.size);
+  // Keep the chain's palette slot when its neighbours are hidden.
+  if(scene.selection)model.chainOrder=scene.selection.order;
   return scene.small?moleculeModel(model,scene,indices,opts):model;
 }
 function centreModel(result,chains,residues){
@@ -106,7 +113,7 @@ function rgb(hex){return [1,3,5].map(k=>parseInt(hex.slice(k,k+2),16)/255);}
 // Four RGBA texels per atom. No limits on residue numbering or chain letters.
 function atomData(model,opt){
   const texels=new Float32Array(4096*Math.ceil((model.atoms.length+(model.rods?.length||0)+1)/256));
-  const chains=new Map(model.chains.map((c,i)=>[c,i]));
+  const chains=new Map((model.chainOrder||model.chains).map((c,i)=>[c,i]));
   // Composition of the original print in normalized sequence coordinates.
   const bands=[[.011,0],[.042,1],[.100,2],[.153,1],[.166,0],[.237,1],
     [.246,0],[.378,2],[.414,1],[.493,0],[.551,1],[.586,0],[.723,2],
