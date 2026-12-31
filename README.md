@@ -44,7 +44,7 @@ https://github.com/user-attachments/assets/6e6e16ef-a401-4500-ac7c-bd51f69643b5
 ## Quick start
 
 1. [Open the studio](https://spicmaff.github.io/glint-inertia/studio/?lang=en) in a browser with WebGL 2. For offline use, download the [HTML file](downloads/Glint-Inertia.html?raw=true). Use **EN / RU** to change languages.
-2. Pick one of [28 proteins](examples/orbit/README.md) or [16 small molecules](examples/molecules/README.md), open a PDB, MOL or SDF file, or [send a selection from PyMOL](docs/guide.md#quick-start).
+2. Click **PDB ID** and enter `4HHB` to load haemoglobin from RCSB. You can also open a **PDB, mmCIF, MOL or SDF** file, [send a PyMOL selection](docs/guide.md#quick-start) or browse [28 proteins](examples/orbit/README.md) and [16 small molecules](examples/molecules/README.md).
 3. Drag to rotate the model. For animation, choose **Turn & pause** and press <kbd>Space</kbd>. Use **Export** to set PNG transparency or the GIF frame rate.
 
 [Controls](docs/guide.md#inside-the-studio) · [Gallery settings](docs/guide.md#selected-prints) · [Build and test](docs/guide.md#build-and-test)

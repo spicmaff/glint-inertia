@@ -1,6 +1,7 @@
 """Check a site built by build_site.py, optionally regenerating the eight prints."""
 import argparse
 import base64
+import gzip
 from pathlib import Path
 from functools import partial
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
@@ -113,6 +114,90 @@ def landing(page, root):
     page.set_viewport_size({'width': 1060, 'height': 780})
 
 
+def imports(page, root):
+    """Offline browser regression using a tiny synthetic two-model entry."""
+    cif = b"""data_4HHB
+_entry.id 4HHB
+loop_
+_atom_site.group_PDB
+_atom_site.type_symbol
+_atom_site.label_atom_id
+_atom_site.label_comp_id
+_atom_site.label_asym_id
+_atom_site.auth_seq_id
+_atom_site.Cartn_x
+_atom_site.Cartn_y
+_atom_site.Cartn_z
+_atom_site.pdbx_PDB_model_num
+ATOM C CA GLY AA 1 0 0 0 1
+ATOM C CA GLY AA 2 3.8 0 0 1
+ATOM C CA GLY AA 3 7 0 1 1
+HETATM O O HOH AA 4 5 1 2 1
+ATOM C CA GLY AA 1 9 9 9 2
+"""
+    # Keep CI deterministic. The request must still pass the real editor CSP.
+    endpoint = 'https://files.rcsb.org/download/'
+    requests = []
+    waiting = []
+
+    def respond(route):
+        req = route.request
+        requests.append(req.url)
+        assert req.method == 'GET' and 'referer' not in req.headers
+        if req.url == endpoint + '1UBQ.cif':
+            waiting.append(route)
+            return
+        status = 200 if req.url == endpoint + '4HHB.cif' else 404
+        route.fulfill(status=status, headers={'access-control-allow-origin': '*'}, body=cif)
+
+    page.route(endpoint + '**', respond)
+    page.goto(root + 'studio/?lang=ru')
+    page.set_viewport_size({'width': 320, 'height': 720})
+    page.click('#lookup')
+    page.click('#pdbExamples button:first-of-type')
+    assert page.input_value('#pdbID') == '4HHB'
+    assert page.locator('#pdbDialog').evaluate('d => d.scrollWidth === d.clientWidth')
+    assert page.evaluate('() => document.documentElement.scrollWidth === innerWidth')
+    page.fill('#pdbID', '../4hhb')
+    page.keyboard.press('Enter')
+    page.wait_for_selector('#pdbMessage.error')
+    assert not requests and 'Введите' in page.inner_text('#pdbMessage')
+    page.fill('#pdbID', 'pdb_00004hhb')
+    page.keyboard.press('Enter')
+    page.wait_for_selector('#pdbDialog', state='hidden')
+    assert requests == [endpoint + '4HHB.cif']
+    assert page.get_attribute('#name a', 'href') == 'https://www.rcsb.org/structure/4HHB'
+    assert page.evaluate('() => [scene.atoms.length,model.atoms.length,model.chains]') == [4, 3, ['AA']]
+    page.click('header [lang=en]')
+    assert 'Model 1' in page.inner_text('#meta')
+    page.click('#lookup')
+    page.fill('#pdbID', '1bad')
+    page.click('#pdbLoad')
+    page.wait_for_selector('#pdbMessage.error')
+    assert 'not found' in page.inner_text('#pdbMessage')
+    page.fill('#pdbID', '1ubq')
+    with page.expect_request(endpoint + '1UBQ.cif'):
+        page.click('#pdbLoad')
+    page.keyboard.press('Escape')
+    page.wait_for_selector('#pdbDialog', state='hidden')
+    assert waiting and page.evaluate("() => scene.pdbID === '4HHB'")
+    waiting[0].abort()
+    for filename in ['local.cif', 'local.mmcif', 'local.cif.gz', 'local.mmcif.gz']:
+        data = gzip.compress(cif) if filename.endswith('.gz') else cif
+        page.set_input_files('#file', {'name':filename, 'mimeType':'application/octet-stream','buffer':data})
+        page.wait_for_function("() => !$('open').disabled")
+        assert page.evaluate("() => scene.name === 'local' && scene.atoms.length === 4 && !scene.pdbID")
+        assert not page.locator('#name a').count()
+        page.select_option('#protein', 'initial')
+    page.set_input_files('#file', {'name':'bad.cif','mimeType':'text/plain','buffer':b'data_empty'})
+    page.wait_for_selector('#alert')
+    assert 'mmCIF' in page.inner_text('#alert') and page.input_value('#protein') == 'initial'
+    assert len(requests) == 3
+    page.unroute(endpoint + '**', respond)
+    page.set_viewport_size({'width': 1060, 'height': 780})
+    print('PDB ID, cancellation, local mmCIF and gzip passed')
+
+
 def fallback(page,root):
     page.add_init_script("""HTMLCanvasElement.prototype.getContext = () => null;
         Object.defineProperty(window, 'localStorage', {get: () => { throw Error('unavailable') }})""")
@@ -166,6 +251,7 @@ def main():
             page.on('pageerror', lambda e: errors.append(str(e)))
             landing(page, root)
             examples(page, root, args.images)
+            imports(page,root)
             fallback(page,root)
             assert not errors, errors
             browser.close()

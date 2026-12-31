@@ -1,0 +1,22 @@
+<dialog id="pdbDialog" aria-labelledby="pdbTitle">
+ <form id="pdbForm">
+  <div class="row"><h2 id="pdbTitle" data-ru="Загрузить из RCSB PDB">Load from RCSB PDB</h2>
+   <button id="pdbClose" type="button" class="link" aria-label="Close" data-label-ru="Закрыть">✕</button>
+  </div>
+  <div>
+   <label for="pdbID">PDB ID</label>
+   <div class="row">
+    <input id="pdbID" type="text" placeholder="4HHB" autofocus autocomplete="off" spellcheck="false" autocapitalize="characters" aria-describedby="pdbInfo pdbMessage">
+    <button class="primary" id="pdbLoad" type="submit" data-ru="Загрузить">Load</button>
+   </div>
+   <div id="pdbExamples">
+    <span data-ru="Примеры">Examples</span>
+    <button type="button" title="Haemoglobin" data-title-ru="Гемоглобин">4HHB</button>
+    <button type="button" title="Ubiquitin" data-title-ru="Убиквитин">1UBQ</button>
+    <button type="button" title="Myoglobin" data-title-ru="Миоглобин">1A6M</button>
+   </div>
+  </div>
+  <p id="pdbInfo" data-ru="Студия запросит файл mmCIF у RCSB и откроет первую модель из записи. Локальные файлы остаются на устройстве.">The studio requests an mmCIF file from RCSB and opens the first model in the entry. Local files stay on your device.</p>
+  <div id="pdbMessage" role="status" aria-live="polite"></div>
+ </form>
+</dialog>
