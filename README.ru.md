@@ -1,12 +1,12 @@
 <p align="center">
-  <picture>
+  <a href="https://spicmaff.github.io/glint-inertia/?lang=ru"><picture>
     <source media="(max-width: 580px)" srcset="docs/ui/masthead-ru-mobile.jpg">
     <img src="docs/ui/masthead-ru.jpg" width="100%" alt="Glint Inertia · Молекулярная графика · PyMOL и WebGL 2">
-  </picture>
+  </picture></a>
 </p>
 
 <p align="center">
-  <a href="downloads/Glint-Inertia.html?raw=true"><img src="docs/ui/studio-ru.svg" width="140" alt="Скачать редактор (HTML)"></a>&nbsp;<a href="downloads/glint-inertia.zip?raw=true"><img src="docs/ui/pymol.svg" width="133" alt="Скачать плагин PyMOL (ZIP)"></a>
+  <a href="https://spicmaff.github.io/glint-inertia/studio/?lang=ru"><img src="docs/ui/studio-ru.svg" width="140" alt="Открыть студию"></a>&nbsp;<a href="downloads/glint-inertia.zip?raw=true"><img src="docs/ui/pymol.svg" width="133" alt="Скачать плагин PyMOL (ZIP)"></a>
   <a href="docs/guide.ru.md"><img src="docs/ui/guide-ru.svg" width="110" alt="Руководство"></a>&nbsp;<a href="README.md" title="Switch to English"><img src="docs/ui/language-ru.svg" width="170" alt="English"></a>
 </p>
 
@@ -30,20 +30,20 @@ https://github.com/user-attachments/assets/6e6e16ef-a401-4500-ac7c-bd51f69643b5
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/prints/ru/proteins.jpg">
     <img width="100%" src="docs/prints/ru/proteins.webp" alt="Glint · GFP (1EMA), Riso · кальмодулин (1CLL), Raster · иммуноглобулин G2a (1IGT), Ribbon · миоглобин (1A6M).">
   </picture></a><br>
-  <a href="downloads/Glint-Balance.html?raw=true"><picture>
+  <a href="https://spicmaff.github.io/glint-inertia/studio/?scene=compare&amp;lang=ru"><picture>
     <source media="(max-width: 700px)" srcset="docs/prints/ru/molecules-mobile.jpg">
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/prints/ru/molecules.jpg">
-    <img width="100%" src="docs/prints/ru/molecules.webp" alt="Glint · кофеин, Riso · пространственная модель ДМСО, Raster · аспирин, Ribbon · адамантан. Скачать файл для сравнения восьми вариантов.">
+    <img width="100%" src="docs/prints/ru/molecules.webp" alt="Glint · кофеин, Riso · пространственная модель ДМСО, Raster · аспирин, Ribbon · адамантан. Сравнить восемь вариантов кофеина.">
   </picture></a>
 </p>
 
 **Glint** обводит каждый атом тонким контуром. В **Riso** оттенки получаются при наложении двух красок, а в **Raster** тени складываются из точек. В **Ribbon** лента повторяет изгибы белковой цепи. Малые молекулы этот рендер строит из вокселей.
 
-[**Кофеин в восьми вариантах**](downloads/Glint-Balance.html?raw=true) — интерактивное сравнение четырёх рендеров. Шаростержневые и пространственные модели вращаются синхронно. В режиме **Баланс** углерод в Glint тёмно-бирюзовый, в Riso — цвета индиго. В режиме **CPK** базовый цвет каждого элемента одинаков во всех восьми окнах.
+[**Кофеин в восьми вариантах**](https://spicmaff.github.io/glint-inertia/studio/?scene=compare&lang=ru) — интерактивное сравнение четырёх рендеров. Шаростержневые и пространственные модели вращаются синхронно. В режиме **Баланс** углерод в Glint тёмно-бирюзовый, в Riso — цвета индиго. В режиме **CPK** базовый цвет каждого элемента одинаков во всех восьми окнах.
 
 ## Быстрый старт
 
-1. Скачайте [редактор](downloads/Glint-Inertia.html?raw=true) и откройте HTML-файл в браузере с WebGL 2. Он работает без интернета. Язык меняется кнопками **EN / RU**.
+1. [Откройте студию](https://spicmaff.github.io/glint-inertia/studio/?lang=ru) в браузере с WebGL 2. Для работы без интернета скачайте [HTML-файл](downloads/Glint-Inertia.html?raw=true). Язык меняется кнопками **EN / RU**.
 2. Откройте PDB, MOL или SDF либо [передайте выделение из PyMOL](docs/guide.ru.md#быстрый-старт). В галерее уже есть [28 белков](examples/orbit/README.ru.md) и [16 малых молекул](examples/molecules/README.ru.md).
 3. Поверните модель мышью. Для анимации выберите **Поворот и пауза** и нажмите <kbd>Пробел</kbd>. Прозрачный фон для PNG и частота кадров для GIF настраиваются в меню **Экспорт**.
 

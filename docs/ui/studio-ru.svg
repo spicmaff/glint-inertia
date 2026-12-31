@@ -1,8 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="140" height="46" viewBox="0 -3 140 46" role="img">
-  <title>Скачать редактор · HTML</title>
+  <title>Открыть студию</title>
   <rect width="140" height="40" rx="6" fill="#156b62"/>
-  <path fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M20 12v11m-5-5 5 5 5-5M13 23v4h14v-4"/>
-  <text x="31" y="25" font-size="13.2" font-family="Arial, Helvetica, sans-serif" font-weight="bold" fill="#ffffff">Редактор</text>
-  <path d="M96 11v18" stroke="white" opacity=".36"/>
-  <text x="100" y="24" font-size="12.4" font-family="monospace" letter-spacing=".6" fill="#fff9e9">HTML</text>
+  <text x="60" y="25" text-anchor="middle" font-size="12.7" font-family="Arial, Helvetica, sans-serif" font-weight="bold" fill="#fff">Открыть студию</text>
+  <path d="M116 25l10-10m-9 0h9v9" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"/>
 </svg>
