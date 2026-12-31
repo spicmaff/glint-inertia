@@ -9,11 +9,17 @@
 
 ## Quick start
 
-Download [Glint-Inertia.html](../downloads/Glint-Inertia.html?raw=true) and open it in a browser with WebGL 2. The editor runs offline. It opens in Russian if your browser uses Russian, and in English otherwise. The **EN / RU** switch remembers your choice if the browser allows local storage.
+Open the [studio](https://spicmaff.github.io/glint-inertia/studio/?lang=en) in a browser with WebGL 2. For offline work, download [Glint-Inertia.html](../downloads/Glint-Inertia.html?raw=true). It opens in Russian if your browser uses Russian, and in English otherwise. The **EN / RU** switch remembers your choice if the browser allows local storage.
 
 The first structure is green fluorescent protein (GFP). Press <kbd>Space</kbd> to set it turning. The list at the top includes [proteins](../examples/orbit/README.md) and [small molecules](../examples/molecules/README.md). The arrows step through the current collection.
 
-Use **Open file** for PDB, MOL and SDF files. The original scene stays in the list. For mmCIF files or a specific part of a structure, start in PyMOL.
+### Load a structure
+
+**PDB ID** opens a record from RCSB PDB. Enter `4HHB` or `pdb_00004hhb` and press **Load** to see haemoglobin. Click the ID above the model to open the [original entry](https://www.rcsb.org/structure/4HHB). The studio requests the deposited mmCIF file. It displays the first model and does not generate a biological assembly.
+
+**Open file** reads PDB, mmCIF (`.cif`, `.mmcif`), MOL and SDF locally. Browsers with gzip decompression also open `.cif.gz` and `.mmcif.gz`. The original scene stays in the list alongside the most recent import.
+
+The web studio and the downloadable HTML contact RCSB only when you submit an ID. Your files stay on your device. HTML snapshots created by PyMOL keep network access disabled and support local imports.
 
 ### Send a selection from PyMOL
 
@@ -84,7 +90,7 @@ Drag any model horizontally or press **Rotate** for an eight-second turn. **Edit
 ### Coordinates and bonds
 
 - The editor reads V2000 MOL files and the first record of a V2000 SDF file. A flat 2D layout stays flat. Single, double and triple bonds use one, two or three cylinders. Aromatic type 4 adds a dashed line. Charges and stereochemical annotations are omitted.
-- The editor treats a single residue of 2–256 atoms with no protein backbone as a small molecule. This applies to both PDB files and PyMOL selections. Bonds come from PyMOL or PDB `CONECT` records. Without a bond table the editor estimates single bonds from distances. Include a bond table to preserve bond orders.
+- The editor treats a single residue of 2–256 atoms with no protein backbone as a small molecule. This applies to PDB and mmCIF files and PyMOL selections. Bonds come from PyMOL or PDB `CONECT` records. Without a bond table the editor estimates single bonds from distances. Include a bond table to preserve bond orders.
 - Glint, Riso and Raster share a depth buffer between atoms and bonds. Ribbon draws both representations with voxels.
 
 [Caffeine in motion](../examples/molecules/caffeine-balance-h.mp4) · [Six clips and coordinate sources](../examples/molecules/README.md)
@@ -100,7 +106,7 @@ The six ribbon swatches run from shadows to highlights. **Ligand colours** and *
 <details>
 <summary><strong>How Ribbon builds the protein trace</strong></summary>
 
-Include Cα atoms in your selection. The editor reads secondary structure assignments from PyMOL or the `HELIX` and `SHEET` records in a PDB file. For unannotated chains it estimates the assignments from backbone geometry.
+Include Cα atoms in your selection. The editor reads secondary structure assignments from PyMOL, PDB `HELIX` and `SHEET` records, or mmCIF `_struct_conf` helices and `_struct_sheet_range` strands. For unannotated chains it estimates the assignments from backbone geometry.
 
 The 28 gallery proteins have fixed ranges in [ribbon.json](../glint_inertia/ribbon.json). Indices start at zero and refer to the displayed Cα trace. GFP uses the assignments from 1EMA. The other entries use estimates from backbone geometry.
 
@@ -184,7 +190,7 @@ The plugin copies the camera rotation and fits the selection to the frame. The o
 <details>
 <summary><strong>Input limits and accuracy</strong></summary>
 
-The limit is 200,000 atoms before filtering. The PDB reader takes the first model. For alternate locations it prefers a blank label, then A. Use a PyMOL selection for finer control. Rendering speed depends on the GPU, zoom and atom overlap.
+The editor reads up to 50 MB (including after decompression) and 200,000 atoms before filtering. PDB and mmCIF imports use the first model. For mmCIF the editor reads Cartesian coordinates from `_atom_site` in the first data block. It uses author chain IDs and residue numbers when available, retaining insertion codes and distinct label chains. BinaryCIF, fractional coordinates and chemical component dictionaries are outside the scope of this reader. For alternate locations it prefers a blank label, then A. Use a PyMOL selection for finer control. Rendering speed depends on the GPU, zoom and atom overlap.
 
 Colour bands, patches and squares are decorative. Atom radii are approximate. The WebGL renderer uses analytic spheres and calculates relief in screen space. Lighting and pattern placement can differ from the original offline renderer.
 
@@ -201,6 +207,7 @@ node tests/core.cjs
 node tests/finishes.cjs
 node tests/ribbon.cjs
 node tests/molecules.cjs
+node tests/mmcif.cjs
 ```
 
 The build writes to `dist/`. Run `python3 build.py --publish-files` to update all five files in `downloads/`.

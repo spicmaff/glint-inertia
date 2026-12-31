@@ -192,17 +192,7 @@ function mount(){
     }
     applyOptions();
   };
-  $('open').onclick=()=>$('file').click();
-  $('file').onchange=async e=>{
-    const f=e.target.files[0];e.target.value='';
-    if(!f)return;
-    try{
-      if(f.size>50000000)throw Error('File exceeds 50 MB. Select a smaller part of the structure in PyMOL.');
-      const parse=/\.(mol|sdf)$/i.test(f.name)?parseMol:parsePDB;
-      imported=parse(await f.text(),f.name.replace(/\.[^.]*$/,''));
-      sources();pickSource('file');
-    }catch(error){warn(error);}
-  };
+  mountImport();
   $('save').onclick=()=>download(new Blob([JSON.stringify(styleData(opt),null,2)],{type:'application/json'}),'glint-style.json');
   $('load').onclick=()=>$('json').click();
   $('json').onchange=async e=>{
@@ -266,6 +256,14 @@ function updateCaption(){
   const builtin=scene!==imported&&scene!==initialScene;
   $('name').textContent=reference?reference.id+' · '+galleryName(reference.name):
     builtin&&model.small?moleculeName(scene.name):scene.name;
+  if(scene.pdbID){
+    const link=document.createElement('a');
+    link.href='https://www.rcsb.org/structure/'+scene.pdbID;
+    link.target='_blank';link.rel='noopener noreferrer';
+    link.textContent=scene.name;
+    link.title=scene.title||tr('View entry at RCSB PDB','Открыть запись в RCSB PDB');
+    $('name').replaceChildren(link);
+  }
   const atoms=quantity(model.atoms.length,'atom','atoms',['атом','атома','атомов']);
   if(model.small){
     const bonds=quantity(model.bonds.length,'bond','bonds',['связь','связи','связей']);
@@ -275,6 +273,7 @@ function updateCaption(){
     const info=reference?tr('Gallery','Галерея'):quantity(model.chains.length,'chain','chains',['цепь','цепи','цепей']);
     $('meta').textContent=atoms+' · '+info+(scene.state?' · '+tr('State ','Состояние ')+scene.state:'');
   }
+  if(scene.modelNumber)$('meta').textContent+=' · '+tr('Model ','Модель ')+scene.modelNumber;
 }
 function reload(){
   if(!scene)return;
@@ -284,9 +283,12 @@ function reload(){
   updateCaption();
   refreshModel();
 }
-function setScene(input){
+function validateScene(input){
   if(!input.atoms.length||input.atoms.length>LIMIT)throw Error('Invalid atom count.');
   if(!input.atoms.every(a=>a.slice(0,3).every(x=>Number.isFinite(x)&&Math.abs(x)<1e7)))throw Error('Invalid coordinates.');
+}
+function setScene(input){
+  validateScene(input);
   pause();
   try{filterAtoms(input,opt);}catch(e){for(const k of flags)opt[k]=true;}
   scene=input;

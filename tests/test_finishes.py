@@ -13,6 +13,7 @@ from zipfile import ZipFile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from build import build, comparison
+from glint_inertia import studio as private_studio
 
 
 def payload(html, key='data'):
@@ -24,7 +25,8 @@ class FinishTests(unittest.TestCase):
         html = comparison()
         self.assertEqual(html.encode(), (ROOT / 'downloads' / 'Glint-360.html').read_bytes())
         self.assertNotIn('<!--', html)
-        self.assertIn("connect-src 'none'", html)
+        self.assertIn("connect-src https://files.rcsb.org/download/;", html)
+        self.assertIn('id="pdbDialog"', html)
         self.assertIsNone(payload(html))
         entries = payload(html, 'library')
         studio = (ROOT / 'downloads' / 'Glint-Inertia.html').read_text('utf-8')
@@ -114,12 +116,16 @@ class FinishTests(unittest.TestCase):
             self.assertEqual(payload(compact, 'library'), [])
             self.assertEqual(payload(compact, 'molecules'), [])
             for rendered in (html, compact):
+                self.assertIn("connect-src 'none'", rendered)
+                self.assertNotIn('fetch(', rendered)
+                self.assertNotIn('id="pdbDialog"', rendered)
+                self.assertIn('function parseMMCIF(', rendered)
                 self.assertIn((ROOT / 'glint_inertia' / 'presets.json').read_text('utf-8'), rendered)
                 self.assertIn((ROOT / 'glint_inertia' / 'ribbon-presets.json').read_text('utf-8'), rendered)
             self.assertEqual(payload(compact), payload(html))
             examples = d / 'examples.html'
             registered['glint']('', -1, str(examples), 0)
-            self.assertEqual(examples.read_text('utf-8'), comparison())
+            self.assertEqual(examples.read_text('utf-8'), private_studio())
             self.assertEqual(payload(html)['atoms'][0][11], [255, 64, 128])
             self.assertIn((ROOT / 'glint_inertia' / 'light.json').read_text('utf-8'), html)
             with self.assertRaises(FileExistsError):

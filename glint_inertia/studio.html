@@ -19,11 +19,12 @@
   <button id="prev" title="Previous gallery structure" data-title-ru="Предыдущая структура в галерее" aria-label="Previous structure" data-label-ru="Предыдущая структура">‹</button>
   <select id="protein" aria-label="Structure and gallery" data-label-ru="Структура и галерея"></select>
   <button id="next" title="Next gallery structure" data-title-ru="Следующая структура в галерее" aria-label="Next structure" data-label-ru="Следующая структура">›</button>
+  <button hidden id="lookup" aria-haspopup="dialog" title="Load from RCSB PDB" data-title-ru="Загрузить из RCSB PDB"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>PDB ID</button>
  </nav>
  <div class="grow"></div>
  <div class="language" role="group" aria-label="Language" data-label-ru="Язык"></div>
- <button id="open" aria-label="Open file" data-label-ru="Открыть файл" title="Open PDB, MOL or SDF (V2000)" data-title-ru="Открыть PDB, MOL или SDF (V2000)"><svg viewBox="0 0 24 24"><path d="M2 19V5h7l3 3h10v11z M2 11h20"/></svg><span data-ru="Открыть файл">Open file</span></button>
- <input hidden type="file" id="file" accept=".pdb,.ent,.pdb1,.txt,.mol,.sdf">
+ <button id="open" aria-label="Open file" data-label-ru="Открыть файл" title="Open PDB, mmCIF, MOL or SDF (V2000)" data-title-ru="Открыть PDB, mmCIF, MOL или SDF (V2000)"><svg viewBox="0 0 24 24"><path d="M2 19V5h7l3 3h10v11z M2 11h20"/></svg><span data-ru="Открыть файл">Open file</span></button>
+ <input hidden type="file" id="file" accept=".pdb,.ent,.pdb1,.txt,.cif,.mmcif,.cif.gz,.mmcif.gz,.mol,.sdf">
  <button class="primary" id="export" aria-label="Export" data-label-ru="Экспорт"><svg viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span data-ru="Экспорт">Export</span></button>
 </header>
 <main>
@@ -144,6 +145,7 @@
  <small id="time"></small></div>
  <div class="row"><span id="status" role="status"></span><button type="button" class="primary" id="render">Save PNG</button></div>
 </form></dialog>
+<!--lookup.html-->
 <div id="alert" role="alert" hidden></div>
 <!--compare.html-->
 <script id="data" type="application/json"><!--scene--></script>
@@ -157,6 +159,8 @@
 const $=id=>document.getElementById(id);
 <!--locale.js-->
 <!--structure.js-->
+<!--mmcif.js-->
+<!--import.js-->
 <!--molecules.js-->
 <!--inertia.js-->
 const lightNet=<!--light.json-->;
@@ -173,4 +177,5 @@ const ribbonPresets=<!--ribbon-presets.json-->;
 <!--presets.js-->
 <!--compare.js-->
 <!--studio.js-->
+<!--lookup.js-->
 </script></body></html>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://files.rcsb.org/download/; base-uri 'none'; form-action 'none'">
 <title>Glint Inertia · Molecular graphics editor</title>
 <style>:root{--border:#deddd6;--ink:#252722;--teal:#206d63;--white:#fffefa;--paper:#fbf8ef;--accent:#cf532b;color:var(--ink);font:14px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
 *{box-sizing:border-box}
@@ -113,6 +113,28 @@ dialog::backdrop{background:#271e1250}
 /* The stage and controls stay in place when switching structures or comparing prints. */
 #sources{display:flex;align-items:center;margin-left:20px;gap:4px;min-width:0}
 #sources button{font:23px Georgia,serif;width:34px;flex-shrink:0}
+#sources #lookup{width:auto;margin-left:5px;font:inherit;font-size:12px;font-weight:600;letter-spacing:.3px;color:var(--teal);gap:5px}
+#lookup svg{width:15px;height:15px;stroke-width:2}
+#name a{pointer-events:auto;color:inherit;text-decoration:none}
+#name a:after{content:"";display:inline-block;width:10px;height:10px;margin-left:6px;background:linear-gradient(135deg,transparent 42%,currentColor 45% 55%,transparent 58%);border-right:1.5px solid;border-top:1.5px solid}
+#name a:hover{text-decoration:underline;text-underline-offset:3px}
+#pdbDialog{width:min(390px,94vw);padding:22px}
+#pdbForm{grid-template-columns:minmax(0,1fr)}
+#pdbForm label{font-size:12px;font-weight:600;letter-spacing:.06em;display:block;margin-bottom:6px;color:var(--teal)}
+#pdbID{height:40px;flex:1;min-width:0;border:1px solid #bcbfb7;border-radius:8px;padding:0 10px;background:var(--paper);color:var(--ink);font:500 16px ui-monospace,monospace}
+#pdbLoad{height:40px}
+#pdbExamples{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:#5d5e56}
+#pdbExamples button{height:28px;padding:0 7px;font:12px ui-monospace,monospace;color:var(--teal)}
+#pdbInfo{color:#56594f;margin:0;font-size:13px;line-height:1.55}
+#pdbMessage{font-size:13px;color:var(--teal)}
+#pdbMessage:empty{display:none}
+#pdbMessage.error{color:#a63617}
+#pdbForm :disabled{opacity:.6;cursor:progress}
+@media(max-width:390px){#pdbDialog{padding:16px}#pdbLoad{padding:0 10px}}
+@media(max-width:350px){#pdbID{font-size:15px;padding:0 6px}#pdbLoad{padding:0 8px}}
+@media(max-width:1140px){#sources:has(#lookup:not([hidden])) #sourceLabel{display:none}}
+@media(max-width:1020px){#sources #lookup svg{display:none}}
+@media(max-width:730px){#sources #lookup{margin-left:2px}}
 #protein{width:clamp(210px,29vw,420px);min-width:0;text-overflow:ellipsis}
 #viewport{position:absolute;inset:0 0 106px;touch-action:none;user-select:none}
 #pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;height:100%;padding:78px 12px 0;align-items:center}
@@ -322,11 +344,12 @@ body:has(#compare[open]){overflow:hidden}
   <button id="prev" title="Previous gallery structure" data-title-ru="Предыдущая структура в галерее" aria-label="Previous structure" data-label-ru="Предыдущая структура">‹</button>
   <select id="protein" aria-label="Structure and gallery" data-label-ru="Структура и галерея"></select>
   <button id="next" title="Next gallery structure" data-title-ru="Следующая структура в галерее" aria-label="Next structure" data-label-ru="Следующая структура">›</button>
+  <button hidden id="lookup" aria-haspopup="dialog" title="Load from RCSB PDB" data-title-ru="Загрузить из RCSB PDB"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>PDB ID</button>
  </nav>
  <div class="grow"></div>
  <div class="language" role="group" aria-label="Language" data-label-ru="Язык"></div>
- <button id="open" aria-label="Open file" data-label-ru="Открыть файл" title="Open PDB, MOL or SDF (V2000)" data-title-ru="Открыть PDB, MOL или SDF (V2000)"><svg viewBox="0 0 24 24"><path d="M2 19V5h7l3 3h10v11z M2 11h20"/></svg><span data-ru="Открыть файл">Open file</span></button>
- <input hidden type="file" id="file" accept=".pdb,.ent,.pdb1,.txt,.mol,.sdf">
+ <button id="open" aria-label="Open file" data-label-ru="Открыть файл" title="Open PDB, mmCIF, MOL or SDF (V2000)" data-title-ru="Открыть PDB, mmCIF, MOL или SDF (V2000)"><svg viewBox="0 0 24 24"><path d="M2 19V5h7l3 3h10v11z M2 11h20"/></svg><span data-ru="Открыть файл">Open file</span></button>
+ <input hidden type="file" id="file" accept=".pdb,.ent,.pdb1,.txt,.cif,.mmcif,.cif.gz,.mmcif.gz,.mol,.sdf">
  <button class="primary" id="export" aria-label="Export" data-label-ru="Экспорт"><svg viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span data-ru="Экспорт">Export</span></button>
 </header>
 <main>
@@ -447,6 +470,29 @@ body:has(#compare[open]){overflow:hidden}
  <small id="time"></small></div>
  <div class="row"><span id="status" role="status"></span><button type="button" class="primary" id="render">Save PNG</button></div>
 </form></dialog>
+<dialog id="pdbDialog" aria-labelledby="pdbTitle">
+ <form id="pdbForm">
+  <div class="row"><h2 id="pdbTitle" data-ru="Загрузить из RCSB PDB">Load from RCSB PDB</h2>
+   <button id="pdbClose" type="button" class="link" aria-label="Close" data-label-ru="Закрыть">✕</button>
+  </div>
+  <div>
+   <label for="pdbID">PDB ID</label>
+   <div class="row">
+    <input id="pdbID" type="text" placeholder="4HHB" autofocus autocomplete="off" spellcheck="false" autocapitalize="characters" aria-describedby="pdbInfo pdbMessage">
+    <button class="primary" id="pdbLoad" type="submit" data-ru="Загрузить">Load</button>
+   </div>
+   <div id="pdbExamples">
+    <span data-ru="Примеры">Examples</span>
+    <button type="button" title="Haemoglobin" data-title-ru="Гемоглобин">4HHB</button>
+    <button type="button" title="Ubiquitin" data-title-ru="Убиквитин">1UBQ</button>
+    <button type="button" title="Myoglobin" data-title-ru="Миоглобин">1A6M</button>
+   </div>
+  </div>
+  <p id="pdbInfo" data-ru="Студия запросит файл mmCIF у RCSB и откроет первую модель из записи. Локальные файлы остаются на устройстве.">The studio requests an mmCIF file from RCSB and opens the first model in the entry. Local files stay on your device.</p>
+  <div id="pdbMessage" role="status" aria-live="polite"></div>
+ </form>
+</dialog>
+
 <div id="alert" role="alert" hidden></div>
 <dialog id="compare" aria-label="Glint Inertia">
  <div class="top bar">
@@ -1158,7 +1204,19 @@ const ruErrors={
   'GPU readback failed. Try a smaller export.':'Не удалось сохранить кадр. Выберите меньшее разрешение.',
   'Invalid atom coordinates in the PDB file.':'В файле PDB неверные координаты атомов.',
   'Over 200,000 atoms. Send a smaller selection from PyMOL.':'Более 200 000 атомов. Выберите меньший фрагмент в PyMOL.',
-  'No PDB atoms found. For mmCIF use the PyMOL plugin.':'В PDB не найдены атомы. Для mmCIF используйте плагин PyMOL.',
+  'No PDB atoms found.':'В файле PDB нет атомов.',
+  'Incomplete or invalid mmCIF data.':'Файл mmCIF неполный или содержит ошибку.',
+  'Invalid atom coordinates in the mmCIF file.':'В файле mmCIF неверные координаты атомов.',
+  'Missing element, atom or residue name in mmCIF.':'В файле mmCIF не указан элемент, имя атома или название остатка.',
+  'No atom coordinates found in mmCIF.':'В файле mmCIF нет координат атомов.',
+  'Unzip this file and open the .cif file.':'Распакуйте архив и откройте файл .cif.',
+  'Cannot decompress this mmCIF file.':'Не удалось распаковать файл mmCIF.',
+  'Enter a PDB ID such as 4HHB or pdb_00004hhb.':'Введите PDB ID, например 4HHB или pdb_00004hhb.',
+  'Entry not found. Check the PDB ID.':'Запись не найдена. Проверьте PDB ID.',
+  'The returned PDB ID does not match the request.':'PDB ID в файле не совпадает с запрошенным.',
+  'RCSB could not serve this entry. Try again later.':'RCSB не вернул файл. Повторите попытку позже.',
+  'RCSB took too long to respond. Try again.':'Время ожидания ответа RCSB истекло. Повторите попытку.',
+  'Could not reach RCSB. Check your connection or open a local file.':'Нет связи с RCSB. Проверьте подключение к интернету или откройте локальный файл.',
   'No atoms left. Enable water, hydrogen or ligands under Structure.':'Все атомы скрыты. В разделе «Структура» включите воду, водород или лиганды.',
   'File exceeds 50 MB. Select a smaller part of the structure in PyMOL.':'Файл больше 50 МБ. Выделите в PyMOL нужную часть структуры.',
   'Preset file exceeds 1 MB.':'Файл пресета больше 1 МБ.',
@@ -1220,7 +1278,7 @@ function parsePDB(text,name){
       field(16,17),Number(rec==='HETATM'),'',null,field(72,76)]);
     if(atoms.length>LIMIT)throw Error('Over 200,000 atoms. Send a smaller selection from PyMOL.');
   }
-  if(!atoms.length)throw Error('No PDB atoms found. For mmCIF use the PyMOL plugin.');
+  if(!atoms.length)throw Error('No PDB atoms found.');
   for(const a of atoms){
     if(a[7]!=='CA')continue;
     const pos=parseInt(a[5],10);
@@ -1329,6 +1387,222 @@ function atomData(model,opt){
   // Bond cylinders follow the atom rows, sharing the depth and ID buffers.
   model.rods?.forEach(({a,b,r},i)=>texels.set([...a,r,...b],(model.atoms.length+i+1)*16));
   return texels;
+}
+
+// Read the first PDBx/mmCIF data block. Token boundaries are independent
+// of line breaks. Only a bare word can be a tag, a keyword or a null marker.
+function cifRows(source,visit){
+  const text=source.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+  const malformed=()=>{throw Error('Incomplete or invalid mmCIF data.');};
+  const space=c=>c===' '||c==='\t'||c==='\n';
+  let i=0,kind='';
+  function next(){
+    while(i<text.length){
+      if(space(text[i])){i++;continue;}
+      if(text[i]!=='#')break;
+      const end=text.indexOf('\n',i);
+      i=end<0?text.length:end+1;
+    }
+    if(i===text.length){kind='end';return '';}
+    kind='value';
+    const start=i,c=text[i++];
+    if(c===';'&&(!start||text[start-1]==='\n')){
+      const end=text.indexOf('\n;',i);
+      if(end<0)malformed();
+      i=end+2;
+      if(i<text.length&&!space(text[i]))malformed();
+      return text.slice(start+1,end);
+    }
+    if(c==="'"||c==='"'){
+      while(i<text.length&&text[i]!=='\n'){
+        if(text[i++]===c&&(i===text.length||space(text[i])))return text.slice(start+1,i-1);
+      }
+      malformed();
+    }
+    while(i<text.length&&!space(text[i]))i++;
+    const token=text.slice(start,i);
+    if(c==='_'){kind='tag';return token.toLowerCase();}
+    if(/^(?:loop_$|stop_$|data_|save_|global_$)/i.test(token)){
+      kind=token.slice(0,4).toLowerCase();
+    }
+    return token==='.'||token==='?'?'':token;
+  }
+
+  const keep=new Set(['_atom_site','_struct_conf','_struct_sheet_range','_entry','_struct']);
+  const singles=new Map();
+  let word=next();
+  if(kind==='data')word=next();
+  while(kind!=='end'&&kind!=='data'){
+    if(kind==='tag'){
+      const [category,field]=word.split('.');
+      const value=next();
+      if(kind!=='value')malformed();
+      if(keep.has(category)){
+        if(!singles.has(category))singles.set(category,Object.create(null));
+        const row=singles.get(category);
+        if(!field||Object.hasOwn(row,field))malformed();
+        row[field]=value;
+      }
+      word=next();
+      continue;
+    }
+    if(kind!=='loop')malformed();
+    word=next();
+    const category=word.split('.')[0],fields=[],row=Object.create(null);
+    while(kind==='tag'){
+      const [group,field]=word.split('.');
+      if(group!==category||!field||Object.hasOwn(row,field))malformed();
+      fields.push(field);
+      row[field]='';
+      word=next();
+    }
+    if(!fields.length||kind!=='value')malformed();
+    // Reuse a single row even for large coordinate tables.
+    const wanted=keep.has(category);
+    while(kind==='value'){
+      for(const field of fields){
+        if(kind!=='value')malformed();
+        if(wanted)row[field]=word;
+        word=next();
+      }
+      if(wanted)visit(category,row);
+    }
+    if(kind==='stop')word=next();
+  }
+  for(const [category,row] of singles)visit(category,row);
+}
+
+function parseMMCIF(text,name){
+  const atoms=[],trace=[],ranges=new Map();
+  let model,entry='',title='';
+  function coordinate(value){
+    const number=Number(value?.replace(/\(\d+\)$/,''));
+    if(!value||!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?(?:\(\d+\))?$/.test(value)||
+       !Number.isFinite(number)||Math.abs(number)>=1e7)throw Error('Invalid atom coordinates in the mmCIF file.');
+    return number;
+  }
+  // Prefer label sequence positions for secondary structure. Author numbers
+  // can skip, repeat with insertion codes, or differ between depositions.
+  function secondary(row,ss){
+    let labelled=false;
+    for(const mode of ['label','auth']){
+      const chain=row['beg_'+mode+'_asym_id'];
+      const lo=row['beg_'+mode+'_seq_id'],hi=row['end_'+mode+'_seq_id'];
+      if(!chain||chain!==row['end_'+mode+'_asym_id']||!lo||!hi||
+         !Number.isInteger(+lo)||!Number.isInteger(+hi))continue;
+      const key=mode+':'+chain;
+      if(!ranges.has(key))ranges.set(key,[]);
+      ranges.get(key).push({lo:+lo,hi:+hi,ss,labelled,
+        begin:mode==='auth'&&row.pdbx_beg_pdb_ins_code||'',
+        end:mode==='auth'&&row.pdbx_end_pdb_ins_code||''});
+      labelled=true;
+    }
+  }
+  cifRows(text,(category,row)=>{
+    if(category==='_entry'){entry=row.id||'';return;}
+    if(category==='_struct'){title=(row.title||'').replace(/\s+/g,' ').trim();return;}
+    if(category==='_struct_conf'){
+      if(/^HELX/i.test(row.conf_type_id))secondary(row,'H');
+      return;
+    }
+    if(category==='_struct_sheet_range'){secondary(row,'S');return;}
+    const current=row.pdbx_pdb_model_num||'1';
+    model??=current;
+    if(current!==model)return;
+    if(atoms.length>=LIMIT)throw Error('Over 200,000 atoms. Send a smaller selection from PyMOL.');
+    const el=row.type_symbol?.toUpperCase(),atom=row.label_atom_id||row.auth_atom_id;
+    const comp=row.label_comp_id||row.auth_comp_id;
+    if(!el||!atom||!comp)throw Error('Missing element, atom or residue name in mmCIF.');
+    const chain=row.auth_asym_id||row.label_asym_id||'';
+    const ins=row.pdbx_pdb_ins_code||'';
+    const seq=row.auth_seq_id||row.label_seq_id||'';
+    const a=[coordinate(row.cartn_x),coordinate(row.cartn_y),coordinate(row.cartn_z),
+      el,chain,seq+ins,comp,atom,row.label_alt_id||row.auth_alt_id||'',
+      Number(row.group_pdb?.toUpperCase()==='HETATM'),'',null,row.label_asym_id||'',''];
+    atoms.push(a);
+    if(atom==='CA'&&el==='C')trace.push({a,label:row.label_seq_id,auth:row.auth_seq_id,ins});
+  });
+  if(!atoms.length)throw Error('No atom coordinates found in mmCIF.');
+  for(const {a,label,auth,ins} of trace){
+    const hasLabel=label&&a[12];
+    const match=hasLabel&&ranges.get('label:'+a[12])?.find(r=>+label>=r.lo&&+label<=r.hi)||
+      auth&&ranges.get('auth:'+a[4])?.find(r=>!(hasLabel&&r.labelled)&&
+        (+auth>r.lo||+auth===r.lo&&ins>=r.begin)&&(+auth<r.hi||+auth===r.hi&&ins<=r.end));
+    if(match)a[13]=match.ss;
+  }
+  return {atoms,name,view:identity,entry,title,modelNumber:model};
+}
+
+const byteLimit=50000000;
+function checkSize(bytes){
+  if(bytes>byteLimit)throw Error('File exceeds 50 MB. Select a smaller part of the structure in PyMOL.');
+}
+
+// Check the decoded byte count too. HTTP lengths may be absent or compressed.
+async function structureText(stream){
+  const reader=stream.getReader(),decoder=new TextDecoder(),parts=[];
+  let size=0;
+  try{
+    for(;;){
+      const {value,done}=await reader.read();
+      if(done)break;
+      size+=value.byteLength;
+      checkSize(size);
+      parts.push(decoder.decode(value,{stream:true}));
+    }
+    parts.push(decoder.decode());
+    return parts.join('');
+  }catch(error){
+    reader.cancel().catch(()=>{});
+    throw error;
+  }finally{reader.releaseLock();}
+}
+
+async function parseStructureFile(file){
+  checkSize(file.size);
+  const zipped=/\.(?:mm)?cif\.gz$/i.test(file.name);
+  const filename=zipped?file.name.slice(0,-3):file.name;
+  const name=filename.replace(/\.[^.]*$/,'');
+  let text;
+  if(zipped){
+    if(typeof DecompressionStream==='undefined')throw Error('Unzip this file and open the .cif file.');
+    try{text=await structureText(file.stream().pipeThrough(new DecompressionStream('gzip')));}
+    catch(error){
+      if(error instanceof TypeError)throw Error('Cannot decompress this mmCIF file.');
+      throw error;
+    }
+  }else text=await file.text();
+  if(/\.(mol|sdf)$/i.test(filename))return parseMol(text,name);
+  if(/\.(?:mm)?cif$/i.test(filename)||/^(?:\s|#[^\n]*\n)*data_\S/i.test(text))return parseMMCIF(text,name);
+  return parsePDB(text,name);
+}
+
+function showImport(data){
+  // Validate coordinates before replacing the current selection or camera.
+  validateScene(data);
+  const previous=imported,selection=$('protein').value;
+  try{
+    imported=data;
+    sources();pickSource('file');
+    $('alert').hidden=true;
+  }catch(error){
+    imported=previous;
+    sources();
+    if(selection)pickSource(selection);
+    throw error;
+  }
+}
+
+function mountImport(){
+  $('open').onclick=()=>$('file').click();
+  $('file').onchange=async e=>{
+    const f=e.target.files[0];e.target.value='';
+    if(!f)return;
+    $('open').disabled=$('lookup').disabled=true;
+    try{showImport(await parseStructureFile(f));}
+    catch(error){warn(error);}
+    finally{$('open').disabled=$('lookup').disabled=false;}
+  };
 }
 
 // CPK-inspired inks. The first entry is for bonds and the last for unlisted
@@ -3491,17 +3765,7 @@ function mount(){
     }
     applyOptions();
   };
-  $('open').onclick=()=>$('file').click();
-  $('file').onchange=async e=>{
-    const f=e.target.files[0];e.target.value='';
-    if(!f)return;
-    try{
-      if(f.size>50000000)throw Error('File exceeds 50 MB. Select a smaller part of the structure in PyMOL.');
-      const parse=/\.(mol|sdf)$/i.test(f.name)?parseMol:parsePDB;
-      imported=parse(await f.text(),f.name.replace(/\.[^.]*$/,''));
-      sources();pickSource('file');
-    }catch(error){warn(error);}
-  };
+  mountImport();
   $('save').onclick=()=>download(new Blob([JSON.stringify(styleData(opt),null,2)],{type:'application/json'}),'glint-style.json');
   $('load').onclick=()=>$('json').click();
   $('json').onchange=async e=>{
@@ -3565,6 +3829,14 @@ function updateCaption(){
   const builtin=scene!==imported&&scene!==initialScene;
   $('name').textContent=reference?reference.id+' · '+galleryName(reference.name):
     builtin&&model.small?moleculeName(scene.name):scene.name;
+  if(scene.pdbID){
+    const link=document.createElement('a');
+    link.href='https://www.rcsb.org/structure/'+scene.pdbID;
+    link.target='_blank';link.rel='noopener noreferrer';
+    link.textContent=scene.name;
+    link.title=scene.title||tr('View entry at RCSB PDB','Открыть запись в RCSB PDB');
+    $('name').replaceChildren(link);
+  }
   const atoms=quantity(model.atoms.length,'atom','atoms',['атом','атома','атомов']);
   if(model.small){
     const bonds=quantity(model.bonds.length,'bond','bonds',['связь','связи','связей']);
@@ -3574,6 +3846,7 @@ function updateCaption(){
     const info=reference?tr('Gallery','Галерея'):quantity(model.chains.length,'chain','chains',['цепь','цепи','цепей']);
     $('meta').textContent=atoms+' · '+info+(scene.state?' · '+tr('State ','Состояние ')+scene.state:'');
   }
+  if(scene.modelNumber)$('meta').textContent+=' · '+tr('Model ','Модель ')+scene.modelNumber;
 }
 function reload(){
   if(!scene)return;
@@ -3583,9 +3856,12 @@ function reload(){
   updateCaption();
   refreshModel();
 }
-function setScene(input){
+function validateScene(input){
   if(!input.atoms.length||input.atoms.length>LIMIT)throw Error('Invalid atom count.');
   if(!input.atoms.every(a=>a.slice(0,3).every(x=>Number.isFinite(x)&&Math.abs(x)<1e7)))throw Error('Invalid coordinates.');
+}
+function setScene(input){
+  validateScene(input);
   pause();
   try{filterAtoms(input,opt);}catch(e){for(const k of flags)opt[k]=true;}
   scene=input;
@@ -3801,5 +4077,99 @@ function exportUI(){
     }
   };
 }
+
+// Public studio builds only. No requests on start, typing or example selection.
+function pdbIdentifier(value){
+  const id=value.trim();
+  if(/^[1-9][a-z0-9]{3}$/i.test(id))return id.toUpperCase();
+  if(/^pdb_[a-z0-9]{8}$/i.test(id)){
+    return /^pdb_0000[1-9]/i.test(id)?id.slice(-4).toUpperCase():id.toLowerCase();
+  }
+  return '';
+}
+
+async function loadPDBEntry(value,signal){
+  const id=pdbIdentifier(value);
+  if(!id)throw Error('Enter a PDB ID such as 4HHB or pdb_00004hhb.');
+  const response=await fetch('https://files.rcsb.org/download/'+id+'.cif',{
+    signal,credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'
+  });
+  if(!response.ok){
+    if(response.status===404)throw Error('Entry not found. Check the PDB ID.');
+    throw Error('RCSB could not serve this entry. Try again later.');
+  }
+  const length=Number(response.headers.get('Content-Length'));
+  if(length>byteLimit){
+    response.body?.cancel().catch(()=>{});
+    checkSize(length);
+  }
+  const result=parseMMCIF(await structureText(response.body),'PDB · '+id);
+  if(pdbIdentifier(result.entry)!==id)throw Error('The returned PDB ID does not match the request.');
+  result.pdbID=id;
+  return result;
+}
+
+function mountLookup(){
+  const dialog=$('pdbDialog'),input=$('pdbID'),message=$('pdbMessage');
+  const controls=dialog.querySelectorAll('input,button:not(#pdbClose)');
+  let request=null;
+  function showMessage(text,error=false){
+    message.textContent=text;
+    message.classList.toggle('error',error);
+  }
+  function busy(value){
+    for(const node of controls)node.disabled=value;
+    $('pdbForm').setAttribute('aria-busy',String(value));
+  }
+  function stop(){
+    request?.abort();
+    request=null;
+    busy(false);
+  }
+  $('lookup').hidden=false;
+  $('lookup').onclick=()=>{
+    showMessage('');
+    dialog.showModal();
+    input.select();
+  };
+  $('pdbClose').onclick=()=>{stop();dialog.close();};
+  dialog.oncancel=stop;
+  input.oninput=()=>showMessage('');
+  for(const button of $('pdbExamples').querySelectorAll('button')){
+    button.onclick=()=>{
+      showMessage('');
+      input.value=button.textContent;
+      input.focus();input.select();
+    };
+  }
+  $('pdbForm').onsubmit=async e=>{
+    e.preventDefault();
+    if(request)return;
+    const controller=request=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),30000);
+    try{
+      busy(true);
+      showMessage(tr('Loading structure…','Загружаем структуру…'));
+      const data=await loadPDBEntry(input.value,controller.signal);
+      if(request!==controller||!dialog.open)return;
+      showImport(data);
+      showMessage('');
+      dialog.close();
+    }catch(error){
+      if(request!==controller)return;
+      const reason=controller.signal.aborted?'RCSB took too long to respond. Try again.':
+        error instanceof TypeError?'Could not reach RCSB. Check your connection or open a local file.':error.message;
+      showMessage(errorText(reason),true);
+    }finally{
+      clearTimeout(timer);
+      if(request===controller){
+        request=null;
+        busy(false);
+        if(dialog.open){input.focus();input.select();}
+      }
+    }
+  };
+}
+if(renderer)mountLookup();
 
 </script></body></html>

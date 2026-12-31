@@ -13,12 +13,12 @@ def demo():
     """Match the starting orientation of the original 1EMA print."""
     return studio(dict(name='1EMA · GFP', pdb=(ROOT/'examples'/'1ema.pdb').read_text('ascii'),
                        view=[.399236, .325256, -.857216, -.781812, -.367627, -.503607,
-                             -.478937, .871240, .107519]))
+                             -.478937, .871240, .107519]), pdb_lookup=True)
 
 
 def comparison():
     """The same studio, starting in side-by-side gallery mode."""
-    return studio()
+    return studio(pdb_lookup=True)
 
 
 def build(out=None):
@@ -26,7 +26,7 @@ def build(out=None):
     out = ROOT/'dist' if out is None else Path(out)
     out.mkdir(exist_ok=True, parents=True)
     (out/'Glint-Inertia.html').write_bytes(demo().encode('utf-8'))
-    small = studio(molecules_only=True)
+    small = studio(molecules_only=True, pdb_lookup=True)
     (out/'Glint-Molecules.html').write_bytes(small.encode('utf-8'))
     balance = small.replace('<body>', '<body data-start="balance">', 1)
     (out/'Glint-Balance.html').write_bytes(balance.encode('utf-8'))
