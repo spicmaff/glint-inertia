@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" role="img" aria-labelledby="name">
-  <title id="name">Glint Inertia</title>
-  <rect width="48" height="48" fill="#fbf8ef" rx="5"/>
-  <g transform="translate(5 5)">
-    <path d="M22 4H4V34H34V18H19V24" fill="none" stroke="#201d19" stroke-width="4.5"/>
-    <path d="M26 2h10v10H26z" fill="#d85b35"/>
-    <path d="M11 10h8v8h-8z" fill="#156b62"/>
-  </g>
-</svg>

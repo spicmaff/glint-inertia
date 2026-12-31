@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf8ef">
+  <title>Glint Inertia · Molecular graphics studio</title>
+  <meta name="description" content="Draw proteins and small molecules in your browser. Open a PDB, MOL or SDF file, or start with one of 44 examples. Export PNG illustrations and animated GIFs.">
+  <meta property="og:title" content="Glint Inertia · Molecular graphics studio">
+  <meta property="og:description" content="Molecular illustrations and animations in your browser.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://spicmaff.github.io/glint-inertia/assets/social.png">
+  <link rel="icon" type="image/svg+xml" href="mark.svg">
+  <link rel="stylesheet" href="site.css">
+  <script defer src="site.js"></script>
+  <script defer src="turntable.js"></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="right" viewBox="0 0 24 24"><path d="M2 12h19m-8-8 8 8-8 8"/></symbol>
+    <symbol id="get" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z" fill="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M8.5 5v14m7-14v14" stroke-width="3.5"/></symbol>
+    <symbol id="github" viewBox="0 0 24 24">
+      <path stroke="none" fill="currentColor" d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.82-.26.82-.58v-2.24c-3.34.73-4.04-1.42-4.04-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.1-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.66-.3-5.46-1.33-5.46-5.93 0-1.31.47-2.38 1.23-3.22-.12-.3-.53-1.52.12-3.18 0 0 1-.32 3.3 1.23a11.4 11.4 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.66.24 2.88.12 3.18.76.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.32c0 .32.22.69.83.57A12 12 0 0 0 12 .5Z"/>
+    </symbol>
+  </svg>
+  <header class="wrap">
+    <a class="brand" href="./"><img src="assets/Glint-Inertia.svg" width="188" height="38" alt="Glint Inertia"></a>
+    <nav id="nav" aria-label="Project" data-label="Проект">
+      <a href="#gallery" data-ru="Галерея">Gallery</a>
+      <a href="#downloads" data-ru="Скачать">Downloads</a>
+      <a class="guide" href="https://github.com/spicmaff/glint-inertia/blob/main/docs/guide.md"><span data-ru="Руководство">Guide</span><svg aria-hidden="true"><use href="#out"/></svg></a>
+    </nav>
+    <div class="tools">
+      <a class="git" href="https://github.com/spicmaff/glint-inertia" aria-label="GitHub"><svg aria-hidden="true"><use href="#github"/></svg><span>GitHub</span></a>
+      <div class="language" role="group" aria-label="Language" data-label="Язык">
+        <button lang="en" aria-label="English" aria-pressed="true">EN</button>
+        <button lang="ru" aria-label="Русский" aria-pressed="false">RU</button>
+      </div>
+      <button id="menu" aria-expanded="false" aria-controls="nav" aria-label="Menu" data-label="Меню"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 7h20M2 17h20"/></svg></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero wrap" aria-labelledby="headline">
+      <div class="intro">
+        <div class="kicker"><i class="swatch" aria-hidden="true"></i><span data-ru="Молекулярная графика">Molecular graphics</span></div>
+        <h1 id="headline"><span data-ru="Молекулы">Molecules</span><br><em data-ru="в движении">in motion</em></h1>
+        <p data-ru="Рисуйте белки и малые молекулы в браузере. Сохраняйте отдельные кадры в PNG, а вращение модели — в GIF.">Illustrate proteins and small molecules in your browser. Save a still image as a PNG or a rotating model as a GIF.</p>
+        <div class="actions">
+          <a class="launch" href="studio/"><span data-ru="Открыть студию">Open studio</span><svg aria-hidden="true"><use href="#out"/></svg></a>
+          <a id="watch" href="assets/Glint-Inertia-Web.mp4"><i><svg aria-hidden="true"><use href="#play"/></svg></i><span data-ru="Смотреть демо">Watch demo</span><small>0:15</small></a>
+        </div>
+      </div>
+
+      <figure id="figure">
+        <div class="art">
+          <div class="sun"></div>
+          <svg class="orbit" viewBox="0 0 600 480" fill="none" aria-hidden="true">
+            <g stroke="currentColor" stroke-width="1.3">
+              <path d="M19 48h18m-9-9v18m535-9h18m-9-9v18M19 437h18m-9-9v18m535-9h18m-9-9v18"/>
+              <circle cx="300" cy="240" r="220" stroke-dasharray="1 6" stroke-linecap="round"/>
+              <path d="M289 20h22M300 10v20M289 460h22M300 450v20M70 240h20m-10-10v20M510 240h20m-10-10v20" opacity=".8"/>
+            </g>
+            <g transform="rotate(-20 300 240)" stroke="currentColor" stroke-width=".85" opacity=".85">
+              <ellipse cx="300" cy="240" rx="291" ry="104"/>
+              <circle cx="9" cy="240" r="4" fill="currentColor"/>
+              <circle cx="591" cy="240" r="4" fill="currentColor"/>
+            </g>
+            <path fill="#d75930" d="M118 91h16v16h-16z" transform="rotate(18 126 99)"/>
+            <path fill="#18756a" d="M480 385h13v13h-13z" transform="rotate(-16 486 391)"/>
+            <path stroke="#26776b" stroke-width="2.6" d="M90 141h10v10H90z" transform="rotate(-13 95 146)"/>
+            <path stroke="#1b2926" stroke-width="2.5" d="M494 348h17v17h-17z" transform="rotate(15 502 356)"/>
+          </svg>
+          <div class="model">
+            <img id="fallback" src="assets/1EMA.webp" alt="" width="740" height="590">
+            <canvas id="gfp" aria-hidden="true"></canvas>
+          </div>
+        </div>
+        <figcaption>
+          <a href="https://www.rcsb.org/structure/1EMA" class="pdb" target="_blank" rel="noopener"><b>GFP</b><span>PDB 1EMA</span><svg aria-hidden="true"><use href="#out"/></svg></a>
+          <div id="transport" hidden>
+            <button id="spin" data-running="false">
+              <span class="stop"><svg aria-hidden="true"><use href="#pause"/></svg><span class="sr" data-ru="Остановить вращение">Pause rotation</span></span>
+              <span class="start"><svg aria-hidden="true"><use href="#play"/></svg><span class="sr" data-ru="Вращать модель">Rotate model</span></span>
+            </button>
+            <input id="angle" aria-label="Rotation angle" data-label="Угол поворота" type="range" min="0" max="360" value="0">
+            <output id="degrees" for="angle" aria-live="off">0°</output>
+          </div>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="gallery wrap" id="gallery" aria-labelledby="gallery-heading">
+      <div class="section-top">
+        <h2 id="gallery-heading" data-ru="Галерея">Gallery</h2>
+        <div class="tabs" role="group" aria-label="Collection" data-label="Коллекция">
+          <button data-set="proteins" aria-pressed="true" data-ru="Белки">Proteins</button>
+          <button data-set="molecules" aria-pressed="false" data-ru="Малые молекулы">Small molecules</button>
+        </div>
+      </div>
+      <div class="prints" id="proteins">
+        <a class="print glint" href="studio/?scene=1EMA">
+          <span class="cap"><small>01</small>Glint<i class="swatch"></i></span>
+          <img width="740" height="590" src="assets/1EMA.webp" alt="">
+          <span class="foot"><b>GFP</b><small>1EMA</small><svg aria-hidden="true"><use href="#out"/></svg></span>
+        </a>
+        <a class="print riso" href="studio/?scene=1CLL">
+          <span class="cap"><small>02</small>Riso<i class="swatch"></i></span>
+          <img width="740" height="590" src="assets/1CLL.webp" alt="">
+          <span class="foot"><b data-ru="Кальмодулин">Calmodulin</b><small>1CLL</small><svg aria-hidden="true"><use href="#out"/></svg></span>
+        </a>
+        <a class="print raster" href="studio/?scene=1IGT">
+          <span class="cap"><small>03</small>Raster<i class="swatch"></i></span>
+          <img width="740" height="590" src="assets/1IGT.webp" alt="">
+          <span class="foot"><b>IgG2a</b><small>1IGT</small><svg aria-hidden="true"><use href="#out"/></svg></span>
+        </a>
+        <a class="print ribbon" href="studio/?scene=1A6M">
+          <span class="cap"><small>04</small>Ribbon<i class="swatch"></i></span>
+          <img width="740" height="590" src="assets/1A6M.webp" alt="">
+          <span class="foot"><b data-ru="Миоглобин">Myoglobin</b><small>1A6M</small><svg aria-hidden="true"><use href="#out"/></svg></span>
+        </a>
+      </div>
+      <div class="prints" id="molecules" hidden>
+        <a class="print glint" href="studio/?scene=caffeine">
+          <span class="cap"><small>01</small>Glint<i class="swatch"></i></span>
+          <img width="740" height="590" src="assets/caffeine.webp" alt="" loading="lazy">
+          <span class="foot"><b data-ru="Кофеин">Caffeine</b><small>C₈H₁₀N₄O₂</small><svg aria-hidden="true"><use href="#out"/></svg></span>
+        </a>
+        <a class="print riso" href="studio/?scene=dmso">
+          <span class="cap"><small>02</small>Riso<i class="swatch"></i></span>
+          <img width="740" height="590" src="assets/dmso.webp" alt="" loading="lazy">
+          <span class="foot"><b data-ru="ДМСО">DMSO</b><small>C₂H₆OS</small><svg aria-hidden="true"><use href="#out"/></svg></span>
+        </a>
+        <a class="print raster" href="studio/?scene=aspirin">
+          <span class="cap"><small>03</small>Raster<i class="swatch"></i></span>
+          <img width="740" height="590" src="assets/aspirin.webp" alt="" loading="lazy">
+          <span class="foot"><b data-ru="Аспирин">Aspirin</b><small>C₉H₈O₄</small><svg aria-hidden="true"><use href="#out"/></svg></span>
+        </a>
+        <a class="print ribbon" href="studio/?scene=adamantane">
+          <span class="cap"><small>04</small>Ribbon<i class="swatch"></i></span>
+          <img width="740" height="590" src="assets/adamantane.webp" alt="" loading="lazy">
+          <span class="foot"><b data-ru="Адамантан">Adamantane</b><small>C₁₀H₁₆</small><svg aria-hidden="true"><use href="#out"/></svg></span>
+        </a>
+      </div>
+      <div class="under">
+        <span data-ru="Каждый пример открывается в студии.">Each example opens in the studio.</span>
+        <a href="studio/?scene=compare"><span data-ru="Сравнить восемь моделей кофеина">Compare eight views of caffeine</span><svg aria-hidden="true"><use href="#right"/></svg></a>
+      </div>
+    </section>
+
+    <section class="download wrap" id="downloads" aria-labelledby="downloads-heading">
+      <div>
+        <h2 id="downloads-heading" data-ru="Скачать">Downloads</h2>
+        <p data-ru="Студия работает без подключения к интернету. Откройте HTML-файл в браузере с WebGL 2 или передайте выделение из PyMOL через плагин.">The studio works offline. Open the HTML file in a browser with WebGL 2 or send a selection from PyMOL with the plugin.</p>
+      </div>
+      <div class="links">
+        <a href="downloads/Glint-Inertia.html" download><span data-ru="Студия для браузера">Offline studio</span><small>HTML</small><svg aria-hidden="true"><use href="#get"/></svg></a>
+        <a href="downloads/glint-inertia.zip" download><span data-ru="Плагин PyMOL">PyMOL plugin</span><small>ZIP</small><svg aria-hidden="true"><use href="#get"/></svg></a>
+        <a class="guide" href="https://github.com/spicmaff/glint-inertia/blob/main/docs/guide.md"><span data-ru="Установка и работа в студии">Installation and user guide</span><svg aria-hidden="true"><use href="#out"/></svg></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <img src="assets/Glint-Inertia.svg" width="150" height="30" alt="Glint Inertia">
+    <a href="https://www.rcsb.org/" target="_blank" rel="noopener"><span data-ru="Структуры из RCSB PDB">Structures from RCSB PDB</span><svg aria-hidden="true"><use href="#out"/></svg></a>
+    <a href="https://github.com/spicmaff/glint-inertia">GitHub<svg aria-hidden="true"><use href="#out"/></svg></a>
+  </footer>
+
+  <dialog id="film" aria-label="Glint Inertia demo" data-label="Демонстрация Glint Inertia">
+    <button id="close" aria-label="Close" data-label="Закрыть" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14m0-14L5 19"/></svg></button>
+    <video controls playsinline preload="none" src="assets/Glint-Inertia-Web.mp4" aria-label="GFP, haemoglobin, nucleosome and GroEL" data-label="GFP, гемоглобин, нуклеосома и GroEL"></video>
+  </dialog>
+</body>
+</html>
