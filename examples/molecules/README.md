@@ -1,5 +1,10 @@
 # Small molecules
 
+<p align="center">
+  <a href="../../README.md">← Home</a> &emsp;
+  <a href="README.ru.md" title="Переключить на русский"><img src="../../docs/ui/language-en.svg" width="170" alt="Русский"></a>
+</p>
+
 [Open the offline studio](../../downloads/Glint-Molecules.html) using **Download raw file**. The first example is caffeine. Select a molecule by name or use the arrows to step through the list.
 
 ## Synchronized views
