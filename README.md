@@ -44,7 +44,7 @@ A protein and a small molecule share each style. **Glint** traces individual ato
 
 ## Quick start
 
-1. Download the [offline studio](downloads/Glint-Inertia.html?raw=true) and open the HTML in a **WebGL 2** browser. For a PyMOL selection, [install the plugin](docs/guide.md#quick-start).
+1. Download the [offline studio](downloads/Glint-Inertia.html?raw=true) and open the HTML in a **WebGL 2** browser. Switch languages with **EN / RU** in the header. For a PyMOL selection, [install the plugin](docs/guide.md#quick-start).
 2. Load a PDB, MOL or SDF file, or choose from [28 proteins](examples/orbit/README.md) and [16 small molecules](examples/molecules/README.md).
 3. Drag to rotate. Choose **Turn & stop** and press <kbd>Space</kbd> to see the inertia effect. Export a transparent **PNG** or a looping **GIF**.
 

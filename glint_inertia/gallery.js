@@ -50,25 +50,26 @@ function fitGallery(count,first){
   previousProfile=next;
 }
 function sources(){
-  const select=$('protein');
+  const select=$('protein'),previous=select.value;
   select.replaceChildren();
   if(initialScene)select.append(new Option(initialScene.name,'initial'));
   if(imported)select.append(new Option(imported.name,'file'));
   const group=document.createElement('optgroup');
-  group.label='Gallery · '+collection.length+' structures';
+  group.label=tr('Proteins','Белки')+' · '+collection.length;
   for(const [i,p] of collection.entries()){
-    group.append(new Option(String(i+1).padStart(2,'0')+' · '+p.id+' · '+p.name,String(i)));
+    group.append(new Option(String(i+1).padStart(2,'0')+' · '+p.id+' · '+galleryName(p.name),String(i)));
   }
   if(molecules.length){
     const small=document.createElement('optgroup');
-    small.label='Small molecules · '+molecules.length;
-    molecules.forEach((m,i)=>small.append(new Option(m.name+' · '+formulaText(m.formula),'mol'+i)));
+    small.label=tr('Small molecules','Малые молекулы')+' · '+molecules.length;
+    molecules.forEach((m,i)=>small.append(new Option(moleculeName(m.name)+' · '+formulaText(m.formula),'mol'+i)));
     select.append(small);
   }
   if(collection.length)select.append(group);
+  if(previous)select.value=previous;
   const count=collection.length+molecules.length;
   $('prev').hidden=$('next').hidden=!count;
-  $('sourceLabel').textContent=count?'Gallery · '+count:'Source';
+  $('sourceLabel').textContent=count?tr('Gallery','Галерея')+' · '+count:tr('Source','Источник');
   $('sources').hidden=!count&&!(initialScene&&imported);
 }
 function formulaText(formula){
@@ -161,7 +162,7 @@ function mountSources(){
     opt.press=1;$('layout').value='duet';pickSource('0');
     if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)start();
   }else if(molecules.length)pickSource('mol0');
-  else $('name').textContent='Open a structure';
+  else updateCaption();
 }
 function paneOptions(o,layout){
   if(layout==='duet')return [forPress(o,1),forPress(o,2)];
@@ -175,8 +176,8 @@ function layoutLabels(){
   $('stage').classList.toggle('dual',dual);
   if(!dual)return;
   for(const [i,o] of paneOptions(opt,layout).entries()){
-    const name=o.press===1?'Riso':'Raster · '+['Gloss','Matte','Paper'][o.rasterLight];
-    const label=name+(layout==='light'?(i===0?' · ML off':' · ML '+(o.autoML?$('lightingVal').value:'off')):'');
+    const name=o.press===1?'Riso':'Raster · '+$('rasterLight').options[2-o.rasterLight].text;
+    const label=name+(layout==='light'?' · ML '+(i===0||!o.autoML?tr('off','выкл.'):$('lightingVal').value):'');
     const button=$('pane'+i);
     button.textContent=label;button.disabled=layout==='light';
     button.setAttribute('aria-pressed',String(layout==='duet'&&o.press===opt.press));

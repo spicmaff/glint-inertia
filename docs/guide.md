@@ -20,6 +20,8 @@ Save the [standalone HTML](../downloads/Glint-Inertia.html?raw=true) and open it
 
 Both routes run locally in a **WebGL 2** browser. The plugin requires PyMOL with Python 3 and the Qt interface.
 
+**EN / RU** switches the studio and comparison grid together. The studio starts in Russian for a Russian browser and in English otherwise. It remembers your choice when the browser allows local storage for this file. You can switch during playback without changing the model, camera or colours.
+
 ## Selected prints
 
 On the [home page](../README.md), each finish pairs a protein with a small molecule. Select the structure in **Gallery** and choose the finish in **Appearance**. Use **Steady orbit** for a continuous turn. The examples below use different scales.
@@ -39,7 +41,7 @@ On the [home page](../README.md), each finish pairs a protein with a small molec
 
 Save **Glint-Balance.html** with **Download raw file** and open it locally in a WebGL 2 browser. It opens on caffeine with explicit hydrogens in **Balance**. The first row shows ball and stick, the second shows space filling. **Style**, **Balance** and **CPK** switch all eight views without changing the angle. Drag any model horizontally or press **Rotate** for an eight-second orbit.
 
-**Studio** returns to the editor with the selected molecule, palette mode and angle. **Compare 8 views** also works with imported small molecules. The grid uses the default print settings and the Tide preset for Ribbon. Its labels follow the browser language (English or Russian).
+**Studio** returns to the editor with the selected molecule, palette mode and angle. **Compare 8 views** also works with imported small molecules. The grid uses the default print settings and the Tide preset for Ribbon. Use **EN / RU** in the grid to change the language while the models rotate.
 
 [![Caffeine in the original, Balance and CPK palettes](../examples/molecules/caffeine-palettes.jpg)](../downloads/Glint-Balance.html)
 
@@ -59,7 +61,7 @@ Download [Glint-Molecules.html](../downloads/Glint-Molecules.html) with **Downlo
 
 ## 04 Ribbon
 
-Open **Appearance → 04 Ribbon → Style** in the plugin or either offline studio. Ribbon starts with its original **Default** palette and copper ligands. The six additional presets change ribbon colours, background and ligands together while keeping the camera and motion. Кобальт (Cobalt), Лишайник (Lichen) and Прилив (Tide) use copper. Гранат (Pomegranate), Перламутр (Pearl) and Закат (Dusk) use jade.
+Open **Appearance → 04 Ribbon → Style** in the plugin or either offline studio. Ribbon starts with its original **Default** palette and copper ligands. The six additional presets change ribbon colours, background and ligands together while keeping the camera and motion. Cobalt, Lichen and Tide use copper. Garnet, Mother of Pearl and Sunset use jade.
 
 Use **Ligands & ions** to select **Copper**, **Jade** or **Hide**. Hidden ligands and ions stay hidden across palette changes. The six ribbon swatches run from shadows to highlights. **Ligand colours** and **Background** are independent. Manual edits show **Custom**. Select **Default** or **Reset colours** to restore the original Ribbon colours. Save the choice with **Save style**, or export the active view as PNG or GIF.
 
@@ -76,12 +78,12 @@ Choose the current structure or one of [28 proteins](../examples/orbit/README.md
 | Control | Effect |
 | --- | --- |
 | **View** | **Single** shows one finish. **Riso + Raster** shares one camera between prints. Click a title to edit that side. **ML off / on** compares one print with and without the lighting correction. |
-| **Glint**, **+ Riso**, **+ Raster** | Each finish keeps its own colours when you switch proteins. The defaults are the original Glint pigments, indigo and rose Riso, and a dark Raster screen on yellow. |
+| **Glint**, **Riso**, **Raster** | Each finish keeps its own colours when you switch proteins. The defaults are the original Glint pigments, indigo and rose Riso, and a dark Raster screen on yellow. |
 | **Style** | Choose any of the 36 built-in atlas presets. Entries 01–12 use Riso, 13–24 Raster and 25–36 Glint. A choice selects the finish and keeps the camera, motion and atom filters. Each side of the Riso + Raster view keeps its own style. Manual edits show **Custom**. |
 | **Palette** | Six starting palettes. The first three swatches set pigments, the others set outlines, foil and paper. **Transitions & light** controls the three transition colours, shadows, highlights and finish-specific tints. **Auto** restores automatic transitions. |
 | **Inks and background** | Edit either Riso ink or the Raster dot ink, stock and lit paper. **Background** overrides the colour outside the molecule. **Auto background** restores the paper mix. Raster also has a separately tinted circle and two switches for the circle and grain. Turn both off for a flat background. |
 | **Highlights** in Raster | **Paper** shrinks dots, **Matte** removes the glint and **Gloss** adds a reflection. |
-| **Save style / Load style** | One JSON stores all four palettes. Earlier styles retain their original finishes. **Reset colours** affects only the selected finish. **Reset all** restores all three. Export uses the selected finish, including in comparison view. |
+| **Save style / Load style** | One JSON stores all four palettes. Earlier styles retain their original finishes. **Reset colours** affects only the selected finish. **Reset all** restores all four. Export uses the selected finish, including in comparison view. |
 
 For an exact atlas view, select a gallery entry before choosing a style. Styles based on gallery groups use sequence bands on protein imports and element groups on small molecules. All 36 atlas styles and six Ribbon presets are also available in compact scenes with the gallery omitted.
 
@@ -89,7 +91,7 @@ For an exact atlas view, select a gallery entry before choosing a style. Styles 
 
 ## Inside the studio
 
-<img src="studio.png" width="100%" alt="GFP at 690% in the Indigo palette. The studio shows the pixel grid, hollow squares and inertia controls.">
+<img src="studio.png" width="100%" alt="GFP at 520% in the Indigo palette. The EN / RU switch sits above the four finishes and print controls.">
 
 **Watch the ink when the turn stops.** At high magnification, a contour breaks into two, three, five or six hollow squares. They travel over the atom and rejoin the line. The grid settles first, then the pigment and fine lines catch up.
 

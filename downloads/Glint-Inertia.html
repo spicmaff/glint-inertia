@@ -12,21 +12,30 @@ body,h1,h2{margin:0}
 body{background:var(--white)}
 header,button,.row,#heading,.foot,#transport{display:flex;align-items:center}
 header{height:74px;padding:0 28px;border-bottom:1px solid var(--border);gap:10px}
-h1{font-size:26px;letter-spacing:-1.3px;font-weight:650;white-space:nowrap}h1 em{font:italic 27px Georgia,serif;letter-spacing:-1.2px}
+h1{font-size:26px;letter-spacing:-1.3px;font-weight:650;white-space:nowrap}h1 em{color:var(--teal);font:italic 27px Georgia,serif;letter-spacing:-1.2px}
 h2{font-size:18px;font-weight:600;letter-spacing:-.55px}
 .grow{flex:1}
+.language{flex:none;display:inline-flex;align-items:center;padding:3px;background:#efeee8;border-radius:9px}
+.language button{font-weight:600;letter-spacing:.35px;font-size:12px;width:38px;height:30px;border:0;border-radius:7px;background:transparent;color:#4b514a;padding:0}
+.language button:hover{background:#e2e4da}
+.language button[aria-pressed=true]{background:var(--teal);color:white}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 button,select{background:var(--white);font:inherit;border:1px solid var(--border);border-radius:8px;color:inherit;cursor:pointer;height:36px;padding:0 11px;font-size:13px}
-button{gap:7px;justify-content:center;white-space:nowrap;font-weight:500;transition:background .15s}
+select{padding:0 7px;text-overflow:ellipsis}
+button{gap:7px;justify-content:center;white-space:nowrap;font-weight:500}
+@media(prefers-reduced-motion:no-preference){
+ button:not([aria-pressed]){transition:background .15s}
+}
 button:hover,select:hover{background:#eeeee7}
-button.primary,#play{background:var(--ink);color:white;border-color:transparent;padding:0 16px}
-button.primary:hover,#play:hover{background:var(--teal)}
+button.primary,#play{background:var(--teal);color:white;border-color:transparent;padding:0 16px}
+button.primary:hover,#play:hover{background:#174d46}
 button.link{border:none;background:none;color:var(--teal);height:26px;padding:0}
 button.link:hover{text-decoration:underline}
 button svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 main{display:grid;grid-template-columns:minmax(0,1fr) 336px;height:calc(100dvh - 74px)}
 #stage{background:var(--paper);position:relative;min-width:0;min-height:0;color:var(--caption,#413a31);overflow:hidden}
 canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}
-#caption{position:absolute;top:31px;left:34px;max-width:60%;pointer-events:none}
+#caption{position:absolute;top:31px;left:34px;max-width:max(360px,60%);pointer-events:none}
 #caption strong{font:500 19px/1.35 Georgia,serif;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 small,.help,output,#zoom,#status{font:12px/1.6 ui-monospace,"SFMono-Regular",Consolas,monospace}
 #caption small{opacity:.79;font-size:11px}
@@ -55,8 +64,11 @@ aside{border-left:1px solid var(--border);overflow:auto;scrollbar-width:thin}
 label,summary{font-size:13px}
 .row{gap:9px}
 .row select{min-width:0;max-width:172px;height:32px}
-#stylePreset{flex:1;max-width:225px;text-overflow:ellipsis}
-#palette{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+aside .row>select:only-of-type{width:65%;max-width:210px}
+aside .row>#stylePreset{width:76%;max-width:244px}
+#download select{max-width:55%}
+#download label,#download .row{min-width:0}
+#palette{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 #palette label{display:grid;text-align:center;gap:6px;font-size:10px;color:#5e6057}
 input[type=color]{padding:0;cursor:pointer;width:100%;background:transparent;height:36px;overflow:hidden;border:0;border-radius:6px}
 input[type=color]::-webkit-color-swatch-wrapper{padding:0}
@@ -65,8 +77,8 @@ input[type=color]::-webkit-color-swatch{border-radius:6px;border:1px solid #3b2d
 input{accent-color:var(--teal)}
 input[type=range]{margin:0;width:100%;cursor:pointer;height:14px}
 input[type=checkbox]{vertical-align:middle}
-.slider{display:grid;grid-template-columns:1fr 42%;gap:10px;align-items:center}
-.slider label{display:flex;justify-content:space-between;align-items:center}
+.slider{display:grid;grid-template-columns:minmax(0,1fr) 40%;gap:10px;align-items:center}
+.slider label{display:flex;gap:4px;justify-content:space-between;align-items:center}
 output{color:var(--teal);font-size:11px}
 details,.foot{border-top:1px solid var(--border)}
 summary{display:flex;align-items:center;cursor:pointer;list-style:none;padding:17px 23px;font-size:14px;font-weight:600;letter-spacing:-.15px}
@@ -79,21 +91,28 @@ dialog{background:var(--white);color:var(--ink);border-radius:15px;border:1px so
 dialog form{display:grid;gap:16px}
 dialog::backdrop{background:#271e1250}
 #alert{position:fixed;left:15px;bottom:15px;padding:12px 18px;background:var(--ink);color:white;border-radius:10px;max-width:90vw;white-space:pre-wrap;z-index:9}
-@media(max-width:850px){.help{display:none}header{height:60px;padding:0 14px}main{height:calc(100dvh - 60px);grid-template-columns:minmax(0,1fr) 300px}.body{padding-left:16px;padding-right:16px}}
-@media(max-width:730px){main{display:block;height:auto}#stage{height:57dvh;min-height:330px;position:sticky;top:0;z-index:1;border-bottom:1px solid var(--border)}aside{border-left:0}#palette label{font-size:11px}#heading{padding:16px 16px 0}#logo{width:25px}h1,h1 em{font-size:21px}header{gap:6px;padding:0 10px}header button,header button.primary{font-size:12px;padding:0 8px}header button svg{display:none}#caption{top:15px;left:18px}.ticks{inset:9px}#transport{gap:0;max-width:98%;padding:4px}#transport #play{min-width:35px;padding:0 8px}#play span{display:none}#transport select{font-size:12px;padding:0}#transport button{padding:0 5px}#meta{font-size:10px}}
+@media(max-width:850px){.help{display:none}header{height:60px;padding:0 14px;gap:6px}header button,header button.primary{padding:0 8px}#logo{width:30px}h1,h1 em{font-size:23px}main{height:calc(100dvh - 60px);grid-template-columns:minmax(0,1fr) 300px}.body{padding-left:16px;padding-right:16px}}
+@media(max-width:730px){main{display:block;height:auto}#stage{height:57dvh;min-height:330px;position:sticky;top:0;z-index:1;border-bottom:1px solid var(--border)}aside{border-left:0}#palette label{font-size:11px}#heading{padding:16px 16px 0}#logo{width:25px}h1,h1 em{font-size:21px}header{gap:6px;padding:0 10px}header button,header button.primary{font-size:12px;padding:0 8px}#caption{top:15px;left:18px}.ticks{inset:9px}#transport{gap:0;max-width:98%;padding:4px}#transport #play{min-width:35px;padding:0 8px}#play span{display:none}#transport select{font-size:12px;padding:0}#transport button{padding:0 5px}#meta{font-size:10px}}
 .closeup #caption,.closeup .help,.closeup .ticks{visibility:hidden}
-#finishes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
-#finishes button{font-size:13px;font-weight:600;letter-spacing:-.25px;padding:0 2px}
+#finishes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#finishes button{justify-content:start;padding:0 11px;font-size:13px;font-weight:600;gap:8px;letter-spacing:-.15px;height:40px}
+#finishes button::before{content:attr(data-number);font:600 11px ui-monospace,monospace;opacity:.76}
+#finishes button::after{content:"";margin-left:auto;width:8px;height:8px;background:var(--chip2);box-shadow:-10px 0 var(--chip1)}
+#fxOriginal{--chip1:#408d80;--chip2:#e56b40}
+#fxRiso{--chip1:#5b69d2;--chip2:#fb517e}
+#fxRaster{--chip1:#282218;--chip2:#ffcb18}
+#fxRibbon{--chip1:#319893;--chip2:#a9e3ce}
 #finishes [aria-pressed=true]{background:var(--ink);color:white;border-color:transparent}
-#fxRiso[aria-pressed=true]{background:#233d9b;box-shadow:inset 0 -4px 0 #f55a8a}
-#fxRaster[aria-pressed=true]{background:#ffcb18;color:#181917;box-shadow:inset 0 -4px 0 #222}
+#fxRiso[aria-pressed=true]{background:#233d9b;--chip1:#a8b7ff}
+#fxRaster[aria-pressed=true]{background:#ffcb18;color:#181917;--chip2:#fffbeb}
+#fxRibbon[aria-pressed=true]{background:#101b2c;color:#fcf5dd}
 #finishOptions{display:grid;gap:11px;padding-bottom:14px;border-bottom:1px solid var(--border)}
 #finishOptions .row{justify-content:space-between}
 #autoPower{font-size:12px}
 
 /* The stage and controls stay in place when switching structures or comparing prints. */
 #sources{display:flex;align-items:center;margin-left:20px;gap:4px;min-width:0}
-#sources button{font:23px Georgia,serif;width:34px}
+#sources button{font:23px Georgia,serif;width:34px;flex-shrink:0}
 #protein{width:clamp(210px,29vw,420px);min-width:0;text-overflow:ellipsis}
 #viewport{position:absolute;inset:0 0 106px;touch-action:none;user-select:none}
 #pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;height:100%;padding:78px 12px 0;align-items:center}
@@ -114,6 +133,11 @@ aside .body{gap:12px}
 .swatches input[type=color]{height:29px}
 .swatches input[type=text]{min-width:0;width:100%;border:1px solid var(--border);border-radius:4px;background:var(--white);font:11px ui-monospace,monospace;text-transform:uppercase;padding:4px;color:var(--ink)}
 .swatches input:invalid{outline:2px solid #bb4422}
+#backdrop .swatch:only-child,#backdrop .swatch:has(+ [hidden]){
+  grid-column:1/-1;grid-template-columns:1fr auto minmax(74px,28%);align-items:center;gap:8px;font-size:12px
+}
+#backdrop .swatch:only-child input[type=color],#backdrop .swatch:has(+ [hidden]) input[type=color]{order:1;width:56px}
+#backdrop input[type=text]{order:2;height:29px;text-align:center}
 .colourTools{margin:-6px 0 0}
 .colourTools button,.tints button{font-size:12px}
 .tints{border-bottom:1px solid var(--border);font-size:12px}
@@ -122,24 +146,54 @@ aside .body{gap:12px}
 #replace{width:36px;height:28px}
 #original,#chain{flex:1}
 #finishOptions{padding:0 0 12px}
-#finishes button{height:38px}
+
 @media(min-width:1050px){main{grid-template-columns:minmax(0,1fr) 354px}}
 @media(max-width:850px){#sources{margin:0}#transport{bottom:14px}#seek{bottom:68px}#viewport{bottom:96px}}
 @media(max-width:730px){
  header{height:auto;flex-wrap:wrap;padding:9px 10px}
  #sources{order:5;width:100%}#protein{flex:1}
+ .language button{width:34px}
  #pair{padding:45px 6px 0;gap:6px}
  #pair button{height:auto;padding:5px;font-size:11px;white-space:normal;line-height:1.15}
  #pair>div{gap:4px;grid-template-rows:29px minmax(0,1fr)}
  #caption{top:9px;max-width:90%}#caption strong{font-size:15px}
- #caption small{font-size:10px}
+ #caption small{display:block;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  .ticks{display:none}
  #transport{bottom:9px}#seek{bottom:58px}#viewport{bottom:82px}
  #stage{height:55dvh;min-height:310px}
+ #stage:not(.dual) #viewport{top:48px}
  #play{min-width:28px}
  .swatches{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}
 }
 
+/* On short landscape screens the sticky canvas would cover the settings. */
+@media(max-width:730px) and (max-height:550px){
+ #stage{position:relative}
+}
+@media(min-width:731px) and (max-width:1020px){
+ header{padding:0 14px;gap:7px}#sources{margin-left:5px}
+ header button svg{display:none}
+}
+@media(min-width:731px) and (max-width:900px),(max-width:515px){
+ #open span,#export span{display:none}
+ header #open,header #export{width:36px;padding:0}
+ header button svg{display:block}
+}
+@media(max-width:850px){
+ #finishes button{padding:0 8px;gap:6px}
+ .foot{padding:14px 12px;gap:6px}.foot button{padding:0 6px}
+ .slider label{font-size:12px}
+ #download{padding:18px}
+}
+@media(max-width:365px){
+ header{gap:4px;padding:7px 8px}
+ header .language button{width:30px}
+ #transport select{max-width:122px}
+ #transport .rule{margin:0 2px}
+ #download .row{gap:4px}
+ #download #status{font-size:10px}
+ #download .primary{padding:0 8px}
+}
 #sourceLabel{color:#55584f;white-space:nowrap;margin-right:8px;font-size:12px}
 #stage:not(.dual) .ticks{bottom:122px}
 #stage:not(.dual):after{content:"";position:absolute;inset:auto 0 0;height:106px;background:var(--white);border-top:1px solid #34261414;pointer-events:none}
@@ -150,9 +204,10 @@ aside .body{gap:12px}
  #stage:not(.dual):after{height:96px}
  #stage:not(.dual) .ticks{bottom:110px}
 }
+@media(min-width:366px) and (max-width:730px){#sources #sourceLabel{display:block}}
 @media(max-width:730px){
  #stage:not(.dual):after{height:82px}
- #sources #sourceLabel{display:block;font-size:11px;margin:0 4px 0 0}
+ #sources #sourceLabel{font-size:11px;margin:0 4px 0 0}
 }
 
 #moleculeOptions{display:grid;gap:8px;border-bottom:1px solid var(--border);padding-bottom:10px}
@@ -176,9 +231,10 @@ aside.ribbon #palette label{font-size:10px}
 #compare{width:100%;height:100%;max-height:none;max-width:none;inset:0;border:none;border-radius:0;padding:0;background:#f7f6f1;margin:0;color:#242722;overscroll-behavior:contain}
 body:has(#compare[open]){overflow:hidden}
 #compare .bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#compare .language{margin-left:auto}
 #compare .top{background:#fffefa;position:sticky;top:0;z-index:2;border-bottom:1px solid #dcdad2;padding:12px clamp(14px,2.4vw,36px);justify-content:space-between}
 #compare .brand{font:600 23px/1.1 Arial;letter-spacing:-1.1px;display:inline-flex;align-items:center;gap:7px}
-#compare .brand em{font:italic 24px/1 Georgia,serif}
+#compare .brand em{color:var(--teal);font:italic 24px/1 Georgia,serif}
 #compare select{font-weight:550;max-width:min(240px,55vw);min-width:185px;font-size:15px}
 #compare .seg{background:#efeee8;border-radius:9px;display:flex;padding:3px}
 #compare .seg button{border:0;height:30px;background:none;color:#454740;padding:0 15px;font-weight:600}
@@ -203,14 +259,19 @@ body:has(#compare[open]){overflow:hidden}
 #compare .playbar button{height:35px}
 #goOrbit{min-width:100px}
 #compare .formula{font-size:15px;letter-spacing:.4px}
-#goCompare{font-weight:600}
-@media(max-width:980px){#compare .brand,#compare .formula{display:none}#compare .top{gap:7px}#compare .bar{gap:8px}}
+#goCompare{font-weight:600;color:var(--teal);background:#eff6f2;border-color:#c3d9d2}
+#goCompare:hover{background:#e0ede7}
+@media(max-width:1110px){#compare .brand,#compare .formula{display:none}#compare .top{gap:7px}#compare .bar{gap:8px}}
 @media(max-width:730px){
  #compare .sheet{width:min(96vw,max(278px,calc((100dvh - 246px) / 2)));padding-bottom:0}
  #compare .grid{grid-template-columns:repeat(2,1fr)}
  #compare .rowtitle{font-size:17px}
  #compare .key{gap:7px;font-size:12px}#compare .key span{gap:3px}#compare .key span::before{height:11px;width:11px}
- #compare .top{padding:9px 10px;gap:8px}#compare .top .bar{width:100%;justify-content:space-between}
+ #compare .top{padding:9px 10px;gap:8px}
+ #compare .top .identity{min-width:0;flex:1;flex-wrap:nowrap}
+ #compare .top .modes{width:100%;justify-content:space-between}
+ #compare .top .identity select{min-width:0;flex:1}
+ #compare .top .language button{padding:0}
  #compare .formula{display:block;font-size:13px}
  #compare .hToggle{font-size:13px;padding:0}
  #compare .seg button,#compare button{font-size:12px;padding:0 9px}
@@ -229,13 +290,24 @@ body:has(#compare[open]){overflow:hidden}
  #compare .localKey{font-size:10px;gap:1.75cqw}
  #compare .localKey span::before{width:5cqw;height:5cqw}
 }
-@media(min-width:731px) and (max-width:820px){
+@media(min-width:731px) and (max-width:910px){
  #compare .seg button{padding:0 10px}
  #compare .hToggle{padding:0}
 }
-@media(max-width:410px){
+@media(max-width:445px){
  #compare .hToggle span{display:none}#compare .hToggle::after{content:"H"}
- #compare .seg button{padding:0 8px}
+ #compare .seg button{padding:0 7px}#compare .bar{gap:5px}
+}
+
+@media(min-width:731px) and (max-width:810px){
+ #compare .hToggle span{display:none}#compare .hToggle::after{content:"H"}
+ #compare .top{padding:10px 12px}
+ #compare .top .identity select{width:185px}
+}
+@media(max-width:365px){
+ #compare .top{padding:8px}
+ #compare .seg button,#compare #editOne{padding:0 5px}
+ #compare .top .identity select{font-size:13px}
 }
 </style>
 </head>
@@ -245,21 +317,22 @@ body:has(#compare[open]){overflow:hidden}
  <path stroke="currentColor" stroke-width="4" d="M22 4H4V34H34V18H19V24"/><path fill="#d55a34" d="M26 2H36V12H26z"/><path fill="#28736c" d="M11 10H19V18H11z"/>
  </svg>
  <h1>Glint <em>Inertia</em></h1>
- <nav id="sources" aria-label="Structures">
+ <nav id="sources" aria-label="Structures" data-label-ru="Структуры">
   <label id="sourceLabel" for="protein">Gallery</label>
-  <button id="prev" title="Previous gallery structure" aria-label="Previous structure">‹</button>
-  <select id="protein" aria-label="Structure and gallery"></select>
-  <button id="next" title="Next gallery structure" aria-label="Next structure">›</button>
+  <button id="prev" title="Previous gallery structure" data-title-ru="Предыдущая структура в галерее" aria-label="Previous structure" data-label-ru="Предыдущая структура">‹</button>
+  <select id="protein" aria-label="Structure and gallery" data-label-ru="Структура и галерея"></select>
+  <button id="next" title="Next gallery structure" data-title-ru="Следующая структура в галерее" aria-label="Next structure" data-label-ru="Следующая структура">›</button>
  </nav>
  <div class="grow"></div>
- <button id="open" title="Open PDB, MOL or SDF (V2000)"><svg viewBox="0 0 24 24"><path d="M2 19V5h7l3 3h10v11z M2 11h20"/></svg>Open file</button>
+ <div class="language" role="group" aria-label="Language" data-label-ru="Язык"></div>
+ <button id="open" aria-label="Open file" data-label-ru="Открыть файл" title="Open PDB, MOL or SDF (V2000)" data-title-ru="Открыть PDB, MOL или SDF (V2000)"><svg viewBox="0 0 24 24"><path d="M2 19V5h7l3 3h10v11z M2 11h20"/></svg><span data-ru="Открыть файл">Open file</span></button>
  <input hidden type="file" id="file" accept=".pdb,.ent,.pdb1,.txt,.mol,.sdf">
- <button class="primary" id="export"><svg viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Export</button>
+ <button class="primary" id="export" aria-label="Export" data-label-ru="Экспорт"><svg viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span data-ru="Экспорт">Export</span></button>
 </header>
 <main>
  <section id="stage">
   <div id="viewport">
-   <canvas id="canvas" aria-label="Interactive molecular model"></canvas>
+   <canvas id="canvas" aria-label="Interactive molecular model" data-label-ru="Интерактивная модель молекулы"></canvas>
    <div id="pair" hidden>
     <div><button id="pane0"></button><canvas id="left"></canvas></div>
     <div><button id="pane1"></button><canvas id="right"></canvas></div>
@@ -267,120 +340,121 @@ body:has(#compare[open]){overflow:hidden}
   </div>
   <div id="caption"><strong id="name"></strong><small id="meta"></small></div>
   <div class="ticks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-  <div id="seek"><input type="range" min="0" max="360" step=".1" value="0" aria-label="Rotation angle" id="angle"><output id="degrees" for="angle">0°</output></div>
+  <div id="seek"><input type="range" min="0" max="360" step=".1" value="0" aria-label="Rotation angle" data-label-ru="Угол поворота" id="angle"><output id="degrees" for="angle">0°</output></div>
   <div id="transport">
-   <button id="play" title="Play or pause (space)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4L20 12 7 20Z"/></svg><span>Play</span></button>
-   <select id="track" aria-label="Motion"><option value="turn">Turn &amp; stop</option><option value="steady">Steady orbit</option><option value="shift">Shift &amp; stop</option></select>
+   <button id="play" aria-label="Play" title="Play or pause (space)" data-title-ru="Пуск или пауза (пробел)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4L20 12 7 20Z"/></svg><span>Play</span></button>
+   <select id="track" aria-label="Motion" data-label-ru="Движение"><option value="turn" data-ru="Поворот и пауза">Turn &amp; stop</option><option value="steady" data-ru="Равномерно">Steady orbit</option><option value="shift" data-ru="Сдвиг и пауза">Shift &amp; stop</option></select>
    <div class="rule"></div>
-   <button id="drag" aria-label="Toggle pan" title="Pan (or hold Shift and drag)" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M8 6l4-4 4 4m-8 12 4 4 4-4M6 8l-4 4 4 4m12-8 4 4-4 4"/></svg></button>
-   <button id="out" aria-label="Zoom out">−</button><button id="fit" title="Reset camera"><span id="zoom">100%</span></button><button id="in" aria-label="Zoom in">+</button>
+   <button id="drag" aria-label="Toggle pan" data-label-ru="Перемещение модели" title="Pan (or hold Shift and drag)" data-title-ru="Перемещать модель мышью (или удерживайте Shift)" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M8 6l4-4 4 4m-8 12 4 4 4-4M6 8l-4 4 4 4m12-8 4 4-4 4"/></svg></button>
+   <button id="out" aria-label="Zoom out" data-label-ru="Уменьшить">−</button><button id="fit" title="Reset camera" data-title-ru="Вернуть исходный ракурс"><span id="zoom">100%</span></button><button id="in" aria-label="Zoom in" data-label-ru="Увеличить">+</button>
   </div>
-  <div class="help">Drag to rotate &nbsp; · &nbsp; Shift + drag to pan &nbsp; · &nbsp; Scroll to zoom</div>
+  <div class="help" data-ru="Мышь — поворот · Shift и мышь — сдвиг · Колесо — масштаб">Drag to rotate · Shift + drag to pan · Scroll to zoom</div>
  </section>
  <aside>
-  <div id="heading"><h2>Appearance</h2><button class="link" id="reset" title="Reset all palettes and rendering settings">Reset all</button></div>
+  <div id="heading"><h2 data-ru="Оформление">Appearance</h2><button class="link" id="reset" title="Reset all palettes and rendering settings" data-title-ru="Сбросить все палитры и настройки отрисовки" data-ru="Сбросить всё">Reset all</button></div>
   <div class="body">
-   <div class="row"><label for="layout">View</label>
-    <select id="layout"><option value="single">Single</option><option value="duet">Riso + Raster</option><option value="light">ML off / on</option></select>
+   <div class="row"><label for="layout" data-ru="Вид">View</label>
+    <select id="layout"><option value="single" data-ru="Один стиль">Single</option><option value="duet">Riso + Raster</option><option value="light" data-ru="ML выкл. / вкл.">ML off / on</option></select>
    </div>
-   <div id="finishes" role="group" aria-label="Print finish">
-    <button id="fxOriginal" aria-pressed="true">Glint</button>
-    <button id="fxRiso" aria-pressed="false">+ Riso</button>
-    <button id="fxRaster" aria-pressed="false">+ Raster</button>
-    <button id="fxRibbon" aria-pressed="false">04 Ribbon</button>
+   <div id="finishes" role="group" aria-label="Print finish" data-label-ru="Стиль отрисовки">
+    <button id="fxOriginal" data-number="01" aria-pressed="true">Glint</button>
+    <button id="fxRiso" data-number="02" aria-pressed="false">Riso</button>
+    <button id="fxRaster" data-number="03" aria-pressed="false">Raster</button>
+    <button id="fxRibbon" data-number="04" aria-pressed="false">Ribbon</button>
    </div>
    <div id="moleculeOptions" hidden>
-    <div class="row"><label for="atomColours">Atom colours</label>
-     <select id="atomColours"><option value="style">Style</option><option value="balance">Balance</option><option value="cpk">CPK</option></select>
+    <div class="row"><label for="atomColours" data-ru="Цвета атомов">Atom colours</label>
+     <select id="atomColours"><option value="style" data-ru="Стиль">Style</option><option value="balance" data-ru="Баланс">Balance</option><option value="cpk">CPK</option></select>
     </div>
-    <div id="elementKey" aria-label="Visible elements" hidden></div>
-    <div class="row"><label for="geometry">Model</label>
-     <select id="geometry"><option value="sticks">Ball and stick</option><option value="fill">Space filling</option></select>
+    <div id="elementKey" aria-label="Visible elements" data-label-ru="Видимые элементы" hidden></div>
+    <div class="row"><label for="geometry" data-ru="Модель">Model</label>
+     <select id="geometry"><option value="sticks" data-ru="Шаростержневая">Ball and stick</option><option value="fill" data-ru="Пространственная">Space filling</option></select>
     </div>
-    <div class="row"><label for="showH">Hydrogen</label>
-     <select id="showH"><option value="auto">Auto</option><option value="show">Show</option><option value="hide">Hide</option></select>
+    <div class="row"><label for="showH" data-ru="Водород">Hydrogen</label>
+     <select id="showH"><option value="auto">Auto</option><option value="show" data-ru="Показать">Show</option><option value="hide" data-ru="Скрыть">Hide</option></select>
     </div>
     <button id="goCompare" data-ru="Сравнить 8 моделей">Compare 8 views</button>
-    <small id="estimate" hidden>Estimated single bonds · no bond table</small>
+    <small id="estimate" hidden data-ru="Таблицы связей нет. Связи оценены по расстоянию и показаны как одинарные.">Estimated single bonds · no bond table</small>
    </div>
    <div id="ribbonOptions" hidden>
-    <div class="row"><label for="ribbonStyle">Style</label>
-     <select id="ribbonStyle" title="Ribbon colours, background and ligands"><option value="" disabled>Custom</option></select>
+    <div class="row"><label for="ribbonStyle" data-ru="Стиль">Style</label>
+     <select id="ribbonStyle" title="Ribbon colours, background and ligands" data-title-ru="Цвета лент, фона и лигандов"><option value="" disabled data-ru="Свой стиль">Custom</option></select>
     </div>
     <div class="row"><label for="ligands">Ligands &amp; ions</label>
-     <select id="ligands"><option value="copper">Copper</option><option value="jade">Jade</option><option value="hidden">Hide</option></select>
+     <select id="ligands"><option value="copper" data-ru="Медь">Copper</option><option value="jade" data-ru="Нефрит">Jade</option><option value="hidden" data-ru="Скрыть">Hide</option></select>
     </div>
     <small id="ribbonNote"></small>
    </div>
-   <div class="row"><label for="stylePreset">Style</label>
-    <select id="stylePreset" title="Apply an atlas style to this finish"><option value="" disabled>Custom</option></select>
+   <div class="row"><label for="stylePreset" data-ru="Стиль">Style</label>
+    <select id="stylePreset" title="Apply an atlas style to this finish" data-title-ru="Применить стиль из атласа"><option value="" disabled data-ru="Свой стиль">Custom</option></select>
    </div>
-   <div class="row"><label for="preset">Palette</label><select id="preset"></select></div>
+   <div class="row"><label for="preset" data-ru="Палитра">Palette</label><select id="preset"></select></div>
    <div id="palette"></div>
    <div id="printInks" class="swatches"></div>
    <div id="backdrop" class="swatches"></div>
    <div class="row" id="paperOptions" hidden>
-    <label><input id="showDisc" type="checkbox"> Circle</label>
-    <label><input id="showGrain" type="checkbox"> Paper grain</label>
+    <label data-ru="Круг"><input id="showDisc" type="checkbox"> Circle</label>
+    <label data-ru="Зерно бумаги"><input id="showGrain" type="checkbox"> Paper grain</label>
    </div>
-   <div class="row colourTools"><button class="link" id="autoPaper" title="Use the current paper and printing stock">Auto background</button><button class="link" id="clearPalette" title="Reset just this finish, including manual colours">Reset colours</button></div>
+   <div class="row colourTools"><button class="link" id="autoPaper" title="Use the current paper and printing stock" data-title-ru="Подобрать фон по цветам бумаги и основы" data-ru="Автофон">Auto background</button><button class="link" id="clearPalette" title="Reset just this finish, including manual colours" data-title-ru="Сбросить палитру этого режима, включая ручные изменения" data-ru="Сбросить цвета">Reset colours</button></div>
    <details id="metalOptions" hidden><summary>Ligand colours</summary>
     <div id="metalRamp" class="swatches"></div>
    </details>
    <details class="tints">
-    <summary>Transitions &amp; light</summary>
-    <div class="row"><span>Pigment transitions</span><button class="link" id="autoFade" title="Derive the three transition colours from the base palette">Auto</button></div>
+    <summary data-ru="Переходы и свет">Transitions &amp; light</summary>
+    <div class="row"><span data-ru="Переходы цвета">Pigment transitions</span><button class="link" id="autoFade" title="Derive the three transition colours from the base palette" data-title-ru="Рассчитать три промежуточных оттенка по основной палитре">Auto</button></div>
     <div id="transitions" class="swatches"></div>
     <div id="details" class="swatches"></div>
    </details>
    <div id="finishOptions" hidden>
-    <button class="link" id="matchGallery" title="Apply the Reef colours, detail and lighting for this atom count">Use gallery settings</button>
-    <div class="row" id="rasterOptions"><label for="rasterLight">Highlights</label>
-     <select id="rasterLight"><option value="2">Paper</option><option value="1">Matte</option><option value="0">Gloss</option></select>
+    <button class="link" id="matchGallery" title="Apply the Reef colours, detail and lighting for this atom count" data-title-ru="Применить палитру «Риф» и подобрать детализацию и свет по числу атомов" data-ru="Настройки галереи">Use gallery settings</button>
+    <div class="row" id="rasterOptions"><label for="rasterLight" data-ru="Блики">Highlights</label>
+     <select id="rasterLight"><option value="2" data-ru="Бумага">Paper</option><option value="1" data-ru="Матовые">Matte</option><option value="0" data-ru="Глянец">Gloss</option></select>
     </div>
-    <div class="slider"><label for="pressMix">Print mix <output id="pressMixVal"></output></label><input id="pressMix" type="range" min="0" max="100"></div>
-    <div class="slider"><label for="pressInk">Poster inks <output id="pressInkVal"></output></label><input id="pressInk" type="range" min="0" max="100"></div>
-    <div class="slider"><label for="pressDots">Dot size <output id="pressDotsVal"></output></label><input id="pressDots" type="range" min="45" max="200"></div>
+    <div class="slider"><label for="pressMix" data-ru="Доля печати">Print mix <output id="pressMixVal"></output></label><input id="pressMix" type="range" min="0" max="100"></div>
+    <div class="slider"><label for="pressInk" data-ru="Краски">Poster inks <output id="pressInkVal"></output></label><input id="pressInk" type="range" min="0" max="100"></div>
+    <div class="slider"><label for="pressDots" data-ru="Размер точек">Dot size <output id="pressDotsVal"></output></label><input id="pressDots" type="range" min="45" max="200"></div>
     <div class="row">
-     <label><input type="checkbox" id="autoML"> ML lighting</label>
-     <button class="link" id="autoPower" title="Use a strength based on atom count">Auto strength</button>
+     <label data-ru="ML-свет"><input type="checkbox" id="autoML"> ML lighting</label>
+     <button class="link" id="autoPower" title="Use a strength based on atom count" data-title-ru="Подобрать интенсивность по числу атомов" data-ru="Автоподбор">Auto strength</button>
     </div>
-    <div class="slider"><label for="lighting">Light strength <output id="lightingVal"></output></label><input id="lighting" type="range" min="0" max="100"></div>
+    <div class="slider"><label for="lighting" data-ru="Сила света">Light strength <output id="lightingVal"></output></label><input id="lighting" type="range" min="0" max="100"></div>
    </div>
-   <div class="row"><label for="mode">Colour by</label>
+   <div class="row"><label for="mode" data-ru="Окраска">Colour by</label>
     <select id="mode">
-     <option value="reference" disabled>Gallery groups</option><option value="segments">Sequence bands</option><option value="domains">Spatial patches</option><option value="chains">Chains</option><option value="element">Element groups</option><option value="mono">One pigment</option><option value="pymol">PyMOL colours</option>
+     <option value="reference" disabled data-ru="Группы галереи">Gallery groups</option><option value="segments" data-ru="По участкам цепи">Sequence bands</option><option value="domains" data-ru="По областям">Spatial patches</option><option value="chains" data-ru="По цепям">Chains</option><option value="element" data-ru="Группы элементов">Element groups</option><option value="mono" data-ru="Один цвет">One pigment</option><option value="pymol" data-ru="Цвета PyMOL">PyMOL colours</option>
     </select>
    </div>
-   <div class="row" id="chains" hidden><label for="chain">Chain</label><select id="chain"></select><input type="color" id="chroma" aria-label="Chain colour"><button class="link" id="unset">Clear</button></div>
-   <div class="row" id="imports" hidden><label for="original">PyMOL</label><select id="original"></select><input type="color" id="replace" aria-label="Replacement colour"><button class="link" id="undo">Clear</button></div>
+   <div class="row" id="chains" hidden><label for="chain" data-ru="Цепь">Chain</label><select id="chain"></select><input type="color" id="chroma" aria-label="Chain colour" data-label-ru="Цвет цепи"><button class="link" id="unset" data-ru="Сбросить">Clear</button></div>
+   <div class="row" id="imports" hidden><label for="original">PyMOL</label><select id="original"></select><input type="color" id="replace" aria-label="Replacement colour" data-label-ru="Новый цвет"><button class="link" id="undo" data-ru="Сбросить">Clear</button></div>
   </div>
   <div id="params"></div>
-  <details id="structure"><summary>Structure</summary><div class="body">
-   <label><input id="hetero" type="checkbox"> Include ligands &amp; ions</label>
-   <label><input id="water" type="checkbox"> Water</label>
-   <label><input id="hydrogen" type="checkbox"> Hydrogen</label>
+  <details id="structure"><summary data-ru="Структура">Structure</summary><div class="body">
+   <label data-ru="Лиганды и ионы"><input id="hetero" type="checkbox"> Include ligands &amp; ions</label>
+   <label data-ru="Вода"><input id="water" type="checkbox"> Water</label>
+   <label data-ru="Водород"><input id="hydrogen" type="checkbox"> Hydrogen</label>
   </div></details>
-  <div class="foot"><button id="save">Save style</button><button id="load">Load style</button><input id="json" type="file" hidden accept=".json"></div>
+  <div class="foot"><button id="save" data-ru="Сохранить стиль">Save style</button><button id="load" data-ru="Загрузить стиль">Load style</button><input id="json" type="file" hidden accept=".json"></div>
  </aside>
 </main>
-<dialog id="download"><form method="dialog">
- <div class="row"><h2 id="exportTitle">Export print</h2><button id="close" class="link" aria-label="Close">✕</button></div>
- <div class="row"><label for="format">Format</label><select id="format"><option>PNG</option><option>GIF</option></select></div>
- <div class="row"><label for="res">Long edge</label><select id="res"></select></div>
- <div class="row"><label for="shape">Aspect</label><select id="shape"><option value="screen">Current view</option><option value="1">Square · 1:1</option><option value="1.777778">Wide · 16:9</option><option value=".8">Portrait · 4:5</option></select></div>
- <label id="alphaLine"><input type="checkbox" id="alpha"> Transparent background</label>
- <div id="movie" hidden><div class="row"><label for="fps">Frames / s</label><select id="fps"><option>12</option><option selected>20</option><option>25</option></select></div>
+<dialog id="download" aria-labelledby="exportTitle"><form method="dialog">
+ <div class="row"><h2 id="exportTitle">Export print</h2><button id="close" class="link" aria-label="Close" data-label-ru="Закрыть">✕</button></div>
+ <div class="row"><label for="format" data-ru="Формат">Format</label><select id="format"><option>PNG</option><option>GIF</option></select></div>
+ <div class="row"><label for="res" data-ru="Длинная сторона">Long edge</label><select id="res"></select></div>
+ <div class="row"><label for="shape" data-ru="Пропорции">Aspect</label><select id="shape"><option value="screen" data-ru="Как на экране">Current view</option><option value="1" data-ru="Квадрат · 1:1">Square · 1:1</option><option value="1.777778" data-ru="Альбом · 16:9">Wide · 16:9</option><option value=".8" data-ru="Портрет · 4:5">Portrait · 4:5</option></select></div>
+ <label id="alphaLine" data-ru="Прозрачный фон"><input type="checkbox" id="alpha"> Transparent background</label>
+ <div id="movie" hidden><div class="row"><label for="fps" data-ru="Кадров в секунду">Frames / s</label><select id="fps"><option>12</option><option selected>20</option><option>25</option></select></div>
  <small id="time"></small></div>
- <div class="row"><span id="status"></span><button type="button" class="primary" id="render">Save PNG</button></div>
+ <div class="row"><span id="status" role="status"></span><button type="button" class="primary" id="render">Save PNG</button></div>
 </form></dialog>
 <div id="alert" role="alert" hidden></div>
 <dialog id="compare" aria-label="Glint Inertia">
  <div class="top bar">
-  <div class="bar"><span class="brand">Glint <em>Inertia</em></span><select id="substance" aria-label="Molecule" data-label-ru="Молекула"></select><span id="chemFormula" class="formula"></span></div>
-  <div class="bar">
+  <div class="bar identity"><span class="brand">Glint <em>Inertia</em></span><select id="substance" aria-label="Molecule" data-label-ru="Молекула"></select><span id="chemFormula" class="formula"></span></div>
+  <div class="language" role="group" aria-label="Language" data-label-ru="Язык"></div>
+  <div class="bar modes">
    <div class="seg" role="group" aria-label="Palette" data-label-ru="Палитра"><button id="nativeInk" data-ink="style" aria-pressed="false" data-ru="Стиль">Style</button><button id="balanceInk" data-ink="balance" aria-pressed="true" data-ru="Баланс">Balance</button><button id="cpkInk" data-ink="cpk" aria-pressed="false">CPK</button></div>
-   <label class="hToggle"><input type="checkbox" id="explicitH" checked aria-label="Hydrogen" data-label-ru="Водороды"><span data-ru="Водороды">Hydrogen</span></label>
+   <label class="hToggle"><input type="checkbox" id="explicitH" checked aria-label="Hydrogen" data-label-ru="Водород"><span data-ru="Водород">Hydrogen</span></label>
    <button id="editOne" data-ru="Студия">Studio</button>
   </div>
  </div>
@@ -390,7 +464,7 @@ body:has(#compare[open]){overflow:hidden}
   <div class="rowtitle"><span id="geometry1" data-ru="Пространственная модель">Space filling</span> <div class="key" id="key1"></div></div>
   <div class="grid" id="grid1"></div>
   <div class="playbar">
-   <button class="primary" id="goOrbit" data-ru="Вращать">Rotate</button>
+   <button class="primary" id="goOrbit">Rotate</button>
    <input type="range" min="0" max="360" step=".1" value="0" aria-label="Rotation angle" data-label-ru="Угол поворота всех моделей" id="orbitAngle">
    <output id="orbitDegrees" for="orbitAngle">0°</output>
    <button id="originAngle" data-ru="Сброс">Reset</button>
@@ -961,6 +1035,148 @@ void main(){
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
+// Display strings only. Source data, option values, exported styles and filenames
+// are independent of the language, including when a local file has no storage.
+let language='en';
+const tr=(en,ru)=>language==='ru'?ru:en;
+const languageKey='glint-inertia.language';
+
+function preferredLanguage(){
+  try{
+    const saved=localStorage.getItem(languageKey);
+    if(saved==='ru'||saved==='en')return saved;
+  }catch{} // Storage may be disabled for file:// documents.
+  return /^ru(?:-|$)/i.test(navigator.language)?'ru':'en';
+}
+
+function mountLanguage(){
+  // Remember only the text nodes we own. Labels can contain a live checkbox,
+  // icon or output. Replacing their entire contents would disconnect controls.
+  const bindings=[];
+  for(const node of document.querySelectorAll('[data-ru]')){
+    const text=[...node.childNodes].find(n=>n.nodeType===Node.TEXT_NODE&&n.data.trim());
+    const en=text.data,ru=en.replace(en.trim(),node.dataset.ru);
+    bindings.push(()=>text.data=tr(en,ru));
+  }
+  for(const [attr,key] of [['aria-label','data-label-ru'],['title','data-title-ru']]){
+    for(const node of document.querySelectorAll('['+key+']')){
+      const en=node.getAttribute(attr),ru=node.getAttribute(key);
+      bindings.push(()=>node.setAttribute(attr,tr(en,ru)));
+    }
+  }
+  function apply(lang){
+    language=document.documentElement.lang=lang;
+    document.title='Glint Inertia · '+tr('Molecular print studio','Студия молекулярной графики');
+    for(const update of bindings)update();
+  }
+  for(const group of document.querySelectorAll('.language')){
+    for(const [code,name] of [['en','English'],['ru','Русский']]){
+      const button=document.createElement('button');
+      button.type='button';
+      button.lang=code;
+      button.title=name;
+      button.setAttribute('aria-label',name);
+      button.textContent=code.toUpperCase();
+      bindings.push(()=>button.setAttribute('aria-pressed',String(code===language)));
+      button.onclick=()=>{
+        if(language===code)return;
+        apply(code);
+        try{localStorage.setItem(languageKey,code);}catch{}
+        refreshLanguage();
+      };
+      group.append(button);
+    }
+  }
+  apply(preferredLanguage());
+}
+
+const ruPlurals=new Intl.PluralRules('ru');
+function quantity(n,one,many,ru){
+  const count=n.toLocaleString(tr('en-US','ru-RU'));
+  const word=language==='en'?(n===1?one:many):ru[{one:0,few:1,many:2}[ruPlurals.select(n)]];
+  return count+' '+word;
+}
+const moleculeNames={
+  Caffeine:'Кофеин',Aspirin:'Аспирин',Benzene:'Бензол',Pyridine:'Пиридин',
+  Naphthalene:'Нафталин',Cyclohexane:'Циклогексан',Ethanol:'Этанол',Acetone:'Ацетон',
+  Acetonitrile:'Ацетонитрил','Acetic acid':'Уксусная кислота',DMSO:'Диметилсульфоксид',
+  Dichloromethane:'Дихлорметан',Glycine:'Глицин',Vanillin:'Ванилин',
+  'β-D-Glucose':'β-D-глюкоза',Adamantane:'Адамантан'
+};
+const moleculeName=name=>tr(name,moleculeNames[name]||name);
+
+// The original protein gallery and atlas store Russian display names.
+const englishNames={
+  'Виллин HP36':'Villin HP36','Крамбин':'Crambin','Убиквитин':'Ubiquitin','Домен GB1':'GB1 domain',
+  'Барстар':'Barstar','Лизоцим':'Lysozyme','Модель коллагена':'Collagen model','Миоглобин':'Myoglobin',
+  'Кальмодулин':'Calmodulin','Тенасцин FNIII':'Tenascin FNIII','Димер REI':'REI dimer',
+  'β-Лактоглобулин':'β-Lactoglobulin','Трансдуцин βγ':'Transducin βγ','Аденилаткиназа':'Adenylate kinase',
+  'Триозофосфатизомераза':'Triosephosphate isomerase','Мальтодекстрин-связывающий белок':'Maltodextrin-binding protein',
+  'Протеинкиназа A':'Protein kinase A','Аквапорин-1':'Aquaporin-1','Канал KcsA':'KcsA channel',
+  'Порин':'Porin','Гемоглобин':'Haemoglobin','Иммуноглобулин G2a':'Immunoglobulin G2a','Ферритин':'Ferritin',
+  'Индиго и роза':'Indigo and Rose','Апельсин и хвоя':'Orange and Pine','Синий фарфор':'Blue Porcelain',
+  'Вишнёвый лак':'Cherry Lacquer','Кислотный джаз':'Acid Jazz','Прилив':'Tide','Киноварь':'Vermilion',
+  'Ирис':'Iris','Охра и сажа':'Ochre and Soot','Электрический лёд':'Electric Ice',
+  'Розовый грейпфрут':'Pink Grapefruit','Морской плакат':'Seaside Poster','Жёлтая бумага':'Yellow Paper',
+  'Затмение':'Eclipse','Кобальт':'Cobalt','Шалфей':'Sage','Обратная печать':'Reverse Print',
+  'Гранат':'Garnet','Цитрон':'Citron','Ночная смена':'Night Shift','Газетный оттиск':'Newsprint',
+  'Лагуна':'Lagoon','Тёплый шёлк':'Warm Silk','Красный квадрат':'Red Square','Риф':'Reef',
+  'Ультрамарин':'Ultramarine','Хурма':'Persimmon','Лунный сад':'Moon Garden','Мел и уголь':'Chalk and Charcoal',
+  'Полярная ночь':'Polar Night','Фисташка':'Pistachio','Медь и патина':'Copper and Patina','Глициния':'Wisteria',
+  'Тихий океан':'Pacific','Гранатовый сад':'Pomegranate Garden','Сигнальные огни':'Signal Lights',
+  'Лишайник':'Lichen','Перламутр':'Mother of Pearl','Закат':'Sunset'
+};
+const galleryName=name=>tr(englishNames[name]||name,name);
+
+const ruControls={
+  Print:'Печать','Pixel & squares':'Пиксели и квадраты',Inertia:'Инерция',
+  radius:'Радиус атомов',line:'Контур',ghost:'Тонкие линии',relief:'Рельеф',contrast:'Контраст',
+  flow:'Пигмент',pixel:'Размер ячейки',strength:'Пикселизация',squares:'Плотность',size:'Размер квадратов',
+  gain:'Отклик',grid:'Задержка сетки',strain:'Сжатие',dye:'Задержка краски',fine:'Задержка линий',period:'Цикл, с'
+};
+const ruColours={
+  Indigo:'Индиго',Jade:'Нефрит',Oxide:'Оксид','Night print':'Ночной оттиск',Graphite:'Графит',Custom:'Своя палитра',
+  Outline:'Контур',Foil:'Фольга',Paper:'Бумага',Background:'Фон',Circle:'Круг',Highlights:'Свет',
+  Shadows:'Тени',Warmth:'Тепло',Glint:'Блик','Glint core':'Центр блика','Ink A':'Краска A','Ink B':'Краска B',
+  Stock:'Основа','Screen A':'Растр A','Screen B':'Растр B','Dot ink':'Точки','Light paper':'На свету',
+  Deep:'Глубина',Ink:'Тушь',Teal:'Бирюза',Leaf:'Лист',Light:'Свет',Cream:'Крем',Other:'Прочие'
+};
+function colourName(name){
+  if(language==='en')return name;
+  return ruColours[name]||name.replace(/^Rim /,'Край ').replace(/^Metal /,'Металл ');
+}
+
+// Parsers and the renderer can also run outside the UI. Translate their
+// diagnostics at the boundary, leaving native shader logs intact.
+const ruErrors={
+  'Use a V2000 MOL or SDF file.':'Откройте файл MOL или SDF в формате V2000.',
+  'Invalid V2000 counts.':'Неверное число атомов или связей в V2000.',
+  'Incomplete MOL record.':'Запись MOL неполная.',
+  'WebGL 2 is unavailable. Enable graphics acceleration or try a WebGL 2 browser.':'WebGL 2 недоступен. Включите аппаратное ускорение или откройте файл в браузере с WebGL 2.',
+  'Image exceeds this device’s texture limit.':'Размер изображения превышает предел текстуры на этом устройстве.',
+  'GPU memory limit. Choose a smaller image.':'Недостаточно видеопамяти. Уменьшите размер изображения.',
+  'GPU readback failed. Try a smaller export.':'Не удалось получить кадр с видеокарты. Уменьшите размер изображения.',
+  'Invalid atom coordinates in the PDB file.':'В файле PDB неверные координаты атомов.',
+  'Over 200,000 atoms. Send a smaller selection from PyMOL.':'Более 200 000 атомов. Выберите меньший фрагмент в PyMOL.',
+  'No PDB atoms found. For mmCIF use the PyMOL plugin.':'В PDB не найдены атомы. Для mmCIF используйте плагин PyMOL.',
+  'No atoms left. Enable water, hydrogen or ligands under Structure.':'Все атомы скрыты. В разделе «Структура» включите воду, водород или лиганды.',
+  'Use PyMOL to select part of this file first.':'Сначала выделите нужную часть структуры в PyMOL.',
+  'Style file too big.':'Файл стиля слишком большой.',
+  'Expected a Glint style.':'Нужен файл стиля Glint в формате JSON.',
+  'Invalid atom count.':'Неверное число атомов.',
+  'Invalid coordinates.':'Неверные координаты.',
+  'Graphics context lost. Reopen this file to restore the studio.':'Потеряно соединение с WebGL. Заново откройте файл студии.',
+  'Open a structure first.':'Сначала откройте структуру.',
+  'PNG encoding failed.':'Не удалось сохранить PNG.'
+};
+function errorText(message){
+  if(language==='en')return message;
+  return ruErrors[message]||message
+    .replace(/^Invalid MOL atom (\d+)\.$/,'Ошибка в записи атома $1 в MOL.')
+    .replace(/^Invalid or unsupported MOL bond (\d+)\.$/,'Недопустимая связь $1 в MOL.')
+    .replace(/^Ribbon annotation does not match /,'Разметка лент не соответствует структуре ');
+}
+
 // Atom rows follow the order emitted by snapshot() in __init__.py.
 const LIMIT = 200000;
 const identity = [1,0,0, 0,1,0, 0,0,1];
@@ -2161,6 +2377,7 @@ function mountSwatch(group,k,title){
 }
 function mountPalette(){
   optionList($('preset'),[...Object.keys(sets),'Custom']);
+  for(const item of $('preset').options)if(ruColours[item.value])item.dataset.ru=ruColours[item.value];
   $('preset').lastElementChild.disabled=true;
   $('preset').onchange=()=>{
     keys.forEach((key,i)=>opt.palettes[opt.press][key]=sets[$('preset').value][i]);
@@ -2200,6 +2417,27 @@ function mountPalette(){
     $(remove).onclick=()=>{delete opt.palettes[opt.press][map][$(id).value];refreshModel();};
   }
 }
+function labelSwatch(k,name){
+  const input=$(k),label=colourName(name);
+  input.nextSibling.data=label;
+  input.title=label;
+  input.setAttribute('aria-label',label);
+  const field=$(k+'Hex');
+  if(field)field.setAttribute('aria-label',label+' HEX');
+}
+function translateSwatches(){
+  for(const [k,name] of Object.entries(paintLabels))labelSwatch(k,name);
+}
+function updateColourLabels(o){
+  $('metalOptions').querySelector('summary').textContent=model?.small?
+    tr('Accent colours','Акцентные цвета'):tr('Ligand colours','Цвета лигандов');
+  keys.forEach((k,i)=>{
+    const name=o.press===3?['Deep','Ink','Teal','Leaf','Light','Cream'][i]:
+      model?.small&&o.mode==='element'&&i<3?['Other','O','C'][i]:labels[k];
+    labelSwatch(k,name);
+  });
+  $('autoFade').textContent=fades.some(k=>o.paint[k])?tr('Restore auto','Вернуть авто'):tr('Auto','Авто');
+}
 function syncColours(){
   syncFinish();
   const o=forPress(opt);
@@ -2209,11 +2447,7 @@ function syncColours(){
   const ribbon=o.press===3;
   $('printInks').hidden=!o.press||ribbon;
   $('metalOptions').hidden=!ribbon||(!model?.small&&o.ligands==='hidden');
-  $('metalOptions').querySelector('summary').textContent=model?.small?'Accent colours':'Ligand colours';
-  keys.forEach((k,i)=>{
-    $(k).parentNode.lastChild.nodeValue=ribbon?['Deep','Ink','Teal','Leaf','Light','Cream'][i]:
-      model?.small&&o.mode==='element'&&i<3?['Other','O','C'][i]:labels[k];
-  });
+  updateColourLabels(o);
   const material=model?.small?moleculeAccent(o):o.ligands;
   if(ribbon)for(const k of Ribbon.metalFields(material==='jade'?'copper':'jade')){
     visible.splice(visible.indexOf(k),1);
@@ -2225,7 +2459,6 @@ function syncColours(){
     $(k).value=value;
     if(document.activeElement!==$(k+'Hex'))$(k+'Hex').value=value;
   }
-  $('autoFade').textContent=fades.some(k=>o.paint[k])?'Restore auto':'Auto';
   $('paperOptions').hidden=o.press!==2;
   for(const k of ['showDisc','showGrain'])$(k).checked=o[k];
   for(const k of ['disc','discHex'])$(k).disabled=!o.showDisc;
@@ -2291,25 +2524,26 @@ function fitGallery(count,first){
   previousProfile=next;
 }
 function sources(){
-  const select=$('protein');
+  const select=$('protein'),previous=select.value;
   select.replaceChildren();
   if(initialScene)select.append(new Option(initialScene.name,'initial'));
   if(imported)select.append(new Option(imported.name,'file'));
   const group=document.createElement('optgroup');
-  group.label='Gallery · '+collection.length+' structures';
+  group.label=tr('Proteins','Белки')+' · '+collection.length;
   for(const [i,p] of collection.entries()){
-    group.append(new Option(String(i+1).padStart(2,'0')+' · '+p.id+' · '+p.name,String(i)));
+    group.append(new Option(String(i+1).padStart(2,'0')+' · '+p.id+' · '+galleryName(p.name),String(i)));
   }
   if(molecules.length){
     const small=document.createElement('optgroup');
-    small.label='Small molecules · '+molecules.length;
-    molecules.forEach((m,i)=>small.append(new Option(m.name+' · '+formulaText(m.formula),'mol'+i)));
+    small.label=tr('Small molecules','Малые молекулы')+' · '+molecules.length;
+    molecules.forEach((m,i)=>small.append(new Option(moleculeName(m.name)+' · '+formulaText(m.formula),'mol'+i)));
     select.append(small);
   }
   if(collection.length)select.append(group);
+  if(previous)select.value=previous;
   const count=collection.length+molecules.length;
   $('prev').hidden=$('next').hidden=!count;
-  $('sourceLabel').textContent=count?'Gallery · '+count:'Source';
+  $('sourceLabel').textContent=count?tr('Gallery','Галерея')+' · '+count:tr('Source','Источник');
   $('sources').hidden=!count&&!(initialScene&&imported);
 }
 function formulaText(formula){
@@ -2402,7 +2636,7 @@ function mountSources(){
     opt.press=1;$('layout').value='duet';pickSource('0');
     if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)start();
   }else if(molecules.length)pickSource('mol0');
-  else $('name').textContent='Open a structure';
+  else updateCaption();
 }
 function paneOptions(o,layout){
   if(layout==='duet')return [forPress(o,1),forPress(o,2)];
@@ -2416,8 +2650,8 @@ function layoutLabels(){
   $('stage').classList.toggle('dual',dual);
   if(!dual)return;
   for(const [i,o] of paneOptions(opt,layout).entries()){
-    const name=o.press===1?'Riso':'Raster · '+['Gloss','Matte','Paper'][o.rasterLight];
-    const label=name+(layout==='light'?(i===0?' · ML off':' · ML '+(o.autoML?$('lightingVal').value:'off')):'');
+    const name=o.press===1?'Riso':'Raster · '+$('rasterLight').options[2-o.rasterLight].text;
+    const label=name+(layout==='light'?' · ML '+(i===0||!o.autoML?tr('off','выкл.'):$('lightingVal').value):'');
     const button=$('pane'+i);
     button.textContent=label;button.disabled=layout==='light';
     button.setAttribute('aria-pressed',String(layout==='duet'&&o.press===opt.press));
@@ -2848,11 +3082,18 @@ function moleculeAccent(o){
   const id=ribbonStyleId(o);
   return ribbonStyles.find(style=>style.id===id)?.ligands||'copper';
 }
+function styleOption(entry){
+  const prefix=entry.id+' · ';
+  const item=new Option(prefix+galleryName(entry.title),entry.id);
+  item.dataset.ru=prefix+entry.title;
+  return item;
+}
 function mountStylePresets(){
   const ribbon=$('ribbonStyle');
   for(const entry of ribbonStyles){
-    const label=entry===defaultRibbon?entry.title:entry.id+' · '+entry.title;
-    ribbon.append(new Option(label,entry.id));
+    const item=entry===defaultRibbon?new Option('Default',entry.id):styleOption(entry);
+    if(entry===defaultRibbon)item.dataset.ru='Исходный';
+    ribbon.append(item);
   }
   ribbon.onchange=()=>{
     const entry=ribbonStyles.find(e=>e.id===ribbon.value);
@@ -2865,7 +3106,7 @@ function mountStylePresets(){
     const group=document.createElement('optgroup');
     group.label=['Glint','Glint + Riso','Glint + Raster'][press];
     for(const entry of atlasStyles.filter(e=>e.settings.press===press)){
-      group.append(new Option(entry.id+' · '+entry.title,entry.id));
+      group.append(styleOption(entry));
       for(const modes of [['element','domains','mono'],['segments','domains','mono'],['reference','segments','domains','mono']]){
         const sample=defaults();
         applyPreset(sample,entry,modes);
@@ -2894,20 +3135,6 @@ function syncStylePreset(){
 function mountComparison(){
   const panel=$('compare'), select=$('substance'), angle=$('orbitAngle'), playButton=$('goOrbit');
   const buttons=panel.querySelectorAll('[data-ink]');
-  const russian=navigator.language.toLowerCase().startsWith('ru');
-  const names={
-    Caffeine:'Кофеин',Aspirin:'Аспирин',Benzene:'Бензол',Pyridine:'Пиридин',
-    Naphthalene:'Нафталин',Cyclohexane:'Циклогексан',Ethanol:'Этанол',Acetone:'Ацетон',
-    Acetonitrile:'Ацетонитрил','Acetic acid':'Уксусная кислота',DMSO:'Диметилсульфоксид',
-    Dichloromethane:'Дихлорметан',Glycine:'Глицин',Vanillin:'Ванилин',
-    'β-D-Glucose':'β-D-глюкоза',Adamantane:'Адамантан'
-  };
-  if(russian){
-    panel.lang='ru';
-    for(const node of document.querySelectorAll('[data-ru]'))node.textContent=node.dataset.ru;
-    for(const node of panel.querySelectorAll('[data-label-ru]'))node.setAttribute('aria-label',node.dataset.labelRu);
-  }
-  const rotate=playButton.textContent;
   const cfg={...defaults(),mode:'element',atomColours:'balance'};
   const tide=ribbonStyles.find(style=>style.id==='05');
   applyRibbonStyle(cfg,tide);
@@ -2934,9 +3161,23 @@ function mountComparison(){
   function update(){
     if(!request&&panel.open)request=requestAnimationFrame(paint);
   }
+  function updatePlayLabel(){
+    playButton.textContent=spin?tr('Pause','Пауза'):tr('Rotate','Вращать');
+  }
+  function translateComparison(){
+    updatePlayLabel();
+    for(const item of select.options){
+      if(item.value.startsWith('mol'))item.text=moleculeName(molecules[+item.value.slice(3)].name);
+    }
+    rows.forEach(({tiles},i)=>tiles.forEach(({ctx},j)=>{
+      ctx.canvas.setAttribute('aria-label',titles[j]+' · '+$('geometry'+i).textContent);
+    }));
+  }
+  translateComparison();
+  document.addEventListener('glint-language',translateComparison);
   function play(flag){
     spin=flag;mark=null;
-    playButton.textContent=flag?(russian?'Пауза':'Pause'):rotate;
+    updatePlayLabel();
     playButton.setAttribute('aria-pressed',String(flag));update();
   }
   function load(){
@@ -3020,7 +3261,7 @@ function mountComparison(){
     const source=$('protein').value;
     select.replaceChildren();
     if(!source.startsWith('mol'))select.add(new Option(scene.name,source));
-    molecules.forEach((m,i)=>select.add(new Option((russian&&names[m.name])||m.name,'mol'+i)));
+    molecules.forEach((m,i)=>select.add(new Option(moleculeName(m.name),'mol'+i)));
     select.value=source;
     cfg.atomColours=opt.atomColours;
     cfg.smallHydrogen=opt.smallHydrogen;
@@ -3091,9 +3332,11 @@ let playing=false,drag=null,panMode=false,rendering=false;
 let activeTrack,started=0,basePose,alertTimer,stopTimer,pending=0,previousTime=0;
 const clock=()=>performance.now()*.001;
 const response=new Inertia();
+let lastWarning='';
 function warn(error){
   clearTimeout(alertTimer);
-  $('alert').textContent=error.message||String(error);
+  lastWarning=error.message||String(error);
+  $('alert').textContent=errorText(lastWarning);
   $('alert').hidden=false;
   alertTimer=setTimeout(()=>$('alert').hidden=true,7500);
 }
@@ -3136,6 +3379,15 @@ function syncElementKey(){
     key.append(chip);
   }
 }
+function updateFinishLabels(){
+  $('ligands').previousElementSibling.textContent=model?.small?tr('Accents','Акценты'):tr('Ligands & ions','Лиганды и ионы');
+  if(model?.small){
+    $('showH').firstElementChild.textContent=$('showH').disabled?tr('None in file','Нет в файле'):
+      showHydrogens(scene,'auto')?tr('Auto · shown','Авто · виден'):tr('Auto · hidden','Авто · скрыт');
+  }
+  $('params').lastElementChild.querySelector('summary').textContent=opt.press===3?
+    tr('Motion','Движение'):tr('Inertia','Инерция');
+}
 function syncFinish(){
   syncElementKey();
   finishes.forEach((id,i)=>$(id).setAttribute('aria-pressed',String(i===opt.press)));
@@ -3148,17 +3400,14 @@ function syncFinish(){
   $('atomColours').value=opt.atomColours;
   $('showH').value=opt.smallHydrogen;
   $('geometry').value=opt.spaceFill?'fill':'sticks';
-  $('ligands').previousElementSibling.textContent=small?'Accents':'Ligands & ions';
   $('ligands').lastElementChild.disabled=small;
   $('ligands').value=small?moleculeAccent(opt):opt.ligands;
   if(small){
     $('showH').disabled=!scene.atoms.some(a=>/^[HD]$/.test(a[3]));
     if($('showH').disabled)$('showH').value='auto';
-    $('showH').firstElementChild.textContent=$('showH').disabled?'None in file':
-      showHydrogens(scene,'auto')?'Auto · shown':'Auto · hidden';
     $('estimate').hidden=!scene.estimated;
   }
-  $('params').lastElementChild.querySelector('summary').textContent=ribbon?'Motion':'Inertia';
+  updateFinishLabels();
   $('finishOptions').hidden=!opt.press||ribbon;
   $('rasterOptions').hidden=opt.press!==2;
   $('rasterLight').value=String(opt.rasterLight);
@@ -3208,11 +3457,12 @@ function mount(){
   mountStylePresets();
   for(const [title,entries] of Object.entries(controls)){
     const section=document.createElement('details'),head=document.createElement('summary');
-    head.textContent=title;section.append(head);section.open=title!=='Inertia';
+    head.textContent=title;head.dataset.ru=ruControls[title];section.append(head);section.open=title!=='Inertia';
     const body=document.createElement('div');body.className='body';
     for(const [key,name,min,max,step] of entries){
       const row=document.createElement('div');row.className='slider';
       row.innerHTML='<label for="'+key+'">'+name+'<output id="'+key+'Val"></output></label><input id="'+key+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'">';
+      row.querySelector('label').dataset.ru=ruControls[key];
       body.append(row);
       row.querySelector('input').oninput=e=>{
         opt[key]=+e.target.value;
@@ -3260,11 +3510,11 @@ function mount(){
     try{
       if(f.size>1e6)throw Error('Style file too big.');
       const data=JSON.parse(await f.text());
-      if(data.glint!==1||!data.settings)throw Error('Expected a Glint style.');
+      if(data?.glint!==1||!data.settings)throw Error('Expected a Glint style.');
       opt=readStyle(data.settings,availableModes());
       if(!opt.press||opt.press===3)$('layout').value='single';
       applyOptions();
-    }catch(error){opt=prev;applyOptions();warn(error);}
+    }catch(error){opt=prev;applyOptions();warn(error instanceof SyntaxError?Error('Expected a Glint style.'):error);}
   };
 }
 function styleData(o){
@@ -3309,18 +3559,27 @@ function refreshModel(){
   if(model)renderer.load(model,opt,$('layout').value==='duet');
   syncColours();wake();
 }
+function updateCaption(){
+  if(!model){$('name').textContent=tr('Open a structure','Откройте структуру');return;}
+  const builtin=scene!==imported&&scene!==initialScene;
+  $('name').textContent=reference?reference.id+' · '+galleryName(reference.name):
+    builtin&&model.small?moleculeName(scene.name):scene.name;
+  const atoms=quantity(model.atoms.length,'atom','atoms',['атом','атома','атомов']);
+  if(model.small){
+    const bonds=quantity(model.bonds.length,'bond','bonds',['связь','связи','связей']);
+    $('meta').textContent=(scene.formula?formulaText(scene.formula)+' · ':'')+
+      tr(atoms+' shown',atoms+' на экране')+' · '+bonds;
+  }else{
+    const info=reference?tr('Gallery','Галерея'):quantity(model.chains.length,'chain','chains',['цепь','цепи','цепей']);
+    $('meta').textContent=atoms+' · '+info+(scene.state?' · '+tr('State ','Состояние ')+scene.state:'');
+  }
+}
 function reload(){
   if(!scene)return;
   if(!reference)model=filterAtoms(scene,opt.press===3&&!scene.small?{hetero:true}:opt);
   const old=$('chain').value;
   optionList($('chain'),model.chains);if(model.chains.includes(old))$('chain').value=old;
-  $('name').textContent=scene.name;
-  $('meta').textContent=model.atoms.length.toLocaleString('en-US')+' atoms'+(reference?' · Gallery': ' · '+model.chains.length+' chain'+(model.chains.length===1?'':'s'))+(scene.state?' · State '+scene.state:'');
-  if(model.small){
-    const count=model.bonds.length;
-    $('meta').textContent=(scene.formula?formulaText(scene.formula)+' · ':'')+
-      model.atoms.length+' atom'+(model.atoms.length===1?'':'s')+' shown · '+count+' bond'+(count===1?'':'s');
-  }
+  updateCaption();
   refreshModel();
 }
 function setScene(input){
@@ -3355,11 +3614,16 @@ function frameAt(base,t,kind,engine){
   const pan=kind==='shift';
   return {...base, yaw:base.yaw+a.yaw,x:base.x+a.x,zoom:base.zoom*(pan?.69:1),lag:lag(engine,t)};
 }
+function updatePlayLabel(){
+  const label=playing?tr('Pause','Пауза'):tr('Play','Пуск');
+  $('play').querySelector('span').textContent=label;
+  $('play').setAttribute('aria-label',label);
+}
 function start(){
   if(!pose)return;
   if(!playing)basePose={...pose};
   activeTrack=$('track').value;playing=true;started=clock();previousTime=-1;response.clear();
-  $('play').querySelector('span').textContent='Pause';
+  updatePlayLabel();
   $('play').querySelector('path').setAttribute('d','M6 4h4v16H6z M14 4h4v16h-4z');
   wake();
 }
@@ -3368,7 +3632,7 @@ function pause(){
   playing=false;
   if(activeTrack==='shift')pose={...basePose};
   response.clear();
-  $('play').querySelector('span').textContent='Play';
+  updatePlayLabel();
   $('play').querySelector('path').setAttribute('d','M7 4L20 12 7 20Z');
   wake();
 }
@@ -3387,8 +3651,12 @@ function tick(){
   drawStage(playing||drag);
   if(opt.press===3){
     const {body,total}=renderer.ribbon;
-    $('ribbonNote').textContent=model.elementPalette?'Voxel model · '+(model.elementPalette==='balance'?'Balance':'CPK'):model.small?'Voxel model · element groups':!body?'No protein trace. Select residues with Cα atoms.':
-      total===body?'No ligands or ions in this selection.':'Schematic view · small side groups omitted.';
+    const note=model.small?tr('Voxel model','Воксельная модель')+' · '+
+      (model.elementPalette==='cpk'?'CPK':model.elementPalette==='balance'?tr('Balance','Баланс'):tr('element groups','группы элементов')):
+      !body?tr('No protein trace. Select residues with Cα atoms.','Нет белкового остова. Выберите остатки с атомами Cα.'):
+      total===body?tr('No ligands or ions in this selection.','В выделении нет лигандов и ионов.'):
+      tr('Schematic view · small side groups omitted.','Схематичный вид · мелкие боковые группы скрыты.');
+    if($('ribbonNote').textContent!==note)$('ribbonNote').textContent=note;
   }
   $('zoom').textContent=Math.round(100*pose.zoom)+'%';
   if(playing||response.events.length)wake();
@@ -3437,8 +3705,21 @@ function controlsForCanvas(){
   new ResizeObserver(wake).observe(c);
   $('canvas').addEventListener('webglcontextlost',()=>warn(Error('Graphics context lost. Reopen this file to restore the studio.')));
 }
+// Change presentation only. Never reload the model or restart a running track.
+function refreshLanguage(){
+  sources();
+  updateCaption();
+  updatePlayLabel();
+  updateFinishLabels();
+  translateSwatches();
+  updateColourLabels(forPress(opt));
+  layoutLabels();
+  if(lastWarning)$('alert').textContent=errorText(lastWarning);
+  document.dispatchEvent(new Event('glint-language'));
+  if(model&&opt.press===3)wake();
+}
 function init(){
-  mount();sync();
+  mount();mountLanguage();translateSwatches();updatePlayLabel();sync();
   renderer=new Renderer($('canvas'));controlsForCanvas();
   mountSources();
   exportUI();
@@ -3454,14 +3735,14 @@ function exportUI(){
     optionList($('res'),gif()?[320,448,640,800]:[768,1024,1600,2048,3072,4096]);
     $('res').value=gif()?'448':'1600';
     $('movie').hidden=!gif();$('alphaLine').hidden=gif();
-    $('render').textContent=gif()?'Save GIF':'Save PNG';
-    $('time').textContent=$('track').selectedOptions[0].text+' · '+opt.period+' s loop';
+    $('render').textContent=tr('Save ','Сохранить ')+$('format').value;
+    $('time').textContent=$('track').selectedOptions[0].text+' · '+tr(opt.period+' s loop','цикл '+opt.period+' с');
     $('status').textContent='';
   }
   $('format').onchange=refresh;
   $('export').onclick=()=>{
     if(!pose){warn(Error('Open a structure first.'));return;}
-    $('exportTitle').textContent='Export '+['Glint','Riso','Raster','04 Ribbon'][opt.press];
+    $('exportTitle').textContent=tr('Export ','Экспорт ')+['Glint','Riso','Raster','Ribbon'][opt.press];
     pause();refresh();dialog.showModal();
   };
   dialog.addEventListener('cancel',e=>{if(rendering){e.preventDefault();cancel=true;}});
@@ -3476,14 +3757,14 @@ function exportUI(){
     const ratio=$('shape').value==='screen'?($('layout').value==='single'?$('viewport').clientWidth/$('viewport').clientHeight:1):+$('shape').value;
     const L=+$('res').value,w=Math.max(1,Math.round(L*Math.min(ratio,1))),h=Math.max(1,Math.round(L/Math.max(ratio,1)));
     const zero=new Inertia().sample(0);
-    $('render').textContent='Cancel';
+    $('render').textContent=tr('Cancel','Отмена');
     const step=async text=>{
       $('status').textContent=text;
       await new Promise(resolve=>setTimeout(resolve,0));
       if(cancel)throw Error('Cancelled');
     };
     try{
-      await step('Preparing…');
+      await step(tr('Preparing…','Подготовка…'));
       renderer.resize(gif()?w*2:w,gif()?h*2:h);
       if(!gif()){
         renderer.draw({...pose,lag:zero},o,$('alpha').checked);
@@ -3495,14 +3776,14 @@ function exportUI(){
         const exact=[...keys,...Object.values(paletteFields(o.press)).flat()];
         const movie=new GifLoop(w,h,[...new Set(exact.map(k=>swatch(o,k)))]);
         for(let i=0;i<6;i++){
-          await step('Palette '+(i+1)+' / 6');
+          await step(tr('Palette ','Палитра ')+(i+1)+' / 6');
           renderer.draw(frameAt(pose,i*opt.period/6,kind,new Inertia()),o);
           movie.observe(halfSize(renderer.pixels(),w,h));
         }
         movie.prepare();
         const engine=new Inertia();
         for(let i=0;i<n;i++){
-          await step('Frame '+(i+1)+' / '+n);
+          await step(tr('Frame ','Кадр ')+(i+1)+' / '+n);
           if(i)for(let j=1;j<5;j++){
             const t=(i-1+j/5)/fps;
             engine.update(t,motion(t,kind,opt.period).v);

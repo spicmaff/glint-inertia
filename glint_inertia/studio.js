@@ -34,9 +34,11 @@ let playing=false,drag=null,panMode=false,rendering=false;
 let activeTrack,started=0,basePose,alertTimer,stopTimer,pending=0,previousTime=0;
 const clock=()=>performance.now()*.001;
 const response=new Inertia();
+let lastWarning='';
 function warn(error){
   clearTimeout(alertTimer);
-  $('alert').textContent=error.message||String(error);
+  lastWarning=error.message||String(error);
+  $('alert').textContent=errorText(lastWarning);
   $('alert').hidden=false;
   alertTimer=setTimeout(()=>$('alert').hidden=true,7500);
 }
@@ -79,6 +81,15 @@ function syncElementKey(){
     key.append(chip);
   }
 }
+function updateFinishLabels(){
+  $('ligands').previousElementSibling.textContent=model?.small?tr('Accents','Акценты'):tr('Ligands & ions','Лиганды и ионы');
+  if(model?.small){
+    $('showH').firstElementChild.textContent=$('showH').disabled?tr('None in file','Нет в файле'):
+      showHydrogens(scene,'auto')?tr('Auto · shown','Авто · виден'):tr('Auto · hidden','Авто · скрыт');
+  }
+  $('params').lastElementChild.querySelector('summary').textContent=opt.press===3?
+    tr('Motion','Движение'):tr('Inertia','Инерция');
+}
 function syncFinish(){
   syncElementKey();
   finishes.forEach((id,i)=>$(id).setAttribute('aria-pressed',String(i===opt.press)));
@@ -91,17 +102,14 @@ function syncFinish(){
   $('atomColours').value=opt.atomColours;
   $('showH').value=opt.smallHydrogen;
   $('geometry').value=opt.spaceFill?'fill':'sticks';
-  $('ligands').previousElementSibling.textContent=small?'Accents':'Ligands & ions';
   $('ligands').lastElementChild.disabled=small;
   $('ligands').value=small?moleculeAccent(opt):opt.ligands;
   if(small){
     $('showH').disabled=!scene.atoms.some(a=>/^[HD]$/.test(a[3]));
     if($('showH').disabled)$('showH').value='auto';
-    $('showH').firstElementChild.textContent=$('showH').disabled?'None in file':
-      showHydrogens(scene,'auto')?'Auto · shown':'Auto · hidden';
     $('estimate').hidden=!scene.estimated;
   }
-  $('params').lastElementChild.querySelector('summary').textContent=ribbon?'Motion':'Inertia';
+  updateFinishLabels();
   $('finishOptions').hidden=!opt.press||ribbon;
   $('rasterOptions').hidden=opt.press!==2;
   $('rasterLight').value=String(opt.rasterLight);
@@ -151,11 +159,12 @@ function mount(){
   mountStylePresets();
   for(const [title,entries] of Object.entries(controls)){
     const section=document.createElement('details'),head=document.createElement('summary');
-    head.textContent=title;section.append(head);section.open=title!=='Inertia';
+    head.textContent=title;head.dataset.ru=ruControls[title];section.append(head);section.open=title!=='Inertia';
     const body=document.createElement('div');body.className='body';
     for(const [key,name,min,max,step] of entries){
       const row=document.createElement('div');row.className='slider';
       row.innerHTML='<label for="'+key+'">'+name+'<output id="'+key+'Val"></output></label><input id="'+key+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'">';
+      row.querySelector('label').dataset.ru=ruControls[key];
       body.append(row);
       row.querySelector('input').oninput=e=>{
         opt[key]=+e.target.value;
@@ -203,11 +212,11 @@ function mount(){
     try{
       if(f.size>1e6)throw Error('Style file too big.');
       const data=JSON.parse(await f.text());
-      if(data.glint!==1||!data.settings)throw Error('Expected a Glint style.');
+      if(data?.glint!==1||!data.settings)throw Error('Expected a Glint style.');
       opt=readStyle(data.settings,availableModes());
       if(!opt.press||opt.press===3)$('layout').value='single';
       applyOptions();
-    }catch(error){opt=prev;applyOptions();warn(error);}
+    }catch(error){opt=prev;applyOptions();warn(error instanceof SyntaxError?Error('Expected a Glint style.'):error);}
   };
 }
 function styleData(o){
@@ -252,18 +261,27 @@ function refreshModel(){
   if(model)renderer.load(model,opt,$('layout').value==='duet');
   syncColours();wake();
 }
+function updateCaption(){
+  if(!model){$('name').textContent=tr('Open a structure','Откройте структуру');return;}
+  const builtin=scene!==imported&&scene!==initialScene;
+  $('name').textContent=reference?reference.id+' · '+galleryName(reference.name):
+    builtin&&model.small?moleculeName(scene.name):scene.name;
+  const atoms=quantity(model.atoms.length,'atom','atoms',['атом','атома','атомов']);
+  if(model.small){
+    const bonds=quantity(model.bonds.length,'bond','bonds',['связь','связи','связей']);
+    $('meta').textContent=(scene.formula?formulaText(scene.formula)+' · ':'')+
+      tr(atoms+' shown',atoms+' на экране')+' · '+bonds;
+  }else{
+    const info=reference?tr('Gallery','Галерея'):quantity(model.chains.length,'chain','chains',['цепь','цепи','цепей']);
+    $('meta').textContent=atoms+' · '+info+(scene.state?' · '+tr('State ','Состояние ')+scene.state:'');
+  }
+}
 function reload(){
   if(!scene)return;
   if(!reference)model=filterAtoms(scene,opt.press===3&&!scene.small?{hetero:true}:opt);
   const old=$('chain').value;
   optionList($('chain'),model.chains);if(model.chains.includes(old))$('chain').value=old;
-  $('name').textContent=scene.name;
-  $('meta').textContent=model.atoms.length.toLocaleString('en-US')+' atoms'+(reference?' · Gallery': ' · '+model.chains.length+' chain'+(model.chains.length===1?'':'s'))+(scene.state?' · State '+scene.state:'');
-  if(model.small){
-    const count=model.bonds.length;
-    $('meta').textContent=(scene.formula?formulaText(scene.formula)+' · ':'')+
-      model.atoms.length+' atom'+(model.atoms.length===1?'':'s')+' shown · '+count+' bond'+(count===1?'':'s');
-  }
+  updateCaption();
   refreshModel();
 }
 function setScene(input){
@@ -298,11 +316,16 @@ function frameAt(base,t,kind,engine){
   const pan=kind==='shift';
   return {...base, yaw:base.yaw+a.yaw,x:base.x+a.x,zoom:base.zoom*(pan?.69:1),lag:lag(engine,t)};
 }
+function updatePlayLabel(){
+  const label=playing?tr('Pause','Пауза'):tr('Play','Пуск');
+  $('play').querySelector('span').textContent=label;
+  $('play').setAttribute('aria-label',label);
+}
 function start(){
   if(!pose)return;
   if(!playing)basePose={...pose};
   activeTrack=$('track').value;playing=true;started=clock();previousTime=-1;response.clear();
-  $('play').querySelector('span').textContent='Pause';
+  updatePlayLabel();
   $('play').querySelector('path').setAttribute('d','M6 4h4v16H6z M14 4h4v16h-4z');
   wake();
 }
@@ -311,7 +334,7 @@ function pause(){
   playing=false;
   if(activeTrack==='shift')pose={...basePose};
   response.clear();
-  $('play').querySelector('span').textContent='Play';
+  updatePlayLabel();
   $('play').querySelector('path').setAttribute('d','M7 4L20 12 7 20Z');
   wake();
 }
@@ -330,8 +353,12 @@ function tick(){
   drawStage(playing||drag);
   if(opt.press===3){
     const {body,total}=renderer.ribbon;
-    $('ribbonNote').textContent=model.elementPalette?'Voxel model · '+(model.elementPalette==='balance'?'Balance':'CPK'):model.small?'Voxel model · element groups':!body?'No protein trace. Select residues with Cα atoms.':
-      total===body?'No ligands or ions in this selection.':'Schematic view · small side groups omitted.';
+    const note=model.small?tr('Voxel model','Воксельная модель')+' · '+
+      (model.elementPalette==='cpk'?'CPK':model.elementPalette==='balance'?tr('Balance','Баланс'):tr('element groups','группы элементов')):
+      !body?tr('No protein trace. Select residues with Cα atoms.','Нет белкового остова. Выберите остатки с атомами Cα.'):
+      total===body?tr('No ligands or ions in this selection.','В выделении нет лигандов и ионов.'):
+      tr('Schematic view · small side groups omitted.','Схематичный вид · мелкие боковые группы скрыты.');
+    if($('ribbonNote').textContent!==note)$('ribbonNote').textContent=note;
   }
   $('zoom').textContent=Math.round(100*pose.zoom)+'%';
   if(playing||response.events.length)wake();
@@ -380,8 +407,21 @@ function controlsForCanvas(){
   new ResizeObserver(wake).observe(c);
   $('canvas').addEventListener('webglcontextlost',()=>warn(Error('Graphics context lost. Reopen this file to restore the studio.')));
 }
+// Change presentation only. Never reload the model or restart a running track.
+function refreshLanguage(){
+  sources();
+  updateCaption();
+  updatePlayLabel();
+  updateFinishLabels();
+  translateSwatches();
+  updateColourLabels(forPress(opt));
+  layoutLabels();
+  if(lastWarning)$('alert').textContent=errorText(lastWarning);
+  document.dispatchEvent(new Event('glint-language'));
+  if(model&&opt.press===3)wake();
+}
 function init(){
-  mount();sync();
+  mount();mountLanguage();translateSwatches();updatePlayLabel();sync();
   renderer=new Renderer($('canvas'));controlsForCanvas();
   mountSources();
   exportUI();
@@ -397,14 +437,14 @@ function exportUI(){
     optionList($('res'),gif()?[320,448,640,800]:[768,1024,1600,2048,3072,4096]);
     $('res').value=gif()?'448':'1600';
     $('movie').hidden=!gif();$('alphaLine').hidden=gif();
-    $('render').textContent=gif()?'Save GIF':'Save PNG';
-    $('time').textContent=$('track').selectedOptions[0].text+' · '+opt.period+' s loop';
+    $('render').textContent=tr('Save ','Сохранить ')+$('format').value;
+    $('time').textContent=$('track').selectedOptions[0].text+' · '+tr(opt.period+' s loop','цикл '+opt.period+' с');
     $('status').textContent='';
   }
   $('format').onchange=refresh;
   $('export').onclick=()=>{
     if(!pose){warn(Error('Open a structure first.'));return;}
-    $('exportTitle').textContent='Export '+['Glint','Riso','Raster','04 Ribbon'][opt.press];
+    $('exportTitle').textContent=tr('Export ','Экспорт ')+['Glint','Riso','Raster','Ribbon'][opt.press];
     pause();refresh();dialog.showModal();
   };
   dialog.addEventListener('cancel',e=>{if(rendering){e.preventDefault();cancel=true;}});
@@ -419,14 +459,14 @@ function exportUI(){
     const ratio=$('shape').value==='screen'?($('layout').value==='single'?$('viewport').clientWidth/$('viewport').clientHeight:1):+$('shape').value;
     const L=+$('res').value,w=Math.max(1,Math.round(L*Math.min(ratio,1))),h=Math.max(1,Math.round(L/Math.max(ratio,1)));
     const zero=new Inertia().sample(0);
-    $('render').textContent='Cancel';
+    $('render').textContent=tr('Cancel','Отмена');
     const step=async text=>{
       $('status').textContent=text;
       await new Promise(resolve=>setTimeout(resolve,0));
       if(cancel)throw Error('Cancelled');
     };
     try{
-      await step('Preparing…');
+      await step(tr('Preparing…','Подготовка…'));
       renderer.resize(gif()?w*2:w,gif()?h*2:h);
       if(!gif()){
         renderer.draw({...pose,lag:zero},o,$('alpha').checked);
@@ -438,14 +478,14 @@ function exportUI(){
         const exact=[...keys,...Object.values(paletteFields(o.press)).flat()];
         const movie=new GifLoop(w,h,[...new Set(exact.map(k=>swatch(o,k)))]);
         for(let i=0;i<6;i++){
-          await step('Palette '+(i+1)+' / 6');
+          await step(tr('Palette ','Палитра ')+(i+1)+' / 6');
           renderer.draw(frameAt(pose,i*opt.period/6,kind,new Inertia()),o);
           movie.observe(halfSize(renderer.pixels(),w,h));
         }
         movie.prepare();
         const engine=new Inertia();
         for(let i=0;i<n;i++){
-          await step('Frame '+(i+1)+' / '+n);
+          await step(tr('Frame ','Кадр ')+(i+1)+' / '+n);
           if(i)for(let j=1;j<5;j++){
             const t=(i-1+j/5)/fps;
             engine.update(t,motion(t,kind,opt.period).v);
