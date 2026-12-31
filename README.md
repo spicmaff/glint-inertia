@@ -1,24 +1,18 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/media/Glint-Inertia-dark.svg">
-    <img src="docs/media/Glint-Inertia.svg" width="352" alt="Glint Inertia">
+    <source media="(max-width: 580px)" srcset="docs/ui/masthead-en-mobile.jpg">
+    <img src="docs/ui/masthead-en.jpg" width="100%" alt="Glint Inertia · Molecular print studio for PyMOL and WebGL 2">
   </picture>
 </p>
 
 <p align="center">
-  <strong>A molecular illustration studio for the browser and PyMOL</strong>
+  <a href="downloads/Glint-Inertia.html?raw=true"><img src="docs/ui/studio-en.svg" width="140" alt="Download the studio (HTML)"></a>&nbsp;<a href="downloads/glint-inertia.zip?raw=true"><img src="docs/ui/pymol.svg" width="133" alt="Download the PyMOL plugin (ZIP)"></a>
+  <a href="docs/guide.md"><img src="docs/ui/guide-en.svg" width="110" alt="Studio guide"></a>&nbsp;<a href="README.ru.md" title="Переключить на русский"><img src="docs/ui/language-en.svg" width="170" alt="Русский"></a>
 </p>
 
-<p align="center">
-  <a href="downloads/Glint-Inertia.html?raw=true"><strong>Studio&nbsp;(HTML)</strong></a> &emsp;
-  <a href="downloads/glint-inertia.zip?raw=true">PyMOL&nbsp;plugin&nbsp;(ZIP)</a> &emsp;
-  <a href="docs/guide.md">Guide</a> &emsp;
-  <a href="README.ru.md">Русский</a>
-</p>
+**Glint Inertia** turns proteins and small molecules into prints and looping animations. Open a structure in your browser or send a selection from PyMOL. Choose the inks, frame the molecule and set it in motion.
 
-**Glint Inertia** turns 3D structures into prints and looping animations. Start with a protein or a small molecule, colour it by chain or element, then set the angle and pace of the turn.
-
-Watch the outlines in the close-ups. When the molecule comes to a stop, the ink and fine lines keep moving for a fraction of a second. That slight delay gives Glint its inertia.
+Watch the outlines in the close-ups. When the molecule stops turning, the ink and fine lines drift for another fraction of a second. That slight delay gives Glint its inertia.
 
 https://github.com/user-attachments/assets/6e6e16ef-a401-4500-ac7c-bd51f69643b5
 
@@ -31,7 +25,7 @@ https://github.com/user-attachments/assets/6e6e16ef-a401-4500-ac7c-bd51f69643b5
 
 ## Four styles, two scales
 
-Each style pairs a protein with a small molecule. **Glint** traces the contours of individual atoms. **Riso** layers two inks, **Raster** builds shadows from halftone dots, and **Ribbon** shapes the protein backbone into stepped ribbons.
+A protein and a small molecule share each style. **Glint** traces individual atoms, **Riso** layers two inks, and **Raster** builds shadows from halftone dots. In **Ribbon**, follow the folds of myoglobin around its orange heme.
 
 <p align="center">
   <a href="docs/guide.md#selected-prints"><picture>
@@ -46,7 +40,7 @@ Each style pairs a protein with a small molecule. **Glint** traces the contours 
   </picture></a>
 </p>
 
-See [caffeine in eight synchronized views](downloads/Glint-Balance.html?raw=true). Compare ball-and-stick and space-filling models across all four styles. Switch between **Style**, **Balance** and **CPK** to see how each palette distinguishes the elements.
+[**Caffeine in eight views**](downloads/Glint-Balance.html?raw=true) · The ball-and-stick and space-filling models rotate together across all four styles. Switch between **Style**, **Balance** and **CPK** to see how each palette distinguishes the elements.
 
 ## Quick start
 

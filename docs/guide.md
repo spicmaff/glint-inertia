@@ -1,6 +1,9 @@
 # Glint Inertia · Studio guide
 
-[Home](../README.md) · [Русский](guide.ru.md)
+<p align="center">
+  <a href="../README.md">← Home</a> &emsp;
+  <a href="guide.ru.md" title="Переключить на русский"><img src="ui/language-en.svg" width="170" alt="Русский"></a>
+</p>
 
 [Quick start](#quick-start) · [Selected prints](#selected-prints) · [Small molecules](#small-molecules) · [Ribbon](#04-ribbon) · [Riso and Raster](#riso-and-raster) · [Controls](#inside-the-studio) · [Build](#build-and-test) · [Film](#form-colour-depth-motion)
 
@@ -200,6 +203,6 @@ https://github.com/user-attachments/assets/6e6e16ef-a401-4500-ac7c-bd51f69643b5
 </p>
 
 <p align="center">
-  Logo &nbsp; <a href="media/Glint-Inertia.svg">SVG</a> · <a href="media/Glint-Inertia.png">PNG</a> &nbsp; · &nbsp; <a href="../README.ru.md">По-русски</a> &nbsp; · &nbsp; <a href="https://pymolwiki.org/index.php/PluginArchitecture">PyMOL plugins</a><br>
+  Logo &nbsp; <a href="media/Glint-Inertia.svg">SVG</a> · <a href="media/Glint-Inertia.png">PNG</a> &nbsp; · &nbsp; <a href="guide.ru.md">По-русски</a> &nbsp; · &nbsp; <a href="https://pymolwiki.org/index.php/PluginArchitecture">PyMOL plugins</a><br>
   Protein Data Bank &nbsp; <a href="https://www.rcsb.org/structure/1EMA">1EMA</a> · <a href="https://www.rcsb.org/structure/2HHB">2HHB</a> · <a href="https://www.rcsb.org/structure/1KX5">1KX5</a> · <a href="https://www.rcsb.org/structure/1AON">1AON</a>
 </p>

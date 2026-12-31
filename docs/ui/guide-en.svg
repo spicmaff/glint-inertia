@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="110" height="46" viewBox="0 -3 110 46" role="img">
+  <title>Studio guide</title>
+  <rect width="110" height="40" rx="6" fill="#f3eee1"/>
+  <path fill="none" stroke="#242621" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M20 15q-4-3-9-2v14q5-1 9 2 4-3 9-2V13q-5-1-9 2v14"/>
+  <text x="41" y="25" font-size="14.4" font-family="Arial, Helvetica, sans-serif" font-weight="bold" fill="#242621">Guide</text>
+  <path fill="none" stroke="#242621" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M87 16l4 4-4 4"/>
+</svg>

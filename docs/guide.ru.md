@@ -1,6 +1,9 @@
 # Glint Inertia · Руководство
 
-[На главную](../README.ru.md) · [English](guide.md)
+<p align="center">
+  <a href="../README.ru.md">← На главную</a> &emsp;
+  <a href="guide.md" title="Switch to English"><img src="ui/language-ru.svg" width="170" alt="English"></a>
+</p>
 
 [Быстрый старт](#быстрый-старт) · [Подборка](#подборка) · [Малые молекулы](#малые-молекулы) · [Ribbon](#04-ribbon) · [Riso и Raster](#riso-и-raster) · [Управление](#в-редакторе) · [Сборка](#сборка-и-тесты) · [Фильм](#form-colour-depth-motion)
 
@@ -28,11 +31,11 @@
 | Raster | Иммуноглобулин G2a · [1IGT](https://www.rcsb.org/structure/1IGT) | Аспирин | Шаростержневая · Style · без H |
 | Ribbon · Прилив | Миоглобин · [1A6M](https://www.rcsb.org/structure/1A6M) | Адамантан | Шаростержневая · Style · без H |
 
-[Вращение белков](prints/proteins.webp) · [Вращение малых молекул](prints/molecules.webp) · Один оборот за шесть секунд, 100 кадров.
+[Вращение белков](prints/ru/proteins.webp) · [Вращение малых молекул](prints/ru/molecules.webp) · Один оборот за шесть секунд, 100 кадров.
 
 ## Малые молекулы
 
-[**Сравнить восемь моделей**](../downloads/Glint-Balance.html) · [Вращение кофеина](../examples/molecules/caffeine-balance-h.mp4) · [Все шесть роликов](../examples/molecules/README.md)
+[**Сравнить восемь моделей**](../downloads/Glint-Balance.html) · [Вращение кофеина](../examples/molecules/caffeine-balance-h.mp4) · [Все шесть роликов](../examples/molecules/README.ru.md)
 
 Скачайте **Glint-Balance.html** кнопкой **Download raw file** и откройте в браузере с WebGL 2. Сравнение начинается с кофеина, явных атомов водорода и палитры «Баланс». Сверху расположены шаростержневые модели, снизу пространственные. Кнопки **Стиль**, **Баланс** и **CPK** меняют палитру всех восьми моделей с сохранением ракурса. Перетащите любую модель по горизонтали или нажмите **Вращать**. Полный оборот занимает 8 секунд.
 
@@ -52,7 +55,7 @@
 - **Open file** читает MOL и первую запись SDF в формате **V2000**. Студия сохраняет исходные координаты, в том числе плоские 2D-структуры. Одинарные, двойные и тройные связи показаны соответствующим числом стержней. У ароматической связи типа 4 есть дополнительная пунктирная линия. Заряды и стереохимические обозначения не выводятся.
 - Из PyMOL или PDB можно загрузить один остаток из 2–256 атомов без белкового остова. Студия использует таблицу связей PyMOL или записи **CONECT**. Если связей в файле нет, она оценивает их по расстоянию и показывает предупреждение. В этом случае все связи одинарные.
 
-[Состав галереи и генерация координат](../examples/molecules/README.md)
+[Состав галереи и генерация координат](../examples/molecules/README.ru.md)
 
 ## 04 Ribbon
 
@@ -68,7 +71,7 @@
 
 У плагина, [автономного редактора](../downloads/Glint-Inertia.html) и [страницы сравнения](../downloads/Glint-360.html) один интерфейс. Первые два открываются в режиме **Glint**. Страница сравнения сразу показывает **Riso + Raster**. На GitHub нажмите **Download raw file** и откройте сохранённый HTML в браузере с WebGL 2.
 
-В списке сверху выберите свою структуру, один из [28 белков](../examples/orbit/README.md) или одну из [16 малых молекул](../examples/molecules/README.md). Стрелки переключают примеры. После **Open file** исходная сцена остаётся в списке. В меню плагина PyMOL есть пункт **Gallery · proteins and small molecules** для запуска без выделения.
+В списке сверху выберите свою структуру, один из [28 белков](../examples/orbit/README.ru.md) или одну из [16 малых молекул](../examples/molecules/README.ru.md). Стрелки переключают примеры. После **Open file** исходная сцена остаётся в списке. В меню плагина PyMOL есть пункт **Gallery · proteins and small molecules** для запуска без выделения.
 
 | Настройка | Действие |
 | --- | --- |
@@ -200,6 +203,6 @@ https://github.com/user-attachments/assets/6e6e16ef-a401-4500-ac7c-bd51f69643b5
 </p>
 
 <p align="center">
-  Логотип &nbsp; <a href="media/Glint-Inertia.svg">SVG</a> · <a href="media/Glint-Inertia.png">PNG</a> &nbsp; · &nbsp; <a href="../README.md">English</a> &nbsp; · &nbsp; <a href="https://pymolwiki.org/index.php/PluginArchitecture">Плагины PyMOL</a><br>
+  Логотип &nbsp; <a href="media/Glint-Inertia.svg">SVG</a> · <a href="media/Glint-Inertia.png">PNG</a> &nbsp; · &nbsp; <a href="guide.md">English</a> &nbsp; · &nbsp; <a href="https://pymolwiki.org/index.php/PluginArchitecture">Плагины PyMOL</a><br>
   Protein Data Bank &nbsp; <a href="https://www.rcsb.org/structure/1EMA">1EMA</a> · <a href="https://www.rcsb.org/structure/2HHB">2HHB</a> · <a href="https://www.rcsb.org/structure/1KX5">1KX5</a> · <a href="https://www.rcsb.org/structure/1AON">1AON</a>
 </p>
