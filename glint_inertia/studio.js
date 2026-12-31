@@ -193,6 +193,7 @@ function mount(){
     applyOptions();
   };
   mountImport();
+  mountSelection();
   $('save').onclick=()=>download(new Blob([JSON.stringify(styleData(opt),null,2)],{type:'application/json'}),'glint-style.json');
   $('load').onclick=()=>$('json').click();
   $('json').onchange=async e=>{
@@ -252,6 +253,7 @@ function refreshModel(){
   syncColours();wake();
 }
 function updateCaption(){
+  syncSelection();
   if(!model){$('name').textContent=tr('Open a structure','Откройте структуру');return;}
   const builtin=scene!==imported&&scene!==initialScene;
   $('name').textContent=reference?reference.id+' · '+galleryName(reference.name):
@@ -274,6 +276,7 @@ function updateCaption(){
     $('meta').textContent=atoms+' · '+info+(scene.state?' · '+tr('State ','Состояние ')+scene.state:'');
   }
   if(scene.modelNumber)$('meta').textContent+=' · '+tr('Model ','Модель ')+scene.modelNumber;
+  if(scene.selection)$('meta').textContent+=' · '+partsLabel(scene.selection);
 }
 function reload(){
   if(!scene)return;
@@ -456,7 +459,10 @@ function exportUI(){
     rendering=true;cancel=false;
     const controls=[...dialog.querySelectorAll('select,input')];
     controls.forEach(n=>n.disabled=true);
-    const name=scene.name.replace(/[^a-zA-Z0-9_-]+/g,'-').slice(0,64)+'-glint'+['','-riso','-raster','-04-ribbon'][activePress(opt)];
+    const sel=scene.selection;
+    const suffix=sel?(sel.assembly?'-assembly'+sel.assembly:'')+
+      (sel.names.length<sel.total?'-chains-'+sel.names.join('-'):''):'';
+    const name=(scene.name+suffix).replace(/[^a-zA-Z0-9_-]+/g,'-').slice(0,64)+'-glint'+['','-riso','-raster','-04-ribbon'][activePress(opt)];
     const o=forPress(opt);
     const ratio=$('shape').value==='screen'?($('layout').value==='single'?$('viewport').clientWidth/$('viewport').clientHeight:1):+$('shape').value;
     const L=+$('res').value,w=Math.max(1,Math.round(L*Math.min(ratio,1))),h=Math.max(1,Math.round(L/Math.max(ratio,1)));

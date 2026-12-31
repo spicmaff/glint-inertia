@@ -15,11 +15,21 @@ The first structure is green fluorescent protein (GFP). Press <kbd>Space</kbd> t
 
 ### Load a structure
 
-**PDB ID** opens a record from RCSB PDB. Enter `4HHB` or `pdb_00004hhb` and press **Load** to see haemoglobin. Click the ID above the model to open the [original entry](https://www.rcsb.org/structure/4HHB). The studio requests the deposited mmCIF file. It displays the first model and does not generate a biological assembly.
+**PDB ID** opens a record from RCSB PDB. Enter `4HHB` or `pdb_00004hhb` and press **Load** to see haemoglobin. Click the ID above the model to open the [original entry](https://www.rcsb.org/structure/4HHB). The studio starts with the first model in the deposited mmCIF file.
 
 **Open file** reads PDB, mmCIF (`.cif`, `.mmcif`), MOL and SDF locally. Browsers with gzip decompression also open `.cif.gz` and `.mmcif.gz`. The original scene stays in the list alongside the most recent import.
 
 The web studio and the downloadable HTML contact RCSB only when you submit an ID. Your files stay on your device. HTML snapshots created by PyMOL keep network access disabled and support local imports.
+
+### Assembly and chains
+
+Load [streptavidin](https://www.rcsb.org/structure/1STP) with **PDB ID → 1STP**. The file contains one protein chain. Open **Assembly & chains** above **Appearance**, choose **Assembly 1** and click **Apply**. The tetramer has four copies of A. Click **Only** beside `A-2` to isolate the second copy. Check `A-4` as well to keep both. **Original coordinates** and **All** restore the deposited model.
+
+Some entries have several assemblies. [1BRS](https://www.rcsb.org/structure/1BRS) has three barnase–barstar pairs, A/D, B/E and C/F. Each assembly lists its own chains. The counts in the dialog include atoms hidden by the water, hydrogen, ligand and alternate-location filters. The caption counts visible atoms. A selection stays with its structure when you change the renderer or language. It also applies to PNG and GIF exports.
+
+The studio builds each copy locally from the mmCIF assembly generators and Cartesian operators or from PDB `REMARK 350` records. The mmCIF operators address `label_asym_id`. The picker groups the transformed segments by author chain ID and copy, including associated ligands and water. Copy suffixes such as `-2` distinguish repeated instances in the studio.
+
+If the file has no assembly instructions, select chains from the original coordinates. This also applies to PyMOL snapshots. The compact gallery prints lack chain IDs. In public builds **Assembly & chains** on a print opens **PDB ID** with the code filled in. Click **Load** to fetch the full entry. The 200,000 atom limit applies to the input model and the selected copies before filtering. For larger assemblies, select fewer copies.
 
 ### Send a selection from PyMOL
 
@@ -208,6 +218,7 @@ node tests/finishes.cjs
 node tests/ribbon.cjs
 node tests/molecules.cjs
 node tests/mmcif.cjs
+node tests/assemblies.cjs
 ```
 
 The build writes to `dist/`. Run `python3 build.py --publish-files` to update all five files in `downloads/`.

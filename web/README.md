@@ -12,7 +12,7 @@ Open [the project page](http://127.0.0.1:8000/pages/) or [the studio](http://127
 ## How the site uses the renderer
 
 - `turntable.js` is a build template. It uses the studio’s renderer, shaders, inertia code and the 1EMA gallery record. The illustration stays static if WebGL 2 is unavailable. The page respects reduced motion and suspends the animation off screen.
-- `studio/` contains the complete editor. `launch.js` adds a home link and handles the predefined scenes on the project page. The hosted studio and the four public HTML builds allow connections only to `https://files.rcsb.org/download/`. **PDB ID** sends one request when the user submits a valid identifier. The editor parses the response and local files on the device. Private PyMOL snapshots omit the lookup code and keep `connect-src 'none'`.
+- `studio/` contains the complete editor. `launch.js` adds a home link and handles the predefined scenes on the project page. The hosted studio and the four public HTML builds allow connections only to `https://files.rcsb.org/download/`. **PDB ID** sends one request when the user submits a valid identifier. The editor parses the response and local files on the device. Assembly operators and chain selection use this same data locally. On a gallery print the picker first asks the user to load the full entry by ID. Private PyMOL snapshots omit the lookup code and keep `connect-src 'none'`.
 - `?lang=ru` and `?lang=en` set the language. Without a parameter the site and editor use the same local preference.
 - `studio/?scene=1CLL` opens calmodulin in Riso. Other scene keys are `1EMA`, `1IGT`, `1A6M`, `caffeine`, `dmso`, `aspirin`, `adamantane` and `compare`. The last one opens the eight caffeine views.
 - The MP4 loads on demand. The offline HTML files and ZIP in `downloads/` come from the normal release build.
@@ -25,7 +25,7 @@ With the Playwright Python package and a WebGL 2 browser installed, run the foll
 python3 web/check_site.py /path/to/chromium
 ```
 
-The check starts a local HTTP server. It covers language switching, touch-sized layouts, gallery links, animation, downloads, the fallback image, PDB ID requests with a synthetic response, cancellation and local mmCIF imports with and without gzip. Add `--images` to regenerate the eight WebP illustrations in `web/assets` using the hosted editor. Build again to include updated illustrations.
+The check starts a local HTTP server. It covers language switching, touch-sized layouts, gallery links, animation, downloads, the fallback image, PDB ID requests with a synthetic response, assembly and chain selection, cancellation and local mmCIF imports with and without gzip. Add `--images` to regenerate the eight WebP illustrations in `web/assets` using the hosted editor. Build again to include updated illustrations.
 
 ## Publishing
 

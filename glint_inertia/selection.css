@@ -1,0 +1,30 @@
+#pickParts{width:100%;padding:0 20px 0 23px;border:0;border-bottom:1px solid var(--border);border-radius:0;height:51px;gap:8px;color:var(--teal);font-weight:600}
+#pickParts svg{flex:none}
+#pickParts svg:last-child{width:14px}
+#pickParts:hover{background:#f1f5ee}
+#partSummary{margin-left:auto;overflow:hidden;text-overflow:ellipsis;font-size:12px;font-weight:500;color:#50574d}
+#partsDialog{width:min(434px,94vw);padding:22px;overscroll-behavior:contain}
+#partsDialog[open]{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+#partsSource{display:block;color:var(--teal);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:6px}
+#assembly{width:100%;height:40px;background-color:var(--paper)}
+#noAssembly{font-size:12px;color:#56594f;margin:6px 0 0}
+#partsHead{display:flex;align-items:center;gap:14px;font-size:13px}
+#partsHead strong{margin-right:auto}
+#partsHead button{font-size:12px}
+#chainList{max-height:min(38dvh,310px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;margin-top:-8px;border-block:1px solid var(--border)}
+#chainList:empty{display:none}
+#chainList>div{display:flex;align-items:center;gap:8px;padding:0 10px 0 6px}
+#chainList>div+div{border-top:1px solid #e8e7e1}
+#chainList label{display:flex;align-items:center;min-width:0;gap:9px;min-height:42px;cursor:pointer;flex:1}
+#chainList input{flex:none;width:16px;height:16px}
+#chainList b{overflow-wrap:anywhere;font:600 14px ui-monospace,monospace}
+#chainList small{margin-left:auto;color:#56594f;font-size:11px;white-space:nowrap}
+#chainList .link{font-size:12px;min-height:34px;padding-left:9px}
+#chainList>div:has(:checked){background:#f0f5ef}
+#chainList>div:hover{background:#e8efe7}
+#partsSize{color:#56594f;font-size:12px}
+#partsError{color:#a63617;font-size:13px}
+#partsDialog button:disabled{opacity:.55;cursor:default;text-decoration:none}
+@media(max-width:850px){#pickParts{padding:0 15px;height:44px;gap:6px}}
+@media(max-width:400px){#partsDialog{padding:16px}#partsHead{gap:9px}#chainList>div{gap:3px}#chainList label{gap:5px}#chainList small{font-size:10px}#applyParts{padding:0 10px}}
+@media(max-height:500px){#partsDialog[open]{padding:12px 16px;gap:9px}#chainList{max-height:31dvh}}

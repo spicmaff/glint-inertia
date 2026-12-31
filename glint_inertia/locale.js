@@ -112,6 +112,9 @@ function colourName(name){
 // Parsers and the renderer can also run outside the UI. Translate their
 // diagnostics at the boundary, leaving native shader logs intact.
 const ruErrors={
+  'Missing or invalid biological assembly instructions.':'Данные о сборке неполны или содержат ошибку. Выберите другую сборку или исходные координаты.',
+  'Over 200,000 atoms. Select fewer chains.':'Более 200 000 атомов. Выберите меньше цепей.',
+  'Select at least one chain.':'Выберите хотя бы одну цепь.',
   'Use a V2000 MOL or SDF file.':'Откройте файл MOL или SDF в формате V2000.',
   'Invalid V2000 counts.':'Неверное число атомов или связей в V2000.',
   'Incomplete MOL record.':'Запись MOL неполная.',

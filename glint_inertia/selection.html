@@ -1,0 +1,22 @@
+<dialog id="partsDialog" aria-labelledby="partsTitle">
+ <div class="row">
+  <h2 id="partsTitle" data-ru="Сборка и цепи">Assembly &amp; chains</h2>
+  <button id="closeParts" class="link" aria-label="Close" data-label-ru="Закрыть">✕</button>
+ </div>
+ <div>
+  <label id="partsSource" for="assembly"></label>
+  <select id="assembly" autofocus></select>
+  <p id="noAssembly" data-ru="В файле нет данных для построения биологической сборки.">This file has no biological assembly instructions.</p>
+ </div>
+ <div id="partsHead">
+  <strong id="chainCount"></strong>
+  <button id="allChains" class="link" data-ru="Все">All</button>
+  <button id="clearChains" class="link" data-ru="Снять выбор">Clear</button>
+ </div>
+ <div id="chainList" role="group" aria-labelledby="chainCount"></div>
+ <div id="partsError" role="alert" hidden></div>
+ <div class="row">
+  <div id="partsSize" role="status"></div>
+  <button id="applyParts" class="primary" data-ru="Применить">Apply</button>
+ </div>
+</dialog>

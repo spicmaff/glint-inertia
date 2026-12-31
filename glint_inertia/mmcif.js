@@ -37,7 +37,8 @@ function cifRows(source,visit){
     return token==='.'||token==='?'?'':token;
   }
 
-  const keep=new Set(['_atom_site','_struct_conf','_struct_sheet_range','_entry','_struct']);
+  const keep=new Set(['_atom_site','_struct_conf','_struct_sheet_range','_entry','_struct',
+    '_pdbx_struct_assembly','_pdbx_struct_assembly_gen','_pdbx_struct_oper_list']);
   const singles=new Map();
   let word=next();
   if(kind==='data')word=next();
@@ -83,6 +84,7 @@ function cifRows(source,visit){
 
 function parseMMCIF(text,name){
   const atoms=[],trace=[],ranges=new Map();
+  const assemblyData={definitions:[],generators:[],operators:[]};
   let model,entry='',title='';
   function coordinate(value){
     const number=Number(value?.replace(/\(\d+\)$/,''));
@@ -108,6 +110,11 @@ function parseMMCIF(text,name){
     }
   }
   cifRows(text,(category,row)=>{
+    // cifRows reuses the loop record. Keep the assembly instructions, not
+    // the expanded coordinates, until the user picks a specific assembly.
+    if(category==='_pdbx_struct_assembly'){assemblyData.definitions.push({...row});return;}
+    if(category==='_pdbx_struct_assembly_gen'){assemblyData.generators.push({...row});return;}
+    if(category==='_pdbx_struct_oper_list'){assemblyData.operators.push({...row});return;}
     if(category==='_entry'){entry=row.id||'';return;}
     if(category==='_struct'){title=(row.title||'').replace(/\s+/g,' ').trim();return;}
     if(category==='_struct_conf'){
@@ -139,5 +146,5 @@ function parseMMCIF(text,name){
         (+auth>r.lo||+auth===r.lo&&ins>=r.begin)&&(+auth<r.hi||+auth===r.hi&&ins<=r.end));
     if(match)a[13]=match.ss;
   }
-  return {atoms,name,view:identity,entry,title,modelNumber:model};
+  return {atoms,name,view:identity,entry,title,modelNumber:model,assemblyData};
 }
