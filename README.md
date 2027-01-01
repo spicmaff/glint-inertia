@@ -41,6 +41,8 @@ https://github.com/user-attachments/assets/6e6e16ef-a401-4500-ac7c-bd51f69643b5
 
 [**Compare all four renderers on caffeine**](https://spicmaff.github.io/glint-inertia/studio/?scene=compare&lang=en). The ball-and-stick and space-filling models rotate in sync. With **Balance**, carbon is deep teal in Glint and indigo in Riso. Switch to **CPK** to give each element the same base colour in all eight views.
 
+[**Hemoglobin in three crystals**](https://spicmaff.github.io/glint-inertia/hemoglobin/?lang=en). Compare the structures of trout, human and goose hemoglobin. Switch from the asymmetric unit to the biological assembly to see how each set of chains forms a tetramer.
+
 ## Quick start
 
 1. [Open the studio](https://spicmaff.github.io/glint-inertia/studio/?lang=en) in a browser with WebGL 2. For offline use, download the [HTML file](downloads/Glint-Inertia.html?raw=true). Use **EN / RU** to change languages.

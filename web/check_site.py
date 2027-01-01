@@ -1,4 +1,4 @@
-"""Check a site built by build_site.py, optionally regenerating the eight prints."""
+"""Check a site built by build_site.py, optionally regenerating the gallery and atlas prints."""
 import argparse
 import base64
 import gzip
@@ -9,6 +9,7 @@ from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from threading import Thread
 
 from playwright.sync_api import sync_playwright
+from check_hemoglobin import compare, static_plates
 
 WEB = Path(__file__).resolve().parent
 SITE = WEB.parent / 'dist/pages'
@@ -374,7 +375,9 @@ def main():
             landing(page, root)
             examples(page, root, args.images)
             imports(page,root)
+            compare(page, root, args.images)
             fallback(page,root)
+            static_plates(page, root)
             assert not errors, errors
             browser.close()
     finally:

@@ -7,7 +7,7 @@
   const storeKey = 'glint-inertia.language'
   const controls = [...document.querySelectorAll('[data-ru]')].map(node => [node,node.textContent])
   const labels = [...document.querySelectorAll('[data-label]')].map(node => [node,node.ariaLabel || node.getAttribute('aria-label')])
-  const links = [...document.querySelectorAll('a[href^="studio/"]')].map(node => [node, node.href])
+  const links = [...document.querySelectorAll('a[href^="studio/"],a[href^="hemoglobin/"]')].map(node => [node, node.href])
   const entry = new URL(location.href)
   const valid = value => value === 'en' || value === 'ru'
   const preferred = () => {

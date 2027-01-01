@@ -9,3 +9,4 @@
 downloads/*.html linguist-generated=true
 examples/orbit/structures.json linguist-generated=true
 glint_inertia/light.json linguist-generated=true
+web/hemoglobin/models.json linguist-generated=true
