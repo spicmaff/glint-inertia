@@ -1,0 +1,43 @@
+name: Publish Glint Inertia 1.0.0
+on:
+  push:
+    branches: ['publish/v1.0.0']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: github.repository == 'spicmaff/glint-inertia'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TARGET: cd6503c3e3f4e8844cf8418f6f51f9836dbacb93
+    steps:
+      - name: Extract the reviewed files from the exact merge commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init -q
+          git fetch --no-tags --depth=1 https://github.com/spicmaff/glint-inertia.git "$TARGET"
+          test "$(git rev-parse FETCH_HEAD)" = "$TARGET"
+          git archive "$TARGET" downloads docs/releases/v1.0.0.md | tar -xf -
+          cd downloads
+          cat >SHA256SUMS <<'SUMS'
+          8d751c74deffba36ea3b4b6549a01df0934b9ff0ff5243544d38f69b73218c13  Glint-360.html
+          99fa7ad4bb606a44eb8402a11db55cdf2cf4861c0de2d8710d20339904125608  Glint-Balance.html
+          9db673f195d563cfb9d511f2277a775f018fe49f2f112a6897907ad612c9144c  Glint-Inertia.html
+          ee77caacf52ff98b9e309980bc19e2113c246be842cc1ee1075893e8710f2a9b  Glint-Molecules.html
+          1b1ba8fad5e031df04ec7b93fcec6847a9dea9fd06a5d2aca83c01258eaad8a5  glint-inertia.zip
+          SUMS
+          sha256sum --strict -c SHA256SUMS
+      - name: Create the tag and stable release with the six verified attachments
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd downloads
+          gh release create v1.0.0 --repo spicmaff/glint-inertia --target "$TARGET" \
+            --title 'Glint Inertia 1.0.0' --latest --notes-file ../docs/releases/v1.0.0.md \
+            Glint-Inertia.html glint-inertia.zip Glint-360.html Glint-Molecules.html Glint-Balance.html SHA256SUMS
