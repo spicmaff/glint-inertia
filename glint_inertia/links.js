@@ -1,6 +1,6 @@
 // Public editions only. The query also works on its own for hand-written
 // links. Camera and non-default style controls live in a versioned fragment.
-const renderNames=['glint','riso','raster','ribbon'];
+const renderNames=['glint','riso','raster','ribbon','tempera'];
 const linkLimit=8192;
 
 function changes(values,base){

@@ -24,7 +24,11 @@ const balancePalettes=[
   // Ribbon: lagoon, periwinkle and tangerine.
   {bond:'#639399',C:'#268b89',H:'#fff1d2',N:'#8688f1',O:'#fa744e',
    S:'#e6bc47',P:'#ff9c3d',CL:'#74bd61',F:'#c7e97b',BR:'#ba4b41',
-   I:'#ba65ce',B:'#fa9bc0',SI:'#e1b58a',FE:'#c57646',other:'#c37eb3'}
+   I:'#ba65ce',B:'#fa9bc0',SI:'#e1b58a',FE:'#c57646',other:'#c37eb3'},
+  // Tempera: verdigris, ultramarine and vermilion.
+  {bond:'#b29b72',C:'#087571',H:'#fff3d4',N:'#5653be',O:'#dd3220',
+   S:'#eba81b',P:'#fa7029',CL:'#609639',F:'#add45c',BR:'#933c2b',
+   I:'#884590',B:'#df87a2',SI:'#c59672',FE:'#b46648',other:'#ab7198'}
 ].map(palette=>Object.keys(cpkInks).map(el=>palette[el]));
 function atomColourMode(s){
   if(['style','balance','cpk'].includes(s.atomColours))return s.atomColours;

@@ -50,13 +50,14 @@ const run=new Function('document','location','assert','gallery','builtins','raw'
     await roundtrip('initial');
     for(const [i,m] of molecules.entries()){
       scene=moleculeScene(m);
-      opt={...defaults(),press:i%4,atomColours:'balance',spaceFill:!!(i%2),mode:'element',smallHydrogen:'show'};
+      opt={...defaults(),press:i%5,atomColours:'balance',spaceFill:!!(i%2),mode:'element',smallHydrogen:'show'};
       model=filterAtoms(scene,opt);
       await roundtrip('mol'+i);
     }
     for(const [i,entry] of collection.entries()){
       reference=entry;scene={view:entry.view};model=readReference(entry);
-      opt={...defaults(),...galleryProfile(model.atoms.length),mode:'reference',press:i%4};
+      opt={...defaults(),...galleryProfile(model.atoms.length),mode:'reference',press:i%5,graphic:.78,partition:-37};
+      opt.palettes[4].teal="#133456";
       pose.view=entry.view;
       await roundtrip(String(i));
     }

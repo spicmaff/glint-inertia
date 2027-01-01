@@ -22,7 +22,7 @@ assert.equal(Ribbon.colours(forPress(recovered))[7],'#ff3456');
 setFinish(recovered,1);
 assert.deepEqual(recovered.palettes[1],opt.palettes[1]);
 const legacy=styleData(recovered).settings;
-legacy.profiles.pop();legacy.palettes.pop();delete legacy.ligands;
+legacy.profiles.length=3;legacy.palettes.length=3;delete legacy.ligands;
 const old=readStyle(legacy,modes);
 setFinish(old,3);
 assert.equal(old.ligands,'copper');

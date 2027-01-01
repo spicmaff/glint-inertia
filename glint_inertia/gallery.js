@@ -156,7 +156,7 @@ function mountSources(){
   $('prev').onclick=()=>stepSource(-1);$('next').onclick=()=>stepSource(1);
   $('layout').onchange=()=>{
     const leavingRibbon=opt.press===3&&$('layout').value!=='single';
-    if(leavingRibbon||($('layout').value!=='single'&&!opt.press))setFinish(opt,1);
+    if($('layout').value!=='single'&&![1,2].includes(opt.press))setFinish(opt,1);
     if($('layout').value==='light')opt.autoML=true;
     if(leavingRibbon)reload();else refreshModel();
     sync();

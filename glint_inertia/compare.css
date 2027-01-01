@@ -13,12 +13,12 @@ body:has(#compare[open]){overflow:hidden}
 #compare .hToggle{font-weight:550;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px;padding:0 8px}
 #compare input{accent-color:#216d63}
 #compare input[type=checkbox]{height:16px;width:16px;margin:0}
-#compare .sheet{margin:0 auto;width:min(96vw,max(810px,calc((100dvh - 219px)*2)),1700px);padding-bottom:8px}
+#compare .sheet{margin:0 auto;width:min(96vw,max(810px,calc((100dvh - 219px)*2.5)),1700px);padding-bottom:8px}
 #compare .rowtitle{display:flex;align-items:center;gap:10px;justify-content:space-between;font:normal clamp(17px,1.56vw,25px)/1.2 Georgia,serif;padding:11px 0 9px}
 #compare .key{font:600 14px/1.2 Arial,sans-serif;display:flex;gap:16px}
 #compare .key span{display:flex;align-items:center;gap:6px;font-weight:600}
 #compare .key span::before{content:'';background:var(--dye);box-shadow:inset 0 0 0 1px #23272038;width:15px;height:15px;border-radius:50%}
-#compare .grid{display:grid;grid-template-columns:repeat(4,1fr);border-radius:8px;overflow:hidden}
+#compare .grid{display:grid;grid-template-columns:repeat(5,1fr);border-radius:8px;overflow:hidden}
 #compare .tile{position:relative;aspect-ratio:1;min-width:0}
 #compare .tile canvas{position:absolute;height:100%;width:100%;touch-action:pan-y}
 #compare .tile b{position:absolute;top:4.5%;left:5.7%;pointer-events:none;font:600 clamp(11px,5.1cqw,20px) Arial;letter-spacing:.1px}
@@ -35,6 +35,7 @@ body:has(#compare[open]){overflow:hidden}
 @media(max-width:730px){
  #compare .sheet{width:min(96vw,max(278px,calc((100dvh - 246px) / 2)));padding-bottom:0}
  #compare .grid{grid-template-columns:repeat(2,1fr)}
+ #compare .tile:last-child{grid-column:span 2;width:50%;justify-self:center}
  #compare .rowtitle{font-size:17px}
  #compare .key{gap:7px;font-size:12px}#compare .key span{gap:3px}#compare .key span::before{height:11px;width:11px}
  #compare .top{padding:9px 10px;gap:8px}

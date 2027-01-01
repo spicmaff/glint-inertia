@@ -26,7 +26,7 @@ const numeric=Object.values(controls).flat();
 const flags=['hetero','water','hydrogen'];
 const defaults=()=>({
   ...Object.fromEntries(numeric.map(([k,,,,,v])=>[k,v])),
-  ligands:'copper',...finishDefaults(),mode:'segments',palettes:readPalettes({}),
+  graphic:.57,partition:0,ligands:'copper',...finishDefaults(),mode:'segments',palettes:readPalettes({}),
   water:false,hydrogen:false,hetero:true,spaceFill:false,smallHydrogen:'auto',atomColours:'style'
 });
 let opt=defaults(),scene,model,renderer,pose;
@@ -50,11 +50,11 @@ function download(blob,name){
 function optionList(select,names){
   select.replaceChildren(...names.map(name=>new Option(name,name)));
 }
-const finishes=['fxOriginal','fxRiso','fxRaster','fxRibbon'];
+const finishes=['fxOriginal','fxRiso','fxRaster','fxRibbon','fxTempera'];
 const finishLimits={pressMix:[0,1],pressInk:[0,1],pressDots:[.45,2],lighting:[0,1]};
 function readFinish(s){
   const next=finishDefaults();
-  if([0,1,2,3].includes(s.press))next.press=s.press;
+  if([0,1,2,3,4].includes(s.press))next.press=s.press;
   if([0,1,2].includes(s.rasterLight))next.rasterLight=s.rasterLight;
   if(typeof s.autoML==='boolean')next.autoML=s.autoML;
   for(const [key,[lo,hi]] of Object.entries(finishLimits)){
@@ -96,6 +96,14 @@ function syncFinish(){
   const ribbon=opt.press===3;
   document.querySelector('aside').classList.toggle('ribbon',ribbon);
   $('ribbonOptions').hidden=!ribbon;
+  const tempera=opt.press===4;
+  document.querySelector('aside').classList.toggle('tempera',tempera);
+  $('temperaOptions').hidden=!tempera;
+  $('temperaNote').hidden=!!model?.small;
+  $('graphic').value=Math.round(opt.graphic*100);
+  $('graphicVal').value=$('graphic').value+'%';
+  $('partition').value=opt.partition;
+  $('partitionVal').value=(opt.partition>0?'+':'')+opt.partition;
   const small=!!model?.small;
   $('moleculeOptions').hidden=!small;
   document.querySelector('aside').classList.toggle('byElement',!!model?.elementPalette);
@@ -110,7 +118,7 @@ function syncFinish(){
     $('estimate').hidden=!scene.estimated;
   }
   updateFinishLabels();
-  $('finishOptions').hidden=!opt.press||ribbon;
+  $('finishOptions').hidden=!opt.press||ribbon||tempera;
   $('rasterOptions').hidden=opt.press!==2;
   $('rasterLight').value=String(opt.rasterLight);
   $('matchGallery').disabled=!model;
@@ -125,7 +133,7 @@ function syncFinish(){
   layoutLabels();
 }
 function choosePress(i){
-  if(!i||i===3)$('layout').value='single';
+  if(!i||i>=3)$('layout').value='single';
   const refilter=(opt.press===3)!==(i===3);
   setFinish(opt,i);
   if(refilter)reload();else refreshModel();
@@ -155,6 +163,8 @@ function mount(){
   for(const key of Object.keys(finishLimits))$(key).oninput=e=>{
     opt[key]=+e.target.value/100;syncColours();wake();
   };
+  $('graphic').oninput=e=>{opt.graphic=+e.target.value/100;syncFinish();wake();};
+  $('partition').oninput=e=>{opt.partition=+e.target.value;syncFinish();wake();};
   mountPalette();
   mountStylePresets();
   for(const [title,entries] of Object.entries(controls)){
@@ -205,7 +215,7 @@ function mount(){
       const data=JSON.parse(await f.text());
       if(data?.glint!==1||!data.settings)throw Error('Choose a Glint preset in JSON format.');
       opt=readStyle(data.settings,availableModes());
-      if(!opt.press||opt.press===3)$('layout').value='single';
+      if(!opt.press||opt.press>=3)$('layout').value='single';
       applyOptions();
     }catch(error){opt=prev;applyOptions();warn(error instanceof SyntaxError?Error('Choose a Glint preset in JSON format.'):error);}
   };
@@ -219,6 +229,8 @@ function styleData(o){
 function readStyle(s,modes,includeProfiles=true){
   const next=defaults();
   Object.assign(next,readFinish(s));
+  if(Number.isFinite(s.graphic))next.graphic=Math.min(1,Math.max(0,s.graphic));
+  if(Number.isFinite(s.partition))next.partition=Math.round(Math.min(100,Math.max(-100,s.partition)));
   next.spaceFill=s.spaceFill===true;
   next.atomColours=atomColourMode(s);
   if(['auto','show','hide'].includes(s.smallHydrogen))next.smallHydrogen=s.smallHydrogen;
@@ -230,14 +242,14 @@ function readStyle(s,modes,includeProfiles=true){
   else if(!modes.includes('segments'))next.mode='element';
   if(!s.palettes&&['element','pymol'].includes(s.mode))next.press=0;
   for(const key of flags)if(typeof s[key]==='boolean')next[key]=s[key];
-  if(includeProfiles&&Array.isArray(s.profiles)&&[3,4].includes(s.profiles.length)&&
+  if(includeProfiles&&Array.isArray(s.profiles)&&[3,4,5].includes(s.profiles.length)&&
      s.profiles.every(profile=>profile&&typeof profile==='object')){
     next.profiles=s.profiles.map((profile,i)=>{
       const clean=printSettings(readStyle({...profile,press:i,palettes:[]},modes,false));
       resolveMode(clean,profile,modes);
       return clean;
     });
-    if(next.profiles.length===3)next.profiles.push(printSettings(next));
+    while(next.profiles.length<5)next.profiles.push(printSettings(next));
     resolveMode(next,s,modes);
   }
   return next;
@@ -450,7 +462,7 @@ function exportUI(){
   $('format').onchange=refresh;
   $('export').onclick=()=>{
     if(!pose){warn(Error('Open a structure first.'));return;}
-    $('exportTitle').textContent=tr('Export ','Экспорт · ')+['Glint','Riso','Raster','Ribbon'][opt.press];
+    $('exportTitle').textContent=tr('Export ','Экспорт · ')+['Glint','Riso','Raster','Ribbon',tr('Tempera','Темпера')][opt.press];
     pause();refresh();dialog.showModal();
   };
   dialog.addEventListener('cancel',e=>{if(rendering){e.preventDefault();cancel=true;}});
@@ -463,7 +475,7 @@ function exportUI(){
     const sel=scene.selection;
     const suffix=sel?(sel.assembly?'-assembly'+sel.assembly:'')+
       (sel.names.length<sel.total?'-chains-'+sel.names.join('-'):''):'';
-    const name=(scene.name+suffix).replace(/[^a-zA-Z0-9_-]+/g,'-').slice(0,64)+'-glint'+['','-riso','-raster','-04-ribbon'][activePress(opt)];
+    const name=(scene.name+suffix).replace(/[^a-zA-Z0-9_-]+/g,'-').slice(0,64)+'-glint'+['','-riso','-raster','-04-ribbon','-05-tempera'][activePress(opt)];
     const o=forPress(opt);
     const ratio=$('shape').value==='screen'?($('layout').value==='single'?$('viewport').clientWidth/$('viewport').clientHeight:1):+$('shape').value;
     const L=+$('res').value,w=Math.max(1,Math.round(L*Math.min(ratio,1))),h=Math.max(1,Math.round(L/Math.max(ratio,1)));

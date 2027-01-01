@@ -5,7 +5,7 @@
   <a href="guide.ru.md" title="Переключить на русский"><img src="ui/language-en.svg" width="170" alt="Русский"></a>
 </p>
 
-[Quick start](#quick-start) · [Selected prints](#selected-prints) · [Controls](#inside-the-studio) · [Small molecules](#small-molecules) · [Ribbon](#04-ribbon) · [Riso and Raster](#riso-and-raster) · [Glint presets](#glint-presets) · [Video](#video) · [Build](#build-and-test)
+[Quick start](#quick-start) · [Selected prints](#selected-prints) · [Controls](#inside-the-studio) · [Small molecules](#small-molecules) · [Ribbon](#04-ribbon) · [Tempera](#05-tempera) · [Riso and Raster](#riso-and-raster) · [Glint presets](#glint-presets) · [Video](#video) · [Build](#build-and-test)
 
 ## Quick start
 
@@ -71,7 +71,7 @@ Zoom in to about 500% on GFP and play **Turn & pause**. When the turn ends, the 
 | Frame the model | Drag to rotate, hold <kbd>Shift</kbd> and drag to pan, or scroll to zoom. Double-click to reset the view. |
 | Pick out a chain | On an imported structure, choose **Colour by → Chains**, select the chain and click its swatch. |
 | Animate | Below the model, choose **Turn & pause**, **Steady spin** or **Pan & pause**. Press Space to play or pause. |
-| Reuse settings | **Save preset** writes settings for all four renderers to a JSON file. **Load preset** applies them to the current structure. Older JSON files still work. |
+| Reuse settings | **Save preset** writes settings for all five renderers to a JSON file. **Load preset** applies them to the current structure. Older JSON files still work. |
 | Export | Save a PNG up to 4096 px on the long edge with optional transparency, or a GIF at 320–800 px and 12, 20 or 25 fps. In a comparison, the export uses the selected panel. |
 
 <details>
@@ -91,9 +91,9 @@ Zoom in to about 500% on GFP and play **Turn & pause**. When the turn ends, the 
 
 **Auto** shows hydrogen and deuterium for structures with up to 12 input atoms. The editor can display only atoms present in the file.
 
-### Eight views of one molecule
+### Ten views of one molecule
 
-Choose **Compare 8 views** for your own molecule or download [Glint-Balance.html](../downloads/Glint-Balance.html?raw=true) for caffeine with hydrogens visible. The top row shows ball-and-stick models, the bottom row space-filling models. All eight share the same viewing angle.
+Choose **Compare 10 views** for your own molecule or download [Glint-Balance.html](../downloads/Glint-Balance.html?raw=true) for caffeine with hydrogens visible. The top row shows ball-and-stick models, the bottom row space-filling models. All ten share the same viewing angle.
 
 Drag any model horizontally or press **Rotate** for an eight-second turn. **Editor** takes the molecule, rotation angle, atom colours and hydrogen setting back to the main view. The comparison itself uses the default renderer settings and the Tide preset for Ribbon.
 
@@ -103,7 +103,7 @@ Drag any model horizontally or press **Rotate** for an eight-second turn. **Edit
 | --- | --- |
 | **Original** | The renderer sets the colours. Glint starts with teal carbon, coral oxygen and pale hydrogen. Several elements can share a colour. In Ribbon, **Accents** changes the colours of non-carbon atoms. |
 | **Balance** | Each renderer has its own element palette. Carbon stays darker than nitrogen and oxygen has a warm accent. In **Riso + Raster** the left half of each swatch shows Riso and the right half shows Raster. |
-| **CPK** | All four renderers use the same base colours. The key lists the visible elements. C, H/D, N, O, S, P, Cl, F, Br, I, B, Si and Fe have assigned colours. Other elements share a mauve tint. |
+| **CPK** | All five renderers use the same base colours. The key lists the visible elements. C, H/D, N, O, S, P, Cl, F, Br, I, B, Si and Fe have assigned colours. Other elements share a mauve tint. |
 
 [![Caffeine in Glint, benzene in Riso, aspirin in Raster and adamantane in Ribbon](molecules.jpg)](../downloads/Glint-Molecules.html?raw=true)
 
@@ -133,6 +133,14 @@ The 28 gallery proteins have fixed ranges in [ribbon.json](../glint_inertia/ribb
 Ribbon omits water and hydrogen in proteins. Ligands are schematic. Haem appears as a flat ring around the iron atom, with some side groups omitted. Use PyMOL to inspect individual bonds.
 
 </details>
+
+## 05 Tempera
+
+Open [crambin in Tempera](https://spicmaff.github.io/glint-inertia/studio/?gallery=1CRN&render=tempera&lang=en). Move **Graphic detail** left for softer washes or right for sharper facets and stronger lines. The default is 57%. Rotate the model to see the pigment follow the folds.
+
+Choose a palette and move **Pigment balance** to the right to give A more space, or left to favour B. **Swap pigments** exchanges the two colours without moving the boundary. The other swatches control the seam, ink, accents and paper. A custom background stays in place until you click **Automatic background**.
+
+The protein surface is a smoothed envelope of the visible atoms. Fine features can merge or disappear. The colour boundary and lines are decorative and carry no information about domains or experimental density. Small molecules retain their spheres and explicit bond geometry. Select **Balance** or **CPK** to distinguish elements.
 
 ## Riso and Raster
 
@@ -164,7 +172,7 @@ In the **Preset** list, entries 01–12 select Riso, 13–24 Raster and 25–36 
 To change just the colours, choose one of six palettes. The first three swatches set the pigments, the others set the outline, foil and paper. Open **Colour and lighting** for finer adjustments. After editing a transition colour, click **Recalculate** to derive the transitions from the pigments again.
 
 - **Apply gallery settings** restores the renderer’s gallery colours and adjusts detail and lighting to the atom count.
-- **Reset colours** applies to the selected renderer. **Reset all** restores settings for all four.
+- **Reset colours** applies to the selected renderer. **Reset all** restores settings for all five.
 - To match a gallery example, pick the structure first. On imported models, presets that rely on gallery groups use sequence bands for proteins and element groups for small molecules. Files without the gallery still include all 36 presets and the six Ribbon presets.
 
 ## Glint presets
@@ -250,7 +258,7 @@ The build writes to `dist/`. Run `python3 build.py --publish-files` to update al
 Run `python3 build.py --release` in a clean checkout to verify all five downloads and stage the release files with `SHA256SUMS` under `dist/v1.0.0/`. To check a complete download on Linux, run `sha256sum -c SHA256SUMS` in that directory. The command keeps all files local.
 
 - `python3 tests/browser.py /path/to/chrome` opens a temporary browser profile and compares pixels rendered in WebGL 2.
-- `python3 tests/browser.py --playwright /path/to/chrome` requires the Playwright Python package. The full suite checks language switching and 48 combinations of four renderers, two representations, three palettes and two hydrogen settings.
+- `python3 tests/browser.py --playwright /path/to/chrome` requires the Playwright Python package. The full suite checks language switching and 60 combinations of five renderers, two representations, three palettes and two hydrogen settings.
 
 ## Video
 

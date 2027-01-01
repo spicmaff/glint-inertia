@@ -69,6 +69,7 @@
     <button id="fxRiso" data-number="02" aria-pressed="false">Riso</button>
     <button id="fxRaster" data-number="03" aria-pressed="false">Raster</button>
     <button id="fxRibbon" data-number="04" aria-pressed="false">Ribbon</button>
+    <button id="fxTempera" data-number="05" aria-pressed="false" data-ru="Темпера">Tempera</button>
    </div>
    <div id="moleculeOptions" hidden>
     <div class="row"><label for="atomColours" data-ru="Цвета атомов">Atom colours</label>
@@ -81,8 +82,15 @@
     <div class="row"><label for="showH" data-ru="Водород">Hydrogen</label>
      <select id="showH"><option value="auto">Auto</option><option value="show" data-ru="Показать">Show</option><option value="hide" data-ru="Скрыть">Hide</option></select>
     </div>
-    <button id="goCompare" data-ru="Сравнить 8 вариантов">Compare 8 views</button>
+    <button id="goCompare" data-ru="Сравнить 10 вариантов">Compare 10 views</button>
     <small id="estimate" hidden data-ru="В файле нет таблицы связей. Редактор определил связи по расстояниям между атомами и показал их как одинарные.">The file has no bond table. The editor inferred bonds from interatomic distances and drew them as single bonds.</small>
+   </div>
+   <div id="temperaOptions" hidden>
+    <div class="slider"><label for="graphic" data-ru="Графичность">Graphic detail <output id="graphicVal" for="graphic"></output></label><input id="graphic" type="range" min="0" max="100" step="1"></div>
+    <div class="row"><label for="pigments" data-ru="Палитра">Palette</label><select id="pigments"></select></div>
+    <div class="slider"><label for="partition" data-ru="Баланс красок">Pigment balance <output id="partitionVal" for="partition"></output></label><input id="partition" type="range" min="-100" max="100" step="1"></div>
+    <button class="link" id="swapPigments" data-ru="Поменять краски местами">Swap pigments</button>
+    <small id="temperaNote" data-ru="Цвет и штрихи на сглаженной поверхности декоративны.">The smooth surface, colours and strokes are illustrative.</small>
    </div>
    <div id="ribbonOptions" hidden>
     <div class="row"><label for="ribbonStyle" data-ru="Пресет">Preset</label>
@@ -175,6 +183,9 @@
 <script id="data" type="application/json"><!--scene--></script>
 <script id="library" type="application/json"><!--gallery--></script>
 <script id="molecules" type="application/json"><!--molecules--></script>
+<script id="temperaVert" type="x-shader/x-vertex"><!--tempera.vert--></script>
+<script id="temperaFrag" type="x-shader/x-fragment"><!--tempera.frag--></script>
+<script id="temperaPost" type="x-shader/x-fragment"><!--tempera-post.frag--></script>
 <script id="vert" type="x-shader/x-vertex"><!--sphere.vert--></script>
 <script id="frag" type="x-shader/x-fragment"><!--sphere.frag--></script>
 <script id="print" type="x-shader/x-fragment"><!--print.frag--></script>
@@ -194,6 +205,8 @@ const lightNet=<!--light.json-->;
 const ribbonRanges=<!--ribbon.json-->;
 <!--ribbon.js-->
 <!--ribbon-renderer.js-->
+<!--tempera-mesh.js-->
+<!--tempera-renderer.js-->
 <!--colours.js-->
 <!--gallery.js-->
 <!--renderer.js-->

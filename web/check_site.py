@@ -49,9 +49,13 @@ def examples(page, root, images):
                 renderer.draw({...pose, zoom: pose.zoom * zoom}, forPress(opt), !wide)
                 return renderer.canvas.toDataURL('image/webp', .94)
             }""")
+    page.goto(root + 'studio/?gallery=1CRN&render=tempera&lang=ru')
+    page.wait_for_function('renderer.tempera?.count > 0')
+    assert page.evaluate("() => [reference.id, opt.press, opt.graphic, $('fxTempera').textContent]") == [
+        '1CRN', 4, .57, 'Темпера']
     page.goto(root + 'studio/?scene=compare')
     assert page.locator('#compare').is_visible()
-    assert page.locator('#compare .tile').count() == 8
+    assert page.locator('#compare .tile').count() == 10
     page.click('#editOne')
     assert page.evaluate("() => [scene.name,opt.atomColours,opt.smallHydrogen]") == ['Caffeine','balance','show']
 

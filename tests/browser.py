@@ -142,6 +142,26 @@ STUDIO = COMMON + """
   if(rgba[3]||!rgba.some((b,i)=>i%4===3&&b===255))throw Error('Ribbon alpha');
   $('fxOriginal').click();
   if(!same(original,draw()))throw Error('Glint after Ribbon');
+  $('fxTempera').click();
+  const matte=draw();
+  if(opt.graphic!==.57||!$('graphic').offsetWidth||$('pressMix').offsetWidth)throw Error('Tempera UI');
+  edit('graphic','0');
+  const glaze=draw();
+  edit('graphic','100');
+  if(same(draw(),glaze)||same(matte,glaze))throw Error('Tempera graphic detail');
+  edit('graphic','57');
+  change('pigments','Rose · Indigo');
+  const indigo=draw();
+  $('swapPigments').click();
+  if(same(matte,indigo)||same(indigo,draw()))throw Error('Tempera inks');
+  $('swapPigments').click();
+  edit('partition','-60');
+  if(same(indigo,draw()))throw Error('Tempera balance');
+  edit('partition','0');
+  $('clearPalette').click();
+  if(!same(matte,draw()))throw Error('Tempera reset');
+  $('fxOriginal').click();
+  if(!same(original,draw()))throw Error('WebGL state after Tempera');
   change('protein','mol2');
   if(!model.small||model.atoms.length!==12||opt.mode!=='element')throw Error('Benzene');
   change('showH','hide');
@@ -245,7 +265,8 @@ MOLECULES = COMMON + """
     if(same(draw(),pixels))throw Error('Static molecule '+name);
     edit('angle','0');
   }
-  if(prints.size!==4||!renderer.ribbon.body)throw Error('Four finishes');
+  if(prints.size!==5||!renderer.ribbon.body)throw Error('Five finishes');
+  $('fxRibbon').click();
   change('ribbonStyle','05');
   $('prev').click();
   if($('protein').value!=='mol15'||$('ribbonStyle').value!=='05')throw Error('Small gallery wrap');
@@ -381,7 +402,7 @@ def check_languages(chrome):
 
 
 def check_playwright(browser):
-    """Also exercise animation frames and modal transitions in the 8-view grid."""
+    """Also exercise animation frames and modal transitions in the 10-view grid."""
     from playwright.sync_api import sync_playwright
     with sync_playwright() as pw:
         chrome = pw.chromium.launch(executable_path=browser, headless=True,
@@ -403,7 +424,7 @@ def check_playwright(browser):
           if(!grid.open || grid.scrollWidth>innerWidth || $('substance').options.length!==16)
             throw Error('Comparison startup');
           const tiles=Array.from(grid.querySelectorAll('canvas'));
-          if(tiles.length!==8)throw Error('Missing panels');
+          if(tiles.length!==10)throw Error('Missing panels');
           function fingerprints(){
             return tiles.map(canvas=>{
               const {width:w,height:h}=canvas;
@@ -431,7 +452,7 @@ def check_playwright(browser):
               for(const hash of fingerprints())all.add(hash);
             }
           }
-          if(all.size!==48)throw Error('Expected 48 different views, saw '+all.size);
+          if(all.size!==60)throw Error('Expected 60 different views, saw '+all.size);
           $('balanceInk').click();
           await frame();
           const before=fingerprints();
@@ -459,7 +480,7 @@ def check_playwright(browser):
             throw Error('Gallery selection');
           const closed=new Promise(resolve=>grid.addEventListener('close',resolve,{once:true}));
           $('editOne').click();await closed;
-          if($('name').textContent!=='Dichloromethane'||$('goCompare').textContent!=='Compare 8 views')
+          if($('name').textContent!=='Dichloromethane'||$('goCompare').textContent!=='Compare 10 views')
             throw Error('Studio language handoff');
           if($('protein').value!=='mol11'||!model.small||opt.atomColours!=='balance'||
              Math.abs(pose.yaw*360/TAU-42)>.01||opt.smallHydrogen!=='hide')throw Error('Studio handoff');
@@ -469,7 +490,7 @@ def check_playwright(browser):
         }""")
         if errors:
             raise RuntimeError(errors)
-        print('WebGL 2 passed Glint-Balance.html (48 views, motion, gallery, studio)', flush=True)
+        print('WebGL 2 passed Glint-Balance.html (60 views, motion, gallery, studio)', flush=True)
         chrome.close()
 
 
