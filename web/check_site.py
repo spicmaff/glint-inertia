@@ -2,6 +2,7 @@
 import argparse
 import base64
 import gzip
+import json
 from pathlib import Path
 from functools import partial
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
@@ -247,9 +248,76 @@ ATOM C CA GLY AA 1 9 9 9 2
     page.wait_for_selector('#partsDialog[open]')
     assert len(requests) == 4 and page.locator('#assembly option').count() == 2
     page.click('#closeParts')
+    scenes(page, root, requests, cif)
     page.unroute(endpoint + '**', respond)
     page.set_viewport_size({'width': 1060, 'height': 780})
     print('PDB ID, local files, biological assemblies, chain selection and cancellation passed')
+
+
+def scenes(page, root, requests, cif):
+    """Check both entry points with the same intercepted PDB response."""
+    base = root + 'studio/'
+    count = len(requests)
+    page.goto(base + '?pdb=4hhb&assembly=1&chain=AA-2&render=riso&color=chains&lang=ru')
+    page.wait_for_function("() => scene.pdbID === '4HHB'")
+    assert page.evaluate('() => [model.chains, opt.press, opt.mode]') == [['AA-2'], 1, 'chains']
+    page.select_option('#track', 'steady')
+    page.evaluate("""() => {
+      Object.assign(pose,{yaw:1.04,pitch:-.27,x:.09,y:.08,zoom:1.38});
+      $('chroma').value='#026d56';$('chroma').oninput();
+      $('period').value='13';$('period').dispatchEvent(new Event('input'));
+    }""")
+    page.click('#sceneMenu')
+    assert page.locator('#sceneDialog').evaluate('d => d.scrollWidth === d.clientWidth')
+    url = page.input_value('#sceneURL')
+    assert url.startswith(base + '?pdb=4HHB&assembly=1&chain=AA-2&') and '#v1=' in url
+    state = '() => [captureScene(),model.chains,model.atoms.map(a=>a.xyz)]'
+    expected = page.evaluate(state)
+    with page.expect_download() as save:
+        page.click('#saveScene')
+    file = save.value
+    assert file.suggested_filename == 'glint-scene.json'
+    doc = json.loads(file.path().read_bytes())
+    assert len(doc['structure']['atoms']) == 4 and 'selection' not in doc['structure']
+
+    page.goto(url)
+    page.wait_for_function("() => scene.pdbID === '4HHB'")
+    assert page.evaluate(state) == expected
+    assert len(requests) == count + 2
+    page.select_option('#protein', 'mol0')
+    page.click('#sceneMenu')
+    page.set_input_files('#sceneFile', file.path())
+    page.wait_for_selector('#sceneDialog', state='hidden')
+    assert page.evaluate(state) == expected
+    page.click('#pickParts')
+    page.click('#allChains')
+    page.click('#applyParts')
+    assert page.evaluate('() => model.chains') == ['AA','AA-2']
+
+    # Invalid selections must not silently open the whole structure.
+    previous = page.evaluate(state)
+    doc['chains'] = ['AA', 'bad']
+    page.set_input_files('#file', {'name':'bad.json','mimeType':'application/json',
+                                   'buffer':json.dumps(doc).encode()})
+    page.wait_for_selector('#alert')
+    assert page.evaluate(state) == previous
+    page.set_input_files('#file', {'name':'local.cif','mimeType':'text/plain','buffer':cif})
+    page.wait_for_function("() => scene.name === 'local'")
+    page.click('#sceneMenu')
+    assert page.is_hidden('#linkTools') and not page.input_value('#sceneURL')
+    page.keyboard.press('Escape')
+
+    page.goto(base + '?scene=caffeine')
+    page.select_option('#stylePreset', '14')
+    page.select_option('#layout', 'duet')
+    page.select_option('#geometry', 'fill')
+    page.click('#sceneMenu')
+    url = page.input_value('#sceneURL')
+    expected = page.evaluate(state)
+    page.goto(url)
+    assert page.evaluate(state) == expected
+    assert len(requests) == count + 2
+    print('Scene URLs and JSON restored camera, settings, chains, colours and offline coordinates')
 
 
 def fallback(page,root):

@@ -362,6 +362,30 @@ body:has(#compare[open]){overflow:hidden}
 @media(max-width:850px){#pickParts{padding:0 15px;height:44px;gap:6px}}
 @media(max-width:400px){#partsDialog{padding:16px}#partsHead{gap:9px}#chainList>div{gap:3px}#chainList label{gap:5px}#chainList small{font-size:10px}#applyParts{padding:0 10px}}
 @media(max-height:500px){#partsDialog[open]{padding:12px 16px;gap:9px}#chainList{max-height:31dvh}}
+
+#sceneDialog{width:min(440px,94vw);padding:22px}
+#sceneName{display:block;color:var(--teal);margin-top:5px;overflow-wrap:anywhere}
+#sceneDialog section{border-top:1px solid var(--border);margin-top:18px;padding-top:16px}
+#sceneDialog h3{margin:0;font-size:15px;letter-spacing:-.25px}
+#sceneDialog p{margin:5px 0 0;color:#575a52;font-size:13px;line-height:1.55}
+#sceneDialog #sceneError{color:#a63617;margin-top:12px}
+#linkTools,.sceneActions{display:flex;gap:8px;margin-top:12px}
+#sceneURL,.sceneActions button{flex:1;min-width:0}
+#sceneURL{background:var(--paper);border:1px solid var(--border);border-radius:8px;padding:0 10px;color:var(--ink);font:13px ui-monospace,monospace}
+#copyStatus{color:var(--teal);display:block;margin-top:8px;font-size:13px}
+#copyStatus:empty{display:none}
+@media(min-width:731px) and (max-width:1230px){#sources #sourceLabel{display:none}}
+@media(min-width:731px) and (max-width:1000px),(max-width:610px){
+ #sceneMenu span,#open span,#export span{display:none}
+ header #sceneMenu,header #open,header #export{width:36px;padding:0}
+ header button svg{display:block}
+}
+@media(max-width:400px){
+ #sceneDialog{padding:16px}
+ #copyScene,.sceneActions button{padding:0 8px}
+ header #sceneMenu,header #open,header #export{width:32px}
+}
+@media(max-width:359px){header #logo{display:none}}
 </style>
 </head>
 <body>
@@ -379,8 +403,9 @@ body:has(#compare[open]){overflow:hidden}
  </nav>
  <div class="grow"></div>
  <div class="language" role="group" aria-label="Language" data-label-ru="Язык"></div>
- <button id="open" aria-label="Open file" data-label-ru="Открыть файл" title="Open PDB, mmCIF, MOL or SDF (V2000)" data-title-ru="Открыть PDB, mmCIF, MOL или SDF (V2000)"><svg viewBox="0 0 24 24"><path d="M2 19V5h7l3 3h10v11z M2 11h20"/></svg><span data-ru="Открыть файл">Open file</span></button>
- <input hidden type="file" id="file" accept=".pdb,.ent,.pdb1,.txt,.cif,.mmcif,.cif.gz,.mmcif.gz,.mol,.sdf">
+ <button id="open" aria-label="Open file" data-label-ru="Открыть файл" title="Open a structure or a scene JSON file" data-title-ru="Открыть структуру или сцену в JSON"><svg viewBox="0 0 24 24"><path d="M2 19V5h7l3 3h10v11z M2 11h20"/></svg><span data-ru="Открыть файл">Open file</span></button>
+ <input hidden type="file" id="file" accept=".pdb,.ent,.pdb1,.txt,.cif,.mmcif,.cif.gz,.mmcif.gz,.mol,.sdf,.json">
+ <button id="sceneMenu" aria-haspopup="dialog" aria-label="Scene" data-label-ru="Сцена" title="Share, save or open a scene" data-title-ru="Поделиться, сохранить или открыть сцену"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg><span data-ru="Сцена">Scene</span></button>
  <button class="primary" id="export" aria-label="Export" data-label-ru="Экспорт"><svg viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span data-ru="Экспорт">Export</span></button>
 </header>
 <main>
@@ -551,6 +576,33 @@ body:has(#compare[open]){overflow:hidden}
   <div id="partsSize" role="status"></div>
   <button id="applyParts" class="primary" data-ru="Применить">Apply</button>
  </div>
+</dialog>
+
+<dialog id="sceneDialog" aria-labelledby="sceneTitle">
+ <div class="row">
+  <h2 id="sceneTitle" data-ru="Сцена">Scene</h2>
+  <button class="link" id="closeScene" aria-label="Close" data-label-ru="Закрыть">✕</button>
+ </div>
+ <strong id="sceneName"></strong>
+ <section>
+  <h3 data-ru="Поделиться ссылкой">Share a link</h3>
+  <p id="linkInfo"></p>
+  <div id="linkTools">
+   <input id="sceneURL" readonly aria-label="Scene link" data-label-ru="Ссылка на сцену" spellcheck="false">
+   <button class="primary" id="copyScene" data-ru="Скопировать">Copy link</button>
+  </div>
+  <small role="status" id="copyStatus"></small>
+ </section>
+ <section>
+  <h3 data-ru="Файл сцены">Scene file</h3>
+  <p data-ru="В JSON хранятся ракурс, оформление и все координаты исходной структуры, включая скрытые цепи. Файл откроется без интернета.">The JSON file includes the camera, styling and all source coordinates, even hidden chains. You can reopen it offline.</p>
+  <div class="sceneActions">
+   <button id="saveScene" data-ru="Сохранить JSON">Save JSON</button>
+   <button id="loadScene" data-ru="Открыть JSON">Open JSON</button>
+   <input id="sceneFile" type="file" accept=".json,application/json" hidden>
+  </div>
+  <p id="sceneError" role="alert" hidden></p>
+ </section>
 </dialog>
 
 <div id="alert" role="alert" hidden></div>
@@ -1254,6 +1306,10 @@ const ruErrors={
   'File exceeds 50 MB. Select a smaller part of the structure in PyMOL.':'Файл больше 50 МБ. Выделите в PyMOL нужную часть структуры.',
   'Preset file exceeds 1 MB.':'Файл пресета больше 1 МБ.',
   'Choose a Glint preset in JSON format.':'Выберите пресет Glint в формате JSON.',
+  'Choose a valid Glint scene JSON file (version 1).':'Выберите файл сцены Glint в формате JSON (версия 1).',
+  'This is a preset. Use Load preset.':'Это пресет. Нажмите «Загрузить пресет».',
+  'This scene link is invalid or from a newer version.':'Ссылка на сцену повреждена или создана в более новой версии.',
+  'The requested assembly or chains are unavailable.':'В структуре нет указанной сборки или цепей.',
   'Invalid atom count.':'Неверное число атомов.',
   'Invalid coordinates.':'Неверные координаты.',
   'Graphics context lost. Reopen this file to restore the studio.':'WebGL перестал отвечать. Заново откройте HTML-файл.',
@@ -1905,6 +1961,15 @@ function mountSelection(){
   };
 }
 
+function pdbIdentifier(value){
+  const id=value.trim();
+  if(/^[1-9][a-z0-9]{3}$/i.test(id))return id.toUpperCase();
+  if(/^pdb_[a-z0-9]{8}$/i.test(id)){
+    return /^pdb_0000[1-9]/i.test(id)?id.slice(-4).toUpperCase():id.toLowerCase();
+  }
+  return '';
+}
+
 const byteLimit=50000000;
 function checkSize(bytes){
   if(bytes>byteLimit)throw Error('File exceeds 50 MB. Select a smaller part of the structure in PyMOL.');
@@ -1970,10 +2035,13 @@ function mountImport(){
   $('file').onchange=async e=>{
     const f=e.target.files[0];e.target.value='';
     if(!f)return;
-    $('open').disabled=$('lookup').disabled=true;
-    try{showImport(await parseStructureFile(f));}
+    $('open').disabled=$('lookup').disabled=$('sceneMenu').disabled=true;
+    try{
+      if(/\.json$/i.test(f.name))await openSceneFile(f);
+      else showImport(await parseStructureFile(f));
+    }
     catch(error){warn(error);}
-    finally{$('open').disabled=$('lookup').disabled=false;}
+    finally{$('open').disabled=$('lookup').disabled=$('sceneMenu').disabled=false;}
   };
 }
 
@@ -3197,9 +3265,10 @@ function formulaText(formula){
   return formula.replace(/\d/g,n=>'₀₁₂₃₄₅₆₇₈₉'[n]);
 }
 let moleculeMode='element';
-function pickSource(value){
-  const data=value==='file'?imported:value==='initial'?initialScene:
+function pickSource(value,saved=null){
+  const source=value==='file'?imported:value==='initial'?initialScene:
     value.startsWith('mol')?moleculeScene(molecules[+value.slice(3)]):null;
+  const data=source?.print?null:source;
   if(data)prepareMolecule(data);
   const wasSmall=!!scene?.small,small=!!data?.small;
   const resume=playing;
@@ -3207,21 +3276,29 @@ function pickSource(value){
   if(reference)galleryMode=opt.mode;
   else if(scene&&!wasSmall)grouping=opt.mode;
   if(wasSmall)moleculeMode=opt.mode;
+  if(saved){
+    opt=saved.options;
+    $('layout').value=saved.layout;
+    $('track').value=saved.track;
+  }
   if(data){
-    if(!opt.profiles){
+    if(!saved&&!opt.profiles){
       if(reference&&sceneDetail)Object.assign(opt,sceneDetail);
       opt.mode=small?moleculeMode:grouping;
     }
     reference=null;
-    setScene(data);
+    setScene(data,!!saved);
   }else{
-    const entry=collection[Number(value)];
+    const entry=source?.print||collection[Number(value)];
     if(!entry)return;
     const first=!reference;
     reference=entry;
     scene={name:entry.id+' · '+entry.name,view:entry.view};
     model=readReference(entry);
-    if(!opt.profiles){
+    if(saved){
+      sceneDetail=null;
+      previousProfile=galleryProfile(model.atoms.length);
+    }else if(!opt.profiles){
       opt.mode=galleryMode;
       fitGallery(model.atoms.length,first);
     }
@@ -3229,7 +3306,12 @@ function pickSource(value){
     reload();sync();resetView();
   }
   $('protein').value=value;
-  if(resume)start();
+  if(saved?.camera){
+    const {fit,...camera}=saved.camera;
+    Object.assign(pose,camera);
+    if(reference&&fit)Object.assign(renderer.fit,fit);
+  }
+  if(resume&&!saved)start();
 }
 function stepSource(step){
   const value=$('protein').value;
@@ -3238,7 +3320,7 @@ function stepSource(step){
     pickSource('mol'+((index+step+molecules.length)%molecules.length));return;
   }
   if(!collection.length)return;
-  const index=reference?Number($('protein').value):step>0?-1:0;
+  const index=reference&&value!=='file'?Number(value):step>0?-1:0;
   pickSource(String((index+step+collection.length)%collection.length));
 }
 function updateGrouping(hasPyMOL){
@@ -3944,6 +4026,254 @@ function mountComparison(){
   }
 }
 
+// A scene stores the unfiltered source once. Rebuild assembly copies on load
+// so the user can still change the selection. Never serialize the GPU model.
+const sceneVersion=1;
+const invalidScene='Choose a valid Glint scene JSON file (version 1).';
+const invalidLink='This scene link is invalid or from a newer version.';
+const missingParts='The requested assembly or chains are unavailable.';
+const sceneFields=['name','view','atoms','bonds','small','estimated','formula','state',
+  'entry','title','modelNumber','assemblyData','remark350'];
+const fieldsOf=(obj,keys)=>Object.fromEntries(keys.filter(k=>Object.hasOwn(obj,k)).map(k=>[k,obj[k]]));
+const record=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+const stringValue=v=>typeof v==='string';
+function requireScene(ok,message=invalidScene){
+  if(!ok)throw Error(message);
+}
+
+function sceneSource(){
+  if(reference)return {type:'gallery',id:reference.id};
+  if(scene.pdbID)return {type:'pdb',id:scene.pdbID};
+  if(scene===initialScene&&$('pdbDialog'))return {type:'demo',id:'1EMA'};
+  if(scene!==initialScene&&scene!==imported&&scene.small)return {type:'molecule',id:scene.name};
+  return {type:'local'};
+}
+
+function captureScene(){
+  // Colour banks follow the user between files. Drop keys belonging to a
+  // previous model before exporting even a local JSON file.
+  const allowed=new Set(model.chainOrder||model.chains);
+  const pymol=scene.atoms?.some(a=>a[11]);
+  const palettes=opt.palettes.map(p=>({...p,
+    overrides:Object.fromEntries(Object.entries(p.overrides).filter(([name])=>allowed.has(name))),
+    remap:pymol?p.remap:{}
+  }));
+  const settings={...opt,palettes};
+  if(opt.profiles)settings.profiles=styleData(opt).settings.profiles;
+  const sel=scene.selection;
+  const camera=fieldsOf(pose,['view','yaw','pitch','x','y','zoom']);
+  // Ribbon's gallery projection also depends on the last fit, which may
+  // predate edits to the atom radius.
+  if(reference)camera.fit=fieldsOf(renderer.fit,['y','zoom']);
+  return {glintScene:sceneVersion,source:sceneSource(),settings,
+    assembly:sel?.assembly||'',chains:sel&&sel.names.length<sel.total?sel.names:null,
+    camera,
+    layout:$('layout').value,track:$('track').value};
+}
+
+function sceneFile(){
+  const doc=captureScene();
+  doc.structure=reference||fieldsOf(scene,sceneFields);
+  const blob=new Blob([JSON.stringify(doc)],{type:'application/json'});
+  checkSize(blob.size);
+  return blob;
+}
+
+function checkView(view){
+  requireScene(Array.isArray(view)&&view.length===9&&view.every(Number.isFinite));
+  // Validate as a rotation, including the rounding used in PyMOL snapshots.
+  try{readOperator([view[0],view[1],view[2],0,view[3],view[4],view[5],0,view[6],view[7],view[8],0]);}
+  catch{throw Error(invalidScene);}
+}
+function readCamera(camera){
+  requireScene(record(camera));
+  checkView(camera.view);
+  for(const k of ['x','y','yaw','pitch','zoom']){
+    requireScene(Number.isFinite(camera[k])&&Math.abs(camera[k])<1e6);
+  }
+  requireScene(camera.zoom>0&&camera.zoom<=100);
+  const view=fieldsOf(camera,['view','yaw','pitch','zoom','x','y']);
+  if(camera.fit){
+    const {zoom,y}=camera.fit;
+    requireScene(Number.isFinite(zoom)&&zoom>0&&zoom<=100&&Number.isFinite(y)&&Math.abs(y)<100);
+    view.fit={zoom,y};
+  }
+  return view;
+}
+
+function readStructure(raw){
+  requireScene(record(raw)&&stringValue(raw.name)&&Array.isArray(raw.atoms));
+  const data=fieldsOf(raw,sceneFields);
+  checkView(data.view);
+  for(const k of ['formula','entry','title','modelNumber'])if(k in data)requireScene(stringValue(data[k]));
+  if('state' in data)requireScene(Number.isSafeInteger(data.state)&&data.state>0);
+  for(const k of ['small','estimated'])if(k in data)requireScene(typeof data[k]==='boolean');
+  requireScene(data.atoms.length<=LIMIT&&data.atoms.every(a=>Array.isArray(a)&&
+    (a.length===13||a.length===14)&&a.slice(3,9).every(stringValue)&&[0,1].includes(a[9])&&
+    stringValue(a[10])&&stringValue(a[12])&&(a.length===13||stringValue(a[13]))&&
+    (a[11]===null||Array.isArray(a[11])&&a[11].length===3&&
+      a[11].every(v=>Number.isInteger(v)&&v>=0&&v<=255))));
+  validateScene(data);
+  if('bonds' in data)requireScene(Array.isArray(data.bonds)&&data.bonds.length<=LIMIT&&
+    data.bonds.every(b=>Array.isArray(b)&&b.length===3&&b[0]!==b[1]&&
+      b.slice(0,2).every(i=>Number.isInteger(i)&&i>=0&&i<data.atoms.length)&&[1,2,3,4].includes(b[2])));
+  if(data.small)requireScene(data.atoms.length<=999&&Array.isArray(data.bonds));
+  if('remark350' in data)requireScene(Array.isArray(data.remark350)&&data.remark350.every(stringValue));
+  if('assemblyData' in data)for(const k of ['definitions','generators','operators']){
+    const rows=data.assemblyData?.[k];
+    requireScene(Array.isArray(rows)&&rows.every(r=>record(r)&&Object.values(r).every(stringValue)));
+  }
+  return data;
+}
+
+// Resolve a bundled source by stable ID, never by its position in a menu.
+// A file carries coordinates even for editions with no gallery.
+function resolveSource(source,raw){
+  const {type,id}=source;
+  if(type==='gallery'){
+    const n=collection.findIndex(p=>p.id===id);
+    if(raw===undefined||n>=0&&JSON.stringify(raw)===JSON.stringify(collection[n])){
+      requireScene(n>=0,invalidLink);
+      return {value:String(n),print:collection[n]};
+    }
+    requireScene(raw.id===id&&/^[1-9][A-Z0-9]{3}$/.test(id)&&stringValue(raw.name));
+    checkView(raw.view);
+    let count=0;
+    requireScene(Array.isArray(raw.rows)&&raw.rows.length&&raw.rows.every(r=>{
+      if(!Array.isArray(r)||r.length<5||r.length%4!==1||![0,1,2].includes(r[0]))return false;
+      for(let i=1;i<r.length;i+=4){
+        if(!stringValue(r[i])||!r.slice(i+1,i+4).every(v=>Number.isFinite(v)&&Math.abs(v)<1e10))return false;
+        count++;
+      }
+      return count<=LIMIT;
+    }));
+    return {value:'file',print:fieldsOf(raw,['name','id','rows','view'])};
+  }
+  if(type==='molecule'||type==='demo'){
+    const demo=type==='demo',n=molecules.findIndex(m=>m.name===id);
+    const builtin=demo?(id==='1EMA'&&$('pdbDialog')&&initialScene):n>=0&&moleculeScene(molecules[n]);
+    if(builtin&&(raw===undefined||JSON.stringify(raw)===JSON.stringify(fieldsOf(builtin,sceneFields)))){
+      return {value:demo?'initial':'mol'+n,data:{...builtin,selection:null}};
+    }
+  }else requireScene(type==='local'||type==='pdb');
+  requireScene(raw!==undefined,invalidLink);
+  const data=readStructure(raw);
+  if(type==='pdb'){
+    requireScene(stringValue(id)&&id&&pdbIdentifier(id)===id&&pdbIdentifier(data.entry||'')===id);
+    data.pdbID=id;
+    data.name='PDB · '+id;
+  }
+  return {value:'file',data};
+}
+
+function restoreScene(doc){
+  const {value,data,print}=resolveSource(doc.source,doc.structure);
+  const {assembly,chains,layout,track,settings}=doc;
+  requireScene(stringValue(assembly)&&(chains===null||Array.isArray(chains)&&chains.length&&chains.every(stringValue)));
+  if(data)prepareMolecule(data);
+  if(assembly||chains){
+    requireScene(data&&!data.small,missingParts);
+    const plan=chainPlan(data,assembly);
+    requireScene(!chains||chains.every(c=>plan.chains.has(c)),missingParts);
+    data.selection=selectChains(plan,new Set(chains||plan.chains.keys()));
+  }
+  const modes=['element','mono','domains'];
+  if(!data?.small)modes.push('segments',print?'reference':'chains');
+  if(data?.atoms.some(a=>a[11]))modes.push('pymol');
+  requireScene(record(settings)&&modes.includes(settings.mode)&&[0,1,2,3].includes(settings.press));
+  const options=readStyle(settings,modes);
+  // A preset may silently fall back to defaults. A scene must reproduce
+  // every explicit control or fail before changing the current view.
+  for(const key of Object.keys(defaults())){
+    if(key!=='palettes'&&Object.hasOwn(settings,key))requireScene(settings[key]===options[key]);
+  }
+  requireScene(Array.isArray(settings.palettes)&&settings.palettes.length<=4);
+  settings.palettes.forEach((p,i)=>{
+    requireScene(record(p));
+    const palette=options.palettes[i];
+    for(const k of ['showDisc','showGrain'])if(k in p)requireScene(p[k]===palette[k]);
+    for(const k of keys)if(k in p)requireScene(isHex(p[k]));
+    for(const k of ['paint','overrides','remap']){
+      if(k in p)requireScene(record(p[k])&&Object.values(p[k]).every(isHex));
+    }
+  });
+  if('profiles' in settings)requireScene(options.profiles?.length===4&&settings.profiles.length===4);
+  requireScene(['turn','steady','shift'].includes(track)&&
+    (layout==='single'||['duet','light'].includes(layout)&&[1,2].includes(options.press)));
+  const camera=doc.camera===null?null:readCamera(doc.camera);
+  // Complete validation, including the filtered atom count, before replacing
+  // any menu, scene or renderer state.
+  if(data)filterAtoms(data,options.press===3&&!data.small?{hetero:true}:options);
+  if(value==='initial')initialScene=data;
+  if(value==='file'){
+    imported=print?{name:print.id+' · '+print.name,print}:data;
+    sources();
+  }
+  pickSource(value,{options,camera,layout,track});
+  $('alert').hidden=true;
+}
+
+async function openSceneFile(file){
+  checkSize(file.size);
+  let doc;
+  try{doc=JSON.parse(await file.text());}catch{throw Error(invalidScene);}
+  if(doc?.glint===1)throw Error('This is a preset. Use Load preset.');
+  requireScene(doc?.glintScene===sceneVersion&&record(doc.source)&&record(doc.structure)&&
+    record(doc.camera)&&Array.isArray(doc.settings?.palettes)&&doc.settings.palettes.length===4);
+  restoreScene(doc);
+}
+
+function mountScenes(){
+  const dialog=$('sceneDialog'),file=$('sceneFile'),field=$('sceneURL'),issue=$('sceneError');
+  function fail(error){
+    issue.textContent=errorText(error.message);
+    issue.hidden=false;
+  }
+  $('sceneMenu').onclick=()=>{
+    if(!scene)return warn(Error('Open a structure first.'));
+    const current=pose;
+    pause();
+    pose=current; // Pan normally returns to its starting point on pause.
+    issue.hidden=true;
+    $('copyStatus').textContent='';
+    $('sceneName').textContent=$('name').textContent;
+    const doc=captureScene();
+    const publicSource=$('pdbDialog')&&doc.source.type!=='local'&&(!reference||collection.includes(reference));
+    field.value=publicSource?sceneLink(doc):'';
+    $('linkTools').hidden=!field.value;
+    $('linkInfo').textContent=!publicSource?
+      tr('For a local structure, share the JSON file. Its coordinates stay on this device.',
+         'Для локальной структуры передайте файл JSON. Студия никуда не отправляет координаты.'):
+      !field.value?tr('This link is too long. Save the scene as JSON.','Ссылка слишком длинная. Сохраните сцену в JSON.'):
+      doc.source.type==='pdb'?
+      tr('Opening this link downloads the current entry from RCSB PDB.','По ссылке студия загрузит актуальную запись из RCSB PDB.'):
+      tr('The link opens this view in the web studio.','Ссылка откроет этот ракурс в онлайн-студии.');
+    dialog.showModal();
+  };
+  $('closeScene').onclick=()=>dialog.close();
+  field.onclick=()=>field.select();
+  $('copyScene').onclick=async()=>{
+    try{
+      await navigator.clipboard.writeText(field.value);
+      $('copyStatus').textContent=tr('Link copied.','Ссылка скопирована.');
+    }catch{
+      field.focus();field.select();
+      $('copyStatus').textContent=tr('Copy the selected link.','Скопируйте выделенную ссылку.');
+    }
+  };
+  $('saveScene').onclick=()=>{
+    try{download(sceneFile(),'glint-scene.json');dialog.close();}
+    catch(error){fail(error);}
+  };
+  $('loadScene').onclick=()=>file.click();
+  file.onchange=async()=>{
+    const f=file.files[0];file.value='';
+    if(!f)return;
+    try{await openSceneFile(f);dialog.close();}
+    catch(error){fail(error);}
+  };
+}
+
 const controls={
   'Rendering':[
     ['radius','Atom radius',.6,1.5,.01,1],
@@ -4236,10 +4566,10 @@ function validateScene(input){
   if(!input.atoms.length||input.atoms.length>LIMIT)throw Error('Invalid atom count.');
   if(!input.atoms.every(a=>a.slice(0,3).every(x=>Number.isFinite(x)&&Math.abs(x)<1e7)))throw Error('Invalid coordinates.');
 }
-function setScene(input){
+function setScene(input,restoring=false){
   validateScene(input);
   pause();
-  try{filterAtoms(input,opt);}catch(e){for(const k of flags)opt[k]=true;}
+  if(!restoring)try{filterAtoms(input,opt);}catch(e){for(const k of flags)opt[k]=true;}
   scene=input;
   const colours=new Set();
   for(const row of scene.atoms)if(row[11])colours.add(hex(row[11].map(v=>v/255)));
@@ -4375,6 +4705,7 @@ function init(){
   mount();mountLanguage();translateSwatches();updatePlayLabel();sync();
   renderer=new Renderer($('canvas'));controlsForCanvas();
   mountSources();
+  mountScenes();
   exportUI();
   mountComparison();
 }
@@ -4457,16 +4788,7 @@ function exportUI(){
   };
 }
 
-// Public studio builds only. No requests on start, typing or example selection.
-function pdbIdentifier(value){
-  const id=value.trim();
-  if(/^[1-9][a-z0-9]{3}$/i.test(id))return id.toUpperCase();
-  if(/^pdb_[a-z0-9]{8}$/i.test(id)){
-    return /^pdb_0000[1-9]/i.test(id)?id.slice(-4).toUpperCase():id.toLowerCase();
-  }
-  return '';
-}
-
+// Public builds only. An explicit PDB link and the form use the same request path.
 async function loadPDBEntry(value,signal){
   const id=pdbIdentifier(value);
   if(!id)throw Error('Enter a PDB ID such as 4HHB or pdb_00004hhb.');
@@ -4528,8 +4850,7 @@ function mountLookup(){
       input.focus();input.select();
     };
   }
-  $('pdbForm').onsubmit=async e=>{
-    e.preventDefault();
+  async function load(apply){
     if(request)return;
     const controller=request=new AbortController();
     const timer=setTimeout(()=>controller.abort(),30000);
@@ -4538,7 +4859,7 @@ function mountLookup(){
       showMessage(tr('Loading structure…','Загружаем структуру…'));
       const data=await loadPDBEntry(input.value,controller.signal);
       if(request!==controller||!dialog.open)return;
-      showImport(data);
+      apply(data);
       showMessage('');
       dialog.close();
       if(!$('pdbPartsInfo').hidden&&!data.small)$('pickParts').click();
@@ -4555,8 +4876,102 @@ function mountLookup(){
         if(dialog.open){input.focus();input.select();}
       }
     }
+  }
+  let linked=null;
+  dialog.addEventListener('close',()=>{linked=null;});
+  $('pdbForm').onsubmit=e=>{
+    e.preventDefault();
+    load(linked?.id===pdbIdentifier(input.value)?linked.apply:showImport);
+  };
+  return (id,apply)=>{
+    openLookup();
+    input.value=id;
+    linked={id,apply};
+    load(apply);
   };
 }
-if(renderer)mountLookup();
+const openLinkedPDB=renderer&&mountLookup();
+
+// Public editions only. The query also works on its own for hand-written
+// links. Camera and non-default style controls live in a versioned fragment.
+const renderNames=['glint','riso','raster','ribbon'];
+const linkLimit=8192;
+
+function changes(values,base){
+  return Object.fromEntries(Object.entries(values).filter(([k,v])=>JSON.stringify(v)!==JSON.stringify(base[k])));
+}
+
+function sceneLink(doc){
+  const {source,settings,assembly,chains,camera,layout,track}=doc;
+  if(source.type==='local')return '';
+  const url=new URL(/https?:/.test(location.protocol)&&location.pathname.endsWith('/studio/')?
+    location.origin+location.pathname:'https://spicmaff.github.io/glint-inertia/studio/');
+  const q=url.searchParams;
+  q.set(source.type,source.id);
+  if(assembly)q.set('assembly',assembly);
+  if(chains)for(const chain of chains)q.append('chain',chain);
+  q.set('render',renderNames[settings.press]);
+  q.set('color',settings.mode);
+  q.set('lang',language);
+  // Palette banks follow source changes. Never send an earlier PyMOL object's
+  // name or colour map along with a public gallery or PDB link.
+  const allowed=new Set(model.chains);
+  const base=defaults(),style=changes(settings,base);
+  delete style.press;delete style.mode;
+  if(style.palettes){
+    style.palettes=style.palettes.map((p,i)=>{
+      const overrides=Object.fromEntries(Object.entries(p.overrides).filter(([name])=>allowed.has(name)));
+      return changes({...p,overrides,remap:{}},base.palettes[i]);
+    });
+  }
+  if(!Object.keys(style).length&&track==='turn'&&layout==='single'&&!camera.fit&&
+     !camera.x&&!camera.y&&!camera.pitch&&!camera.yaw&&camera.zoom===1&&
+     camera.view.every((v,i)=>v===scene.view[i]))return url.href.length<=linkLimit?url.href:'';
+  const bytes=new TextEncoder().encode(JSON.stringify({style,camera,layout,track}));
+  if(bytes.length>linkLimit)return '';
+  url.hash='v1='+btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  return url.href.length<=linkLimit?url.href:'';
+}
+
+function readSceneLink(url){
+  const q=url.searchParams;
+  const types=['pdb','gallery','molecule','demo'].filter(k=>q.has(k));
+  if(!types.length)return null;
+  const type=types[0],value=q.get(type);
+  const id=type==='pdb'?pdbIdentifier(value):value;
+  requireScene(types.length===1&&q.getAll(type).length===1&&id&&url.href.length<=linkLimit,invalidLink);
+  const press=renderNames.indexOf((q.get('render')||'glint').toLowerCase());
+  const mode=q.get('color')||({gallery:'reference',molecule:'element'})[type]||'segments';
+  requireScene(press>=0&&['reference','chains','element','segments','domains','mono'].includes(mode),invalidLink);
+  let extra={};
+  if(url.hash){
+    const encoded=url.hash.slice(4);
+    requireScene(url.hash.startsWith('#v1=')&&/^[\w-]+$/.test(encoded),invalidLink);
+    const text=atob(encoded.replace(/-/g,'+').replace(/_/g,'/'));
+    extra=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(text,c=>c.charCodeAt(0))));
+    requireScene(record(extra)&&record(extra.style)&&record(extra.camera),invalidLink);
+    readCamera(extra.camera);
+  }
+  const chains=q.getAll('chain');
+  if(q.has('chains'))chains.push(...q.get('chains').split(','));
+  requireScene(chains.every(Boolean),invalidLink);
+  return {source:{type,id},assembly:q.get('assembly')||'',chains:chains.length?chains:null,
+    settings:{palettes:[],...extra.style,press,mode},camera:extra.camera??null,
+    track:extra.track??'turn',layout:extra.layout??'single'};
+}
+
+function openSceneLink(url){
+  try{
+    const doc=readSceneLink(url);
+    if(!doc)return false;
+    if(doc.source.type==='pdb'){
+      openLinkedPDB(doc.source.id,structure=>{
+        if(!url.searchParams.has('color')&&smallSelection(structure.atoms))doc.settings.mode='element';
+        restoreScene({...doc,structure});
+      });
+    }else restoreScene(doc);
+  }catch{warn(Error(invalidLink));}
+  return true;
+}
 
 </script></body></html>

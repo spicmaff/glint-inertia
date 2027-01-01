@@ -25,6 +25,9 @@
     document.querySelector('header .language [lang=' + lang + ']').click()
   }
 
+  // A second link to the same entry may differ only by its camera fragment.
+  window.addEventListener('hashchange', () => openSceneLink(new URL(location.href)))
+  if (openSceneLink(new URL(location.href))) return
   const key = params.get('scene')
   if (!key) return
   const examples = {

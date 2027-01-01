@@ -1,0 +1,23 @@
+#sceneDialog{width:min(440px,94vw);padding:22px}
+#sceneName{display:block;color:var(--teal);margin-top:5px;overflow-wrap:anywhere}
+#sceneDialog section{border-top:1px solid var(--border);margin-top:18px;padding-top:16px}
+#sceneDialog h3{margin:0;font-size:15px;letter-spacing:-.25px}
+#sceneDialog p{margin:5px 0 0;color:#575a52;font-size:13px;line-height:1.55}
+#sceneDialog #sceneError{color:#a63617;margin-top:12px}
+#linkTools,.sceneActions{display:flex;gap:8px;margin-top:12px}
+#sceneURL,.sceneActions button{flex:1;min-width:0}
+#sceneURL{background:var(--paper);border:1px solid var(--border);border-radius:8px;padding:0 10px;color:var(--ink);font:13px ui-monospace,monospace}
+#copyStatus{color:var(--teal);display:block;margin-top:8px;font-size:13px}
+#copyStatus:empty{display:none}
+@media(min-width:731px) and (max-width:1230px){#sources #sourceLabel{display:none}}
+@media(min-width:731px) and (max-width:1000px),(max-width:610px){
+ #sceneMenu span,#open span,#export span{display:none}
+ header #sceneMenu,header #open,header #export{width:36px;padding:0}
+ header button svg{display:block}
+}
+@media(max-width:400px){
+ #sceneDialog{padding:16px}
+ #copyScene,.sceneActions button{padding:0 8px}
+ header #sceneMenu,header #open,header #export{width:32px}
+}
+@media(max-width:359px){header #logo{display:none}}

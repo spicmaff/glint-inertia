@@ -290,10 +290,10 @@ function validateScene(input){
   if(!input.atoms.length||input.atoms.length>LIMIT)throw Error('Invalid atom count.');
   if(!input.atoms.every(a=>a.slice(0,3).every(x=>Number.isFinite(x)&&Math.abs(x)<1e7)))throw Error('Invalid coordinates.');
 }
-function setScene(input){
+function setScene(input,restoring=false){
   validateScene(input);
   pause();
-  try{filterAtoms(input,opt);}catch(e){for(const k of flags)opt[k]=true;}
+  if(!restoring)try{filterAtoms(input,opt);}catch(e){for(const k of flags)opt[k]=true;}
   scene=input;
   const colours=new Set();
   for(const row of scene.atoms)if(row[11])colours.add(hex(row[11].map(v=>v/255)));
@@ -429,6 +429,7 @@ function init(){
   mount();mountLanguage();translateSwatches();updatePlayLabel();sync();
   renderer=new Renderer($('canvas'));controlsForCanvas();
   mountSources();
+  mountScenes();
   exportUI();
   mountComparison();
 }

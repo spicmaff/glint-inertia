@@ -19,7 +19,17 @@ The first structure is green fluorescent protein (GFP). Press <kbd>Space</kbd> t
 
 **Open file** reads PDB, mmCIF (`.cif`, `.mmcif`), MOL and SDF locally. Browsers with gzip decompression also open `.cif.gz` and `.mmcif.gz`. The original scene stays in the list alongside the most recent import.
 
-The web studio and the downloadable HTML contact RCSB only when you submit an ID. Your files stay on your device. HTML snapshots created by PyMOL keep network access disabled and support local imports.
+Studio contacts RCSB when you submit a PDB ID or open a link containing `pdb`. Local files stay on your device. HTML snapshots created by PyMOL keep network access disabled.
+
+### Share or reopen a scene
+
+**Scene → Copy link** works for gallery models and structures loaded by PDB ID. The link restores the camera, zoom, assembly, selected chains, renderer and colours. PDB links request the latest entry from RCSB. No coordinates travel in the URL.
+
+You can also write a short link by hand. For example, `studio/?pdb=1OUT&assembly=1&render=glint&color=chains` shows trout haemoglobin assembly 1 coloured by chain. Append `&chain=A&chain=A-2` to show just those two copies of chain A.
+
+**Scene → Save JSON** writes the styling, camera, motion type, loop duration and **all source coordinates, including hidden chains**, to `glint-scene.json`. Use this file for local structures and PyMOL selections. Before sharing private data, remove sensitive atoms from the original file or PyMOL selection.
+
+Choose **Scene → Open JSON** or **Open file** to restore the saved view, paused. The file works offline without the original structure. To reuse only the styling on a different model, use **Save preset** and **Load preset**.
 
 ### Assembly and chains
 
@@ -219,6 +229,7 @@ node tests/ribbon.cjs
 node tests/molecules.cjs
 node tests/mmcif.cjs
 node tests/assemblies.cjs
+node tests/scenes.cjs
 ```
 
 The build writes to `dist/`. Run `python3 build.py --publish-files` to update all five files in `downloads/`.
