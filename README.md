@@ -33,13 +33,13 @@ https://github.com/user-attachments/assets/6e6e16ef-a401-4500-ac7c-bd51f69643b5
   <a href="https://spicmaff.github.io/glint-inertia/studio/?scene=compare&amp;lang=en"><picture>
     <source media="(max-width: 700px)" srcset="docs/prints/molecules-mobile.jpg">
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/prints/molecules.jpg">
-    <img width="100%" src="docs/prints/molecules.webp" alt="Glint · caffeine, Riso · space-filling DMSO, Raster · aspirin, Ribbon · adamantane. Compare eight views of caffeine.">
+    <img width="100%" src="docs/prints/molecules.webp" alt="Glint · caffeine, Riso · space-filling DMSO, Raster · aspirin, Ribbon · adamantane. Compare ten views of caffeine.">
   </picture></a>
 </p>
 
-**Glint** draws a fine outline around each atom. **Riso** layers two inks, while **Raster** uses halftone dots for shadows. **Ribbon** traces the fold of a protein chain and uses voxels to draw small molecules.
+**Glint** draws a fine outline around each atom. **Riso** layers two inks, while **Raster** uses halftone dots for shadows. **Ribbon** traces the fold of a protein chain and uses voxels to draw small molecules. [**Tempera**](https://spicmaff.github.io/glint-inertia/studio/?gallery=1CRN&render=tempera&lang=en) follows the ridges of a smooth surface with fine strokes and two layers of colour.
 
-[**Compare all four renderers on caffeine**](https://spicmaff.github.io/glint-inertia/studio/?scene=compare&lang=en). The ball-and-stick and space-filling models rotate in sync. With **Balance**, carbon is deep teal in Glint and indigo in Riso. Switch to **CPK** to give each element the same base colour in all eight views.
+[**Compare all five renderers on caffeine**](https://spicmaff.github.io/glint-inertia/studio/?scene=compare&lang=en). The ball-and-stick and space-filling models rotate in sync. With **Balance**, carbon is deep teal in Glint and indigo in Riso. Switch to **CPK** to give each element the same base colour in all ten views.
 
 [**Hemoglobin in three crystals**](https://spicmaff.github.io/glint-inertia/hemoglobin/?lang=en). Compare the structures of trout, human and goose hemoglobin. Switch from the asymmetric unit to the biological assembly to see how each set of chains forms a tetramer.
 

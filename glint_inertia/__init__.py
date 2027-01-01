@@ -56,6 +56,7 @@ def assemble(html, scene):
                      'assemblies.js', 'selection.js', 'selection.html', 'selection.css',
                      'scenes.js', 'scenes.html', 'scenes.css',
                      'colours.js', 'gallery.js', 'presets.json', 'ribbon-presets.json', 'presets.js',
+                     'tempera-mesh.js', 'tempera-renderer.js', 'tempera.vert', 'tempera.frag', 'tempera-post.frag',
                      'ribbon.json', 'ribbon.js', 'ribbon-renderer.js', 'renderer.js', 'sphere.vert', 'sphere.frag', 'print.frag', 'gif.js', 'studio.js'):
         if '<!--' + resource + '-->' not in html:
             continue

@@ -152,14 +152,14 @@ function restoreScene(doc){
   const modes=['element','mono','domains'];
   if(!data?.small)modes.push('segments',print?'reference':'chains');
   if(data?.atoms.some(a=>a[11]))modes.push('pymol');
-  requireScene(record(settings)&&modes.includes(settings.mode)&&[0,1,2,3].includes(settings.press));
+  requireScene(record(settings)&&modes.includes(settings.mode)&&[0,1,2,3,4].includes(settings.press));
   const options=readStyle(settings,modes);
   // A preset may silently fall back to defaults. A scene must reproduce
   // every explicit control or fail before changing the current view.
   for(const key of Object.keys(defaults())){
     if(key!=='palettes'&&Object.hasOwn(settings,key))requireScene(settings[key]===options[key]);
   }
-  requireScene(Array.isArray(settings.palettes)&&settings.palettes.length<=4);
+  requireScene(Array.isArray(settings.palettes)&&settings.palettes.length<=5);
   settings.palettes.forEach((p,i)=>{
     requireScene(record(p));
     const palette=options.palettes[i];
@@ -169,7 +169,7 @@ function restoreScene(doc){
       if(k in p)requireScene(record(p[k])&&Object.values(p[k]).every(isHex));
     }
   });
-  if('profiles' in settings)requireScene(options.profiles?.length===4&&settings.profiles.length===4);
+  if('profiles' in settings)requireScene(options.profiles?.length===5&&[4,5].includes(settings.profiles.length));
   requireScene(['turn','steady','shift'].includes(track)&&
     (layout==='single'||['duet','light'].includes(layout)&&[1,2].includes(options.press)));
   const camera=doc.camera===null?null:readCamera(doc.camera);
@@ -191,7 +191,7 @@ async function openSceneFile(file){
   try{doc=JSON.parse(await file.text());}catch{throw Error(invalidScene);}
   if(doc?.glint===1)throw Error('This is a preset. Use Load preset.');
   requireScene(doc?.glintScene===sceneVersion&&record(doc.source)&&record(doc.structure)&&
-    record(doc.camera)&&Array.isArray(doc.settings?.palettes)&&doc.settings.palettes.length===4);
+    record(doc.camera)&&Array.isArray(doc.settings?.palettes)&&[4,5].includes(doc.settings.palettes.length));
   restoreScene(doc);
 }
 

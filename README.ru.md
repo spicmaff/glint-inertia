@@ -33,13 +33,13 @@ https://github.com/user-attachments/assets/6e6e16ef-a401-4500-ac7c-bd51f69643b5
   <a href="https://spicmaff.github.io/glint-inertia/studio/?scene=compare&amp;lang=ru"><picture>
     <source media="(max-width: 700px)" srcset="docs/prints/ru/molecules-mobile.jpg">
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/prints/ru/molecules.jpg">
-    <img width="100%" src="docs/prints/ru/molecules.webp" alt="Glint · кофеин, Riso · пространственная модель ДМСО, Raster · аспирин, Ribbon · адамантан. Сравнить восемь вариантов кофеина.">
+    <img width="100%" src="docs/prints/ru/molecules.webp" alt="Glint · кофеин, Riso · пространственная модель ДМСО, Raster · аспирин, Ribbon · адамантан. Сравнить десять вариантов кофеина.">
   </picture></a>
 </p>
 
-**Glint** обводит каждый атом тонким контуром. В **Riso** оттенки получаются при наложении двух красок, а в **Raster** тени складываются из точек. В **Ribbon** лента повторяет изгибы белковой цепи. Малые молекулы этот рендер строит из вокселей.
+**Glint** обводит каждый атом тонким контуром. В **Riso** оттенки получаются при наложении двух красок, а в **Raster** тени складываются из точек. В **Ribbon** лента повторяет изгибы белковой цепи. Малые молекулы этот рендер строит из вокселей. В [**Темпере**](https://spicmaff.github.io/glint-inertia/studio/?gallery=1CRN&render=tempera&lang=ru) две краски ложатся на сглаженную поверхность, а тонкие штрихи повторяют её рельеф.
 
-[**Кофеин в восьми вариантах**](https://spicmaff.github.io/glint-inertia/studio/?scene=compare&lang=ru) — интерактивное сравнение четырёх рендеров. Шаростержневые и пространственные модели вращаются синхронно. В режиме **Баланс** углерод в Glint тёмно-бирюзовый, в Riso — цвета индиго. В режиме **CPK** базовый цвет каждого элемента одинаков во всех восьми окнах.
+[**Кофеин в десяти вариантах**](https://spicmaff.github.io/glint-inertia/studio/?scene=compare&lang=ru) — интерактивное сравнение пяти рендеров. Шаростержневые и пространственные модели вращаются синхронно. В режиме **Баланс** углерод в Glint тёмно-бирюзовый, в Riso — цвета индиго. В режиме **CPK** базовый цвет каждого элемента одинаков во всех десяти окнах.
 
 [**Гемоглобин в трёх кристаллах**](https://spicmaff.github.io/glint-inertia/hemoglobin/?lang=ru). Сравните гемоглобин форели, человека и горного гуся. Переключитесь с асимметричной единицы на биологическую сборку, чтобы увидеть, как из цепей складывается тетрамер.
 

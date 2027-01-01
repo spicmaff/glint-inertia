@@ -1,4 +1,4 @@
-// One renderer per geometry, shared by four finishes. Allocate the extra
+// One renderer per geometry, shared by five finishes. Allocate the extra
 // WebGL contexts only when a comparison is first opened.
 function mountComparison(){
   const panel=$('compare'), select=$('substance'), angle=$('orbitAngle'), playButton=$('goOrbit');
@@ -6,7 +6,7 @@ function mountComparison(){
   const cfg={...defaults(),mode:'element',atomColours:'balance'};
   const tide=ribbonStyles.find(style=>style.id==='05');
   applyRibbonStyle(cfg,tide);
-  const titles=['Glint','Riso','Raster','Ribbon'],inks=['#222824','#203aa3','#211e13','#fff7e2'];
+  const titles=['Glint','Riso','Raster','Ribbon','Tempera'],inks=['#222824','#203aa3','#211e13','#fff7e2','#263637'];
   const camera={view:identity,x:0,y:-.04,yaw:0,pitch:0,zoom:.941,lag:new Inertia().sample(0)};
   const rows=[];
   let theta=0,spin=false,mark=null,request=0,dragX=null,hydrogenChanged=false;

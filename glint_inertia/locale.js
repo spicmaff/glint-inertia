@@ -98,6 +98,10 @@ const ruControls={
   gain:'Отклик',grid:'Задержка сетки',strain:'Сжатие',dye:'Задержка краски',fine:'Задержка линий',period:'Цикл, с'
 };
 const ruColours={
+  'Vermilion · Teal':'Киноварь · Бирюза','Rose · Indigo':'Роза · Индиго',
+  'Saffron · Cobalt':'Шафран · Кобальт','Quince · Pine':'Айва · Хвоя',
+  'Jade · Plum':'Нефрит · Слива','Chalk · Graphite':'Мел · Графит',
+  Seam:'Стык',Accent:'Акцент',
   Indigo:'Индиго',Jade:'Нефрит',Oxide:'Оксид','Night print':'Ночной оттиск',Graphite:'Графит',Custom:'Своя палитра',
   Outline:'Контур',Foil:'Фольга',Paper:'Бумага',Background:'Фон',Circle:'Круг',Highlights:'Свет',
   Shadows:'Тени',Warmth:'Тепло',Glint:'Блик','Glint core':'Центр блика','Ink A':'Краска A','Ink B':'Краска B',

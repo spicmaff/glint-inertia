@@ -28,7 +28,7 @@ function setFinish(o,press){
 }
 function applyPreset(o,entry,modes){
   const s=entry.settings;
-  if(!o.profiles)o.profiles=[0,1,2,3].map(()=>printSettings(o));
+  if(!o.profiles)o.profiles=[0,1,2,3,4].map(()=>printSettings(o));
   setFinish(o,s.press);
   Object.assign(o,printSettings(readStyle(s,modes,false)));
   resolveMode(o,s,modes);

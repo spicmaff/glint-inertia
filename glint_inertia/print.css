@@ -245,3 +245,19 @@ aside.ribbon .row:has(#stylePreset),aside.ribbon .row:has(#mode),
 aside.ribbon .row:has(#preset),aside.ribbon .tints,aside.ribbon #structure,
 aside.ribbon #params details:not(:last-child),aside.ribbon #params .slider:not(:last-child){display:none}
 aside.ribbon #palette label{font-size:10px}
+
+#fxTempera{grid-column:1/-1;--chip1:#087571;--chip2:#dd3220}
+#fxTempera[aria-pressed=true]{background:#302c26;color:#fff4da}
+#temperaOptions{display:grid;gap:12px}
+#temperaOptions .row{justify-content:space-between}
+#temperaOptions select{min-width:0;max-width:76%}
+#temperaNote{font-size:12px;color:#53564f}
+#swapPigments{justify-self:end}
+#partition{appearance:none;border-radius:4px;height:6px;background:linear-gradient(to right,var(--chip1),var(--chip2))}
+#partition::-webkit-slider-thumb{appearance:none;background:#fff9e8;border:2px solid #272620;border-radius:50%;width:14px;height:14px}
+#partition::-moz-range-thumb{background:#fff9e8;border:2px solid #272620;border-radius:50%;width:10px;height:10px}
+aside.tempera .row:has(#stylePreset),aside.tempera .row:has(#preset),aside.tempera .row:has(#mode),
+aside.tempera .tints,aside.tempera #params details:not(:last-child),
+aside.tempera #params .slider:has(#grid,#strain){display:none}
+aside.tempera.byElement #palette{grid-template-columns:repeat(6,1fr)}
+aside.tempera.byElement #palette label:nth-child(-n+3){display:grid}
