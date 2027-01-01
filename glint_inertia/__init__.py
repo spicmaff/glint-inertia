@@ -27,6 +27,7 @@ def studio(scene=None, gallery=True, *, molecules_only=False, pdb_lookup=False):
         html = html.replace("connect-src 'none'", 'connect-src https://files.rcsb.org/download/')
     else:
         html = html.replace('<!--lookup.js-->', '').replace('<!--lookup.html-->', '')
+        html = html.replace('<!--links.js-->', '')
     # Keep examples separate from private scene data. The studio expands one display model at a time.
     library = gallery_file().read_text('utf-8') if gallery and not molecules_only else '[]'
     html = assemble(html, scene)
@@ -38,8 +39,9 @@ def studio(scene=None, gallery=True, *, molecules_only=False, pdb_lookup=False):
 def assemble(html, scene):
     """Share the offline renderer between the plugin, demo and comparison viewer."""
     for resource in ('print.css', 'compare.css', 'compare.html', 'compare.js', 'locale.js', 'structure.js', 'molecules.js', 'inertia.js', 'lighting.js', 'light.json',
-                     'mmcif.js', 'import.js', 'lookup.html', 'lookup.js',
+                     'mmcif.js', 'import.js', 'lookup.html', 'lookup.js', 'links.js',
                      'assemblies.js', 'selection.js', 'selection.html', 'selection.css',
+                     'scenes.js', 'scenes.html', 'scenes.css',
                      'colours.js', 'gallery.js', 'presets.json', 'ribbon-presets.json', 'presets.js',
                      'ribbon.json', 'ribbon.js', 'ribbon-renderer.js', 'renderer.js', 'sphere.vert', 'sphere.frag', 'print.frag', 'gif.js', 'studio.js'):
         if '<!--' + resource + '-->' not in html:

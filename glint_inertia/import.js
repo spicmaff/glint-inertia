@@ -1,3 +1,12 @@
+function pdbIdentifier(value){
+  const id=value.trim();
+  if(/^[1-9][a-z0-9]{3}$/i.test(id))return id.toUpperCase();
+  if(/^pdb_[a-z0-9]{8}$/i.test(id)){
+    return /^pdb_0000[1-9]/i.test(id)?id.slice(-4).toUpperCase():id.toLowerCase();
+  }
+  return '';
+}
+
 const byteLimit=50000000;
 function checkSize(bytes){
   if(bytes>byteLimit)throw Error('File exceeds 50 MB. Select a smaller part of the structure in PyMOL.');
@@ -63,9 +72,12 @@ function mountImport(){
   $('file').onchange=async e=>{
     const f=e.target.files[0];e.target.value='';
     if(!f)return;
-    $('open').disabled=$('lookup').disabled=true;
-    try{showImport(await parseStructureFile(f));}
+    $('open').disabled=$('lookup').disabled=$('sceneMenu').disabled=true;
+    try{
+      if(/\.json$/i.test(f.name))await openSceneFile(f);
+      else showImport(await parseStructureFile(f));
+    }
     catch(error){warn(error);}
-    finally{$('open').disabled=$('lookup').disabled=false;}
+    finally{$('open').disabled=$('lookup').disabled=$('sceneMenu').disabled=false;}
   };
 }

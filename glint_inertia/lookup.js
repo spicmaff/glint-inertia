@@ -1,13 +1,4 @@
-// Public studio builds only. No requests on start, typing or example selection.
-function pdbIdentifier(value){
-  const id=value.trim();
-  if(/^[1-9][a-z0-9]{3}$/i.test(id))return id.toUpperCase();
-  if(/^pdb_[a-z0-9]{8}$/i.test(id)){
-    return /^pdb_0000[1-9]/i.test(id)?id.slice(-4).toUpperCase():id.toLowerCase();
-  }
-  return '';
-}
-
+// Public builds only. An explicit PDB link and the form use the same request path.
 async function loadPDBEntry(value,signal){
   const id=pdbIdentifier(value);
   if(!id)throw Error('Enter a PDB ID such as 4HHB or pdb_00004hhb.');
@@ -69,8 +60,7 @@ function mountLookup(){
       input.focus();input.select();
     };
   }
-  $('pdbForm').onsubmit=async e=>{
-    e.preventDefault();
+  async function load(apply){
     if(request)return;
     const controller=request=new AbortController();
     const timer=setTimeout(()=>controller.abort(),30000);
@@ -79,7 +69,7 @@ function mountLookup(){
       showMessage(tr('Loading structure…','Загружаем структуру…'));
       const data=await loadPDBEntry(input.value,controller.signal);
       if(request!==controller||!dialog.open)return;
-      showImport(data);
+      apply(data);
       showMessage('');
       dialog.close();
       if(!$('pdbPartsInfo').hidden&&!data.small)$('pickParts').click();
@@ -96,6 +86,18 @@ function mountLookup(){
         if(dialog.open){input.focus();input.select();}
       }
     }
+  }
+  let linked=null;
+  dialog.addEventListener('close',()=>{linked=null;});
+  $('pdbForm').onsubmit=e=>{
+    e.preventDefault();
+    load(linked?.id===pdbIdentifier(input.value)?linked.apply:showImport);
+  };
+  return (id,apply)=>{
+    openLookup();
+    input.value=id;
+    linked={id,apply};
+    load(apply);
   };
 }
-if(renderer)mountLookup();
+const openLinkedPDB=renderer&&mountLookup();

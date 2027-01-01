@@ -7,7 +7,8 @@
 <title>Glint Inertia · Molecular graphics editor</title>
 <style><!--print.css-->
 <!--compare.css-->
-<!--selection.css--></style>
+<!--selection.css-->
+<!--scenes.css--></style>
 </head>
 <body>
 <header>
@@ -24,8 +25,9 @@
  </nav>
  <div class="grow"></div>
  <div class="language" role="group" aria-label="Language" data-label-ru="Язык"></div>
- <button id="open" aria-label="Open file" data-label-ru="Открыть файл" title="Open PDB, mmCIF, MOL or SDF (V2000)" data-title-ru="Открыть PDB, mmCIF, MOL или SDF (V2000)"><svg viewBox="0 0 24 24"><path d="M2 19V5h7l3 3h10v11z M2 11h20"/></svg><span data-ru="Открыть файл">Open file</span></button>
- <input hidden type="file" id="file" accept=".pdb,.ent,.pdb1,.txt,.cif,.mmcif,.cif.gz,.mmcif.gz,.mol,.sdf">
+ <button id="open" aria-label="Open file" data-label-ru="Открыть файл" title="Open a structure or a scene JSON file" data-title-ru="Открыть структуру или сцену в JSON"><svg viewBox="0 0 24 24"><path d="M2 19V5h7l3 3h10v11z M2 11h20"/></svg><span data-ru="Открыть файл">Open file</span></button>
+ <input hidden type="file" id="file" accept=".pdb,.ent,.pdb1,.txt,.cif,.mmcif,.cif.gz,.mmcif.gz,.mol,.sdf,.json">
+ <button id="sceneMenu" aria-haspopup="dialog" aria-label="Scene" data-label-ru="Сцена" title="Share, save or open a scene" data-title-ru="Поделиться, сохранить или открыть сцену"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg><span data-ru="Сцена">Scene</span></button>
  <button class="primary" id="export" aria-label="Export" data-label-ru="Экспорт"><svg viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span data-ru="Экспорт">Export</span></button>
 </header>
 <main>
@@ -153,6 +155,7 @@
 </form></dialog>
 <!--lookup.html-->
 <!--selection.html-->
+<!--scenes.html-->
 <div id="alert" role="alert" hidden></div>
 <!--compare.html-->
 <script id="data" type="application/json"><!--scene--></script>
@@ -185,6 +188,8 @@ const atlasStyles=<!--presets.json-->;
 const ribbonPresets=<!--ribbon-presets.json-->;
 <!--presets.js-->
 <!--compare.js-->
+<!--scenes.js-->
 <!--studio.js-->
 <!--lookup.js-->
+<!--links.js-->
 </script></body></html>

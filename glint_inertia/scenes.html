@@ -1,0 +1,26 @@
+<dialog id="sceneDialog" aria-labelledby="sceneTitle">
+ <div class="row">
+  <h2 id="sceneTitle" data-ru="Сцена">Scene</h2>
+  <button class="link" id="closeScene" aria-label="Close" data-label-ru="Закрыть">✕</button>
+ </div>
+ <strong id="sceneName"></strong>
+ <section>
+  <h3 data-ru="Поделиться ссылкой">Share a link</h3>
+  <p id="linkInfo"></p>
+  <div id="linkTools">
+   <input id="sceneURL" readonly aria-label="Scene link" data-label-ru="Ссылка на сцену" spellcheck="false">
+   <button class="primary" id="copyScene" data-ru="Скопировать">Copy link</button>
+  </div>
+  <small role="status" id="copyStatus"></small>
+ </section>
+ <section>
+  <h3 data-ru="Файл сцены">Scene file</h3>
+  <p data-ru="В JSON хранятся ракурс, оформление и все координаты исходной структуры, включая скрытые цепи. Файл откроется без интернета.">The JSON file includes the camera, styling and all source coordinates, even hidden chains. You can reopen it offline.</p>
+  <div class="sceneActions">
+   <button id="saveScene" data-ru="Сохранить JSON">Save JSON</button>
+   <button id="loadScene" data-ru="Открыть JSON">Open JSON</button>
+   <input id="sceneFile" type="file" accept=".json,application/json" hidden>
+  </div>
+  <p id="sceneError" role="alert" hidden></p>
+ </section>
+</dialog>
