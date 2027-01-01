@@ -1570,9 +1570,10 @@ function formulaText(formula){
   return formula.replace(/\d/g,n=>'₀₁₂₃₄₅₆₇₈₉'[n]);
 }
 let moleculeMode='element';
-function pickSource(value){
-  const data=value==='file'?imported:value==='initial'?initialScene:
+function pickSource(value,saved=null){
+  const source=value==='file'?imported:value==='initial'?initialScene:
     value.startsWith('mol')?moleculeScene(molecules[+value.slice(3)]):null;
+  const data=source?.print?null:source;
   if(data)prepareMolecule(data);
   const wasSmall=!!scene?.small,small=!!data?.small;
   const resume=playing;
@@ -1580,21 +1581,29 @@ function pickSource(value){
   if(reference)galleryMode=opt.mode;
   else if(scene&&!wasSmall)grouping=opt.mode;
   if(wasSmall)moleculeMode=opt.mode;
+  if(saved){
+    opt=saved.options;
+    $('layout').value=saved.layout;
+    $('track').value=saved.track;
+  }
   if(data){
-    if(!opt.profiles){
+    if(!saved&&!opt.profiles){
       if(reference&&sceneDetail)Object.assign(opt,sceneDetail);
       opt.mode=small?moleculeMode:grouping;
     }
     reference=null;
-    setScene(data);
+    setScene(data,!!saved);
   }else{
-    const entry=collection[Number(value)];
+    const entry=source?.print||collection[Number(value)];
     if(!entry)return;
     const first=!reference;
     reference=entry;
     scene={name:entry.id+' · '+entry.name,view:entry.view};
     model=readReference(entry);
-    if(!opt.profiles){
+    if(saved){
+      sceneDetail=null;
+      previousProfile=galleryProfile(model.atoms.length);
+    }else if(!opt.profiles){
       opt.mode=galleryMode;
       fitGallery(model.atoms.length,first);
     }
@@ -1602,7 +1611,12 @@ function pickSource(value){
     reload();sync();resetView();
   }
   $('protein').value=value;
-  if(resume)start();
+  if(saved?.camera){
+    const {fit,...camera}=saved.camera;
+    Object.assign(pose,camera);
+    if(reference&&fit)Object.assign(renderer.fit,fit);
+  }
+  if(resume&&!saved)start();
 }
 function stepSource(step){
   const value=$('protein').value;
@@ -1611,7 +1625,7 @@ function stepSource(step){
     pickSource('mol'+((index+step+molecules.length)%molecules.length));return;
   }
   if(!collection.length)return;
-  const index=reference?Number($('protein').value):step>0?-1:0;
+  const index=reference&&value!=='file'?Number(value):step>0?-1:0;
   pickSource(String((index+step+collection.length)%collection.length));
 }
 function updateGrouping(hasPyMOL){
