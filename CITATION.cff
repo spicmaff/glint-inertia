@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "Please cite Glint Inertia and credit the original structures separately."
+type: software
+title: Glint Inertia
+version: "1.0.0"
+authors:
+  - given-names: Michael
+    family-names: Fofonov
+    alias: spicmaff
+    orcid: "https://orcid.org/0009-0000-3077-3344"
+    affiliation: Alferov University
+    email: spicmaff@gmail.com
+license: MIT
+repository-code: https://github.com/spicmaff/glint-inertia
+url: https://spicmaff.github.io/glint-inertia/
+abstract: >-
+  Glint Inertia renders protein structures and small molecules in WebGL 2.
+  Its browser editor and PyMOL plugin produce illustrated stills and rotating
+  views from fixed atomic coordinates.
+keywords:
+  - molecular visualization
+  - structural biology
+  - scientific illustration
+  - PyMOL
+  - WebGL

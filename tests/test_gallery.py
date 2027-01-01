@@ -83,5 +83,11 @@ class GalleryTests(unittest.TestCase):
                 self.assertIsNone(b.testzip())
                 for name in a.namelist():
                     self.assertEqual(a.read(name), b.read(name))
-                    source = 'examples/orbit/structures.json' if name == 'glint_inertia/gallery.json' else name
+                    source = {
+                        'glint_inertia/gallery.json': 'examples/orbit/structures.json',
+                        'glint_inertia/LICENSE': 'LICENSE',
+                        'glint_inertia/LICENSES/CC-BY-4.0.txt': 'LICENSES/CC-BY-4.0.txt',
+                        'glint_inertia/NOTICE.md': 'NOTICE.md',
+                        'glint_inertia/CITATION.cff': 'CITATION.cff',
+                    }.get(name, name)
                     self.assertEqual(a.read(name), (ROOT/source).read_bytes())

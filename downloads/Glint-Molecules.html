@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="generator" content="Glint Inertia 1.0.0">
+<meta name="author" content="Michael Fofonov">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://files.rcsb.org/download/; base-uri 'none'; form-action 'none'">
 <title>Glint Inertia · Molecular graphics editor</title>
@@ -87,6 +89,9 @@ summary:after{content:"＋";color:#54554f;font-weight:400}
 details[open] summary:after{content:"−";font-size:18px;line-height:14px}
 details .body{padding-top:2px;gap:12px}
 .foot{padding:17px 23px;gap:10px}.foot button{flex:1}
+#credits .body{font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+#credits a{color:var(--teal);text-underline-offset:2px}
+#credits pre{margin:0;white-space:pre-wrap;text-wrap:pretty;font:inherit;font-size:12px;color:#54554f}
 dialog{background:var(--white);color:var(--ink);border-radius:15px;border:1px solid var(--border);width:min(360px,92vw);padding:24px}
 dialog form{display:grid;gap:16px}
 dialog::backdrop{background:#271e1250}
@@ -519,6 +524,26 @@ body:has(#compare[open]){overflow:hidden}
    <label data-ru="Водород"><input id="hydrogen" type="checkbox"> Hydrogen</label>
   </div></details>
   <div class="foot"><button id="save" data-ru="Сохранить пресет">Save preset</button><button id="load" data-ru="Загрузить пресет">Load preset</button><input id="json" type="file" hidden accept=".json"></div>
+  <details id="credits">
+   <summary data-ru="О программе">About Glint Inertia</summary>
+   <div class="body">
+    <div><b>Glint Inertia 1.0.0</b><br>
+     <a href="https://orcid.org/0009-0000-3077-3344" target="_blank" rel="noopener noreferrer">Michael Fofonov</a><br><span data-ru="СПбАУ РАН им. Ж. И. Алферова">Alferov University</span></div>
+    <div><span data-ru="Код">Code</span> · MIT<br>
+     <span data-ru="Тексты, иллюстрации и демо">Original text, art and demos</span> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a><br>
+     <span data-ru="Данные архива PDB">PDB archive data</span> · CC0</div>
+    <a href="https://github.com/spicmaff/glint-inertia/blob/main/CITATION.cff" target="_blank" rel="noopener noreferrer" data-ru="Как цитировать программу">Cite the software</a>
+    <pre lang="en">MIT License
+
+Copyright (c) 2026-2027 Michael Fofonov
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</pre>
+   </div>
+  </details>
  </aside>
 </main>
 <dialog id="download" aria-labelledby="exportTitle"><form method="dialog">

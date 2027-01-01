@@ -1,12 +1,16 @@
-# Version: 0.5.0
+# Version: 1.0.0
+# Author: Michael Fofonov
+# License: MIT
 """Glint Inertia. Send one PyMOL selection to a local interactive print studio."""
 import atexit
+from html import escape
 import json
 from pathlib import Path
 import sys
 import tempfile
 import webbrowser
 
+__version__ = '1.0.0'
 ROOT = Path(__file__).resolve().parent
 LIMIT = 200000
 _sessions = []
@@ -21,6 +25,15 @@ def gallery_file():
 def studio(scene=None, gallery=True, *, molecules_only=False, pdb_lookup=False):
     """Assemble a portable file. Never interpolate molecular data as executable JS."""
     html = (ROOT / 'studio.html').read_text(encoding='utf-8')
+    html = html.replace('<!--version-->', __version__)
+    # Keep the software notice with offline exports, including PyMOL snapshots.
+    license_path = ROOT / 'LICENSE'
+    if not license_path.is_file():
+        license_path = ROOT.parent / 'LICENSE'
+    # Let the sidebar wrap paragraphs at its own width.
+    paragraphs = license_path.read_text('utf-8').strip().split('\n\n')
+    notice = '\n\n'.join(' '.join(p.splitlines()) for p in paragraphs)
+    html = html.replace('<!--mit-->', escape(notice, quote=False))
     # Only public builds opt into fetching coordinates. A private PyMOL
     # snapshot includes neither the request code nor permission to connect.
     if pdb_lookup:

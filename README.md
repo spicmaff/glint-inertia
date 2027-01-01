@@ -51,3 +51,7 @@ https://github.com/user-attachments/assets/6e6e16ef-a401-4500-ac7c-bd51f69643b5
 4. Open **Scene** to copy a link to a gallery model or RCSB entry. Choose **Save JSON** to reopen the scene offline.
 
 [Controls](docs/guide.md#inside-the-studio) · [Gallery settings](docs/guide.md#selected-prints) · [Build and test](docs/guide.md#build-and-test)
+
+---
+
+[Michael Fofonov](https://orcid.org/0009-0000-3077-3344) · Alferov University &emsp; [Version 1.0.0](docs/releases/v1.0.0.md) · [Citation](docs/guide.md#citation) · [Licenses](NOTICE.md)
