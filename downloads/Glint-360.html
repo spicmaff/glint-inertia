@@ -255,6 +255,22 @@ aside.ribbon .row:has(#preset),aside.ribbon .tints,aside.ribbon #structure,
 aside.ribbon #params details:not(:last-child),aside.ribbon #params .slider:not(:last-child){display:none}
 aside.ribbon #palette label{font-size:10px}
 
+#fxTempera{grid-column:1/-1;--chip1:#087571;--chip2:#dd3220}
+#fxTempera[aria-pressed=true]{background:#302c26;color:#fff4da}
+#temperaOptions{display:grid;gap:12px}
+#temperaOptions .row{justify-content:space-between}
+#temperaOptions select{min-width:0;max-width:76%}
+#temperaNote{font-size:12px;color:#53564f}
+#swapPigments{justify-self:end}
+#partition{appearance:none;border-radius:4px;height:6px;background:linear-gradient(to right,var(--chip1),var(--chip2))}
+#partition::-webkit-slider-thumb{appearance:none;background:#fff9e8;border:2px solid #272620;border-radius:50%;width:14px;height:14px}
+#partition::-moz-range-thumb{background:#fff9e8;border:2px solid #272620;border-radius:50%;width:10px;height:10px}
+aside.tempera .row:has(#stylePreset),aside.tempera .row:has(#preset),aside.tempera .row:has(#mode),
+aside.tempera .tints,aside.tempera #params details:not(:last-child),
+aside.tempera #params .slider:has(#grid,#strain){display:none}
+aside.tempera.byElement #palette{grid-template-columns:repeat(6,1fr)}
+aside.tempera.byElement #palette label:nth-child(-n+3){display:grid}
+
 #compare{width:100%;height:100%;max-height:none;max-width:none;inset:0;border:none;border-radius:0;padding:0;background:#f7f6f1;margin:0;color:#242722;overscroll-behavior:contain}
 body:has(#compare[open]){overflow:hidden}
 #compare .bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -270,12 +286,12 @@ body:has(#compare[open]){overflow:hidden}
 #compare .hToggle{font-weight:550;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px;padding:0 8px}
 #compare input{accent-color:#216d63}
 #compare input[type=checkbox]{height:16px;width:16px;margin:0}
-#compare .sheet{margin:0 auto;width:min(96vw,max(810px,calc((100dvh - 219px)*2)),1700px);padding-bottom:8px}
+#compare .sheet{margin:0 auto;width:min(96vw,max(810px,calc((100dvh - 219px)*2.5)),1700px);padding-bottom:8px}
 #compare .rowtitle{display:flex;align-items:center;gap:10px;justify-content:space-between;font:normal clamp(17px,1.56vw,25px)/1.2 Georgia,serif;padding:11px 0 9px}
 #compare .key{font:600 14px/1.2 Arial,sans-serif;display:flex;gap:16px}
 #compare .key span{display:flex;align-items:center;gap:6px;font-weight:600}
 #compare .key span::before{content:'';background:var(--dye);box-shadow:inset 0 0 0 1px #23272038;width:15px;height:15px;border-radius:50%}
-#compare .grid{display:grid;grid-template-columns:repeat(4,1fr);border-radius:8px;overflow:hidden}
+#compare .grid{display:grid;grid-template-columns:repeat(5,1fr);border-radius:8px;overflow:hidden}
 #compare .tile{position:relative;aspect-ratio:1;min-width:0}
 #compare .tile canvas{position:absolute;height:100%;width:100%;touch-action:pan-y}
 #compare .tile b{position:absolute;top:4.5%;left:5.7%;pointer-events:none;font:600 clamp(11px,5.1cqw,20px) Arial;letter-spacing:.1px}
@@ -292,6 +308,7 @@ body:has(#compare[open]){overflow:hidden}
 @media(max-width:730px){
  #compare .sheet{width:min(96vw,max(278px,calc((100dvh - 246px) / 2)));padding-bottom:0}
  #compare .grid{grid-template-columns:repeat(2,1fr)}
+ #compare .tile:last-child{grid-column:span 2;width:50%;justify-self:center}
  #compare .rowtitle{font-size:17px}
  #compare .key{gap:7px;font-size:12px}#compare .key span{gap:3px}#compare .key span::before{height:11px;width:11px}
  #compare .top{padding:9px 10px;gap:8px}
@@ -450,6 +467,7 @@ body:has(#compare[open]){overflow:hidden}
     <button id="fxRiso" data-number="02" aria-pressed="false">Riso</button>
     <button id="fxRaster" data-number="03" aria-pressed="false">Raster</button>
     <button id="fxRibbon" data-number="04" aria-pressed="false">Ribbon</button>
+    <button id="fxTempera" data-number="05" aria-pressed="false" data-ru="Темпера">Tempera</button>
    </div>
    <div id="moleculeOptions" hidden>
     <div class="row"><label for="atomColours" data-ru="Цвета атомов">Atom colours</label>
@@ -462,8 +480,15 @@ body:has(#compare[open]){overflow:hidden}
     <div class="row"><label for="showH" data-ru="Водород">Hydrogen</label>
      <select id="showH"><option value="auto">Auto</option><option value="show" data-ru="Показать">Show</option><option value="hide" data-ru="Скрыть">Hide</option></select>
     </div>
-    <button id="goCompare" data-ru="Сравнить 8 вариантов">Compare 8 views</button>
+    <button id="goCompare" data-ru="Сравнить 10 вариантов">Compare 10 views</button>
     <small id="estimate" hidden data-ru="В файле нет таблицы связей. Редактор определил связи по расстояниям между атомами и показал их как одинарные.">The file has no bond table. The editor inferred bonds from interatomic distances and drew them as single bonds.</small>
+   </div>
+   <div id="temperaOptions" hidden>
+    <div class="slider"><label for="graphic" data-ru="Графичность">Graphic detail <output id="graphicVal" for="graphic"></output></label><input id="graphic" type="range" min="0" max="100" step="1"></div>
+    <div class="row"><label for="pigments" data-ru="Палитра">Palette</label><select id="pigments"></select></div>
+    <div class="slider"><label for="partition" data-ru="Баланс красок">Pigment balance <output id="partitionVal" for="partition"></output></label><input id="partition" type="range" min="-100" max="100" step="1"></div>
+    <button class="link" id="swapPigments" data-ru="Поменять краски местами">Swap pigments</button>
+    <small id="temperaNote" data-ru="Цвет и штрихи на сглаженной поверхности декоративны.">The smooth surface, colours and strokes are illustrative.</small>
    </div>
    <div id="ribbonOptions" hidden>
     <div class="row"><label for="ribbonStyle" data-ru="Пресет">Preset</label>
@@ -705,6 +730,310 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   {"name":"β-D-Glucose","smiles":"OC[C@H]1O[C@@H](O)[C@H](O)[C@@H](O)[C@@H]1O","formula":"C6H12O6","atoms":[[-2.9868,-0.5705,-0.876,"O"],[-1.996,-0.255,-1.8539,"C"],[-0.6374,0.0338,-1.1962,"C"],[-0.7626,1.2287,-0.401,"O"],[0.4487,1.5912,0.236,"C"],[0.2118,2.7592,1.0103,"O"],[0.937,0.4882,1.1842,"C"],[2.1784,0.8498,1.8096,"O"],[1.1329,-0.7964,0.3897,"C"],[1.4989,-1.8779,1.2622,"O"],[-0.1496,-1.1626,-0.3607,"C"],[0.1245,-2.2886,-1.2041,"O"],[-3.8202,-0.7166,-1.3549,"H"],[-1.9222,-1.0941,-2.5526,"H"],[-2.343,0.6306,-2.3967,"H"],[0.0767,0.2375,-2.0055,"H"],[1.2126,1.8441,-0.5091,"H"],[-0.2486,3.3583,0.3973,"H"],[0.2161,0.3238,1.9946,"H"],[2.015,1.7368,2.191,"H"],[1.9696,-0.6916,-0.3126,"H"],[2.1857,-1.5059,1.8523,"H"],[-0.9119,-1.4734,0.3639,"H"],[0.5319,-2.9513,-0.6094,"H"]],"bonds":[[0,1,1],[1,2,1],[2,3,1],[3,4,1],[4,5,1],[4,6,1],[6,7,1],[6,8,1],[8,9,1],[8,10,1],[10,11,1],[10,2,1],[0,12,1],[1,13,1],[1,14,1],[2,15,1],[4,16,1],[5,17,1],[6,18,1],[7,19,1],[8,20,1],[9,21,1],[10,22,1],[11,23,1]]},
   {"name":"Adamantane","smiles":"C1C2CC3CC1CC(C2)C3","formula":"C10H16","atoms":[[-1.7266,-0.124,0.386,"C"],[-1.1261,0.8102,-0.6793,"C"],[-0.1283,1.7689,-0.0058,"C"],[0.9971,0.9687,0.6734,"C"],[0.3846,0.0336,1.731,"C"],[-0.6103,-0.9349,1.0675,"C"],[0.1283,-1.7689,0.0058,"C"],[0.7393,-0.844,-1.0616,"C"],[-0.3846,-0.0336,-1.731,"C"],[1.7266,0.124,-0.386,"C"],[-2.4527,-0.8029,-0.0778,"H"],[-2.2726,0.4635,1.1343,"H"],[-1.9249,1.3849,-1.161,"H"],[0.2958,2.4523,-0.7517,"H"],[-0.6471,2.3888,0.7357,"H"],[1.7043,1.6558,1.151,"H"],[1.1779,-0.5318,2.2352,"H"],[-0.1253,0.6238,2.5023,"H"],[-1.0431,-1.5981,1.8246,"H"],[0.9173,-2.3652,0.4805,"H"],[-0.566,-2.4759,-0.4645,"H"],[1.2638,-1.4427,-1.8146,"H"],[-1.0877,-0.711,-2.2311,"H"],[0.0352,0.619,-2.5064,"H"],[2.5428,-0.4399,0.0819,"H"],[2.1824,0.7793,-1.1384,"H"]],"bonds":[[0,1,1],[1,2,1],[2,3,1],[3,4,1],[4,5,1],[5,6,1],[6,7,1],[7,8,1],[7,9,1],[5,0,1],[8,1,1],[9,3,1],[0,10,1],[0,11,1],[1,12,1],[2,13,1],[2,14,1],[3,15,1],[4,16,1],[4,17,1],[5,18,1],[6,19,1],[6,20,1],[7,21,1],[8,22,1],[8,23,1],[9,24,1],[9,25,1]]}
 ]
+</script>
+<script id="temperaVert" type="x-shader/x-vertex">#version 300 es
+precision highp float;
+layout(location=0) in vec3 pos;
+layout(location=1) in vec3 normal;
+layout(location=2) in vec2 data;
+layout(location=3) in vec4 strip;
+out vec4 uv4;
+uniform vec4 view; // yaw and pitch sine/cosine
+layout(location=4) in float slot;
+flat out int element;
+uniform vec2 zoom,shift;
+out vec3 localPos,v,n;
+out vec2 fields;
+vec3 transform(vec3 p){
+ float a=p.x*view.x+p.z*view.y,b=-p.x*view.y+p.z*view.x;
+ return vec3(a,p.y*view.z-b*view.w,b*view.z+p.y*view.w);
+}
+void main(){
+ element=int(slot);
+ v=transform(pos);
+ localPos=pos;
+ n=transform(normal);
+ fields=data;
+ uv4=strip;
+ gl_Position=vec4(zoom*v.xy+shift,-v.z*.70,1.);
+}
+</script>
+<script id="temperaFrag" type="x-shader/x-fragment">#version 300 es
+precision highp float;
+precision highp int;
+uniform highp usampler2D indexMap;
+uniform highp sampler2D seeds;
+uniform vec4 params; // tracer lag, dye lag, facet weight, engraving
+uniform vec4 style; // cell width, spare, short side in pixels, vertical lag
+uniform vec4 view;
+in vec3 localPos,v,n;
+in vec2 fields;
+in vec4 uv4;
+uniform highp sampler3D pigment;
+out vec4 tempera;
+flat in int element;
+uniform bool byElement;
+uniform vec3 elements[15];
+uniform vec3 paper,ink,coral,teal,sand,gold;
+uniform float pigmentBias;
+
+// Translate the two original tonal scales to the chosen pigments. Keep
+// the hand-tuned highlights and shadows at the original swatch settings.
+vec3 pigmentScale(vec3 tone,vec3 anchor,vec3 dye){
+ const vec3 luma=vec3(.27,.53,.20);
+ float l=dot(tone,luma),m=dot(anchor,luma);
+ vec3 shadow=mix(ink,dye*.30,.63);
+ vec3 high=mix(vec3(1.),paper,.29);
+ vec3 tint=mix(shadow,dye,smoothstep(.04,m,l));
+ tint=mix(tint,high,smoothstep(m,.94,l));
+ return mix(tone,tint,smoothstep(.003,.19,length(dye-anchor)));
+}
+const vec3 vermilion=vec3(221.,50.,32.)/255.;
+const vec3 turquoise=vec3(8.,117.,113.)/255.;
+uniform float definition;
+float sat(float v){return clamp(v,0.,1.);}
+vec3 local(vec3 p){
+ float b=-p.y*view.w+p.z*view.z;
+ return vec3(p.x*view.x-b*view.y,p.y*view.z+p.z*view.w,p.x*view.y+b*view.x);
+}
+float fibre(vec2 p){
+ vec3 h=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
+ h+=dot(h,h.yzx+33.33);
+ return fract((h.x+h.y)*h.z);
+}
+float pattern(float value,float thickness,float grad){
+ float r=abs(fract(value+.5)-.5);
+ float w=max(.001,grad);
+ return mix(1.-smoothstep((thickness-.54)*w,(thickness+.54)*w,r),min(1.,thickness*2.*w),smoothstep(.275,.8,w));
+}
+float diff(float v){return length(vec2(dFdx(v),dFdy(v)));}
+float latitude(vec3 p){
+ return pigmentBias+.82*p.y-.46*p.x+.38*p.z+.167*sin(dot(p,vec3(3.9,6.31,5.3))+.1)+.23*sin(dot(p,vec3(3.7,-2.61,-4.46))-.25)+.078*sin(dot(p,vec3(-7.,9.,6.)));
+}
+void main(){
+ vec3 N=normalize(n),objn=local(N);
+ vec3 pp=localPos;
+ ivec3 cell=clamp(ivec3((pp+1.)*20.),ivec3(0),ivec3(39));
+ ivec2 uv=ivec2(cell.x*3,cell.y+40*cell.z);
+ vec4 best=vec4(0.),axis=vec4(0.);
+ float first=10.,second=10.;
+ for(int i=0;i<3;i++){
+  uvec4 ids=texelFetch(indexMap,uv+ivec2(i,0),0);
+  for(int j=0;j<4;j++){
+   uint id=ids[j];
+   ivec2 st=ivec2(int(id&255u)*2,int(id>>8));
+   vec4 q=texelFetch(seeds,st,0);
+   vec4 a=texelFetch(seeds,st+ivec2(1,0),0);
+   vec3 gap=pp-q.xyz;
+   float x=dot(gap,a.xyz),y=dot(gap,cross(objn,a.xyz));
+   float r=dot(gap,gap)-.77*min(x*x,y*y);
+   if(r<first){second=first;first=r;best=q;axis=a;}
+   else if(r<second)second=r;
+  }
+ }
+ float aa=clamp(length(vec2(length(dFdx(pp)),length(dFdy(pp))))/style.x,.013,1.);
+ float d=(sqrt(second)-sqrt(first))/style.x;
+ float g=axis.w,r=best.w;
+ float shell=fields.x,relief=fields.y;
+ vec3 offset=.020*local(vec3(params.y,style.w,0.))*v.z;
+ vec3 q=best.xyz+offset;
+ float z=latitude(q);
+ float z1=latitude(pp+offset);
+ float wave=.65*sin(8.*q.y+5.*q.z-2.*q.x)+.62*cos(6.*q.x+5.*q.y-3.*q.z)+.42*cos(9.*q.z+3.*q.x);
+ float seedval=(r-.5)*.8+(g-.5)*.34;
+ float scatter=.68*seedval+.33*(shell-.55);
+ float light=dot(N,normalize(vec3(-.44+.23*params.y,.63,.61)));
+ float shade=sat(.26+.53*shell+.29*light+.135*v.z);
+ float border=z+.22*mix(0.,scatter,params.z)+.05;
+ float coast=1.-smoothstep(.074,.10,abs(border-.04));
+ float resolution=style.z/900.;
+ float turn=params.x*(.78*v.x+.77*v.y+.38)+style.w*(.51*v.x-.63*v.y+.4);
+ float shore=abs(z1+.065)/max(.0001,diff(z1));
+ float grain=fibre(gl_FragCoord.xy)+.48*fibre(floor(gl_FragCoord.xy/2.5))-.74;
+ vec3 mainN=normalize(local(N)),bN=normalize(uv4.xyz);
+ vec3 light0=local(normalize(vec3(-.44,.63,.61)));
+ float bend=clamp(uv4.w,-1.7,1.7);
+ float nearL=dot(mainN,light0),broadL=dot(bN,light0);
+ float micro=nearL-broadL;
+ float edge=pow(1.-sat(N.z),1.85);
+ float val=sat(.178+.401*shell+.29*broadL+.13*v.z+.31*micro+.111*bend-.10*edge);
+ float mid=4.*val*(1.-val);
+ float lag=params.x*(.72+.35*mainN.y)+.4*style.w;
+ vec4 stain=(texture(pigment,pp*.1137)-.5)*1.95;
+ vec4 daub=(texture(pigment,pp*.405+stain.xyz*.011)-.5)*1.97;
+ vec4 dry=(texture(pigment,pp*1.35+daub.yzx*.014)-.5)*2.;
+ vec4 dust=(texture(pigment,pp*3.93+dry.zxy*.006)-.5)*2.;
+ float speckle=.31*daub.z+.55*dry.x+.46*dust.w;
+ vec3 seed=best.xyz;
+ float territory=latitude(pp)+.053;
+ float pooled=.38*wave+.39*stain.z+.19*daub.x;
+ float spread=latitude(seed)+.050+seedval*.133;
+ float layer=territory+.047*stain.w+.015*daub.z+.007*dry.y+.008*params.y;
+ float washSplit=smoothstep(-.126,.132,layer);
+ float blockSplit=smoothstep(-.057,.05,spread);
+ float reliefMix=sat(.38+.45*mid+.32*pooled);
+ float block=reliefMix*(.76+.18*stain.w+.10*dry.x);
+ float red=mix(washSplit,blockSplit,block);
+ float dryEdge=1.-smoothstep(.043-.54*aa,.089+.5*aa,d+.029*dry.z+.020*dust.w);
+ float translucent=1.-smoothstep(.005,.15,abs(layer-.012));
+ float blush=sat(val+.307*seedval*block+.066*pooled+.075*stain.x+.031*daub.y+.022*dry.z-.019*dryEdge);
+ // Three density ranges for each pigment, with cool colours in the reflected light.
+ vec3 cold=mix(vec3(.031,.105,.133),vec3(.018,.373,.38),smoothstep(.025,.56,blush));
+ cold=mix(cold,vec3(.207,.635,.582),smoothstep(.49,.785,blush));
+ cold=mix(cold,vec3(.915,.888,.73),smoothstep(.70,1.05,blush));
+ vec3 warm=mix(vec3(.246,.040,.105),vec3(.709,.101,.099),smoothstep(-.04,.47,blush));
+ warm=mix(warm,vec3(.946,.307,.136),smoothstep(.38,.687,blush));
+ warm=mix(warm,vec3(1.,.823,.568),smoothstep(.64,1.08,blush));
+ float transfer=smoothstep(.35,.76,red);
+ vec3 body=mix(pigmentScale(cold,turquoise,teal),pigmentScale(warm,vermilion,coral),transfer);
+ float broken=sat(.37+pooled+.55*seedval+.28*dry.z+.55*val);
+ vec3 softPaper=mix(sand*vec3(.72,.49,.5),paper,smoothstep(.12,.79,val+.21*stain.z+.15*seedval));
+ float lightInk=1.-smoothstep(.010,.135,abs(mix(layer,spread,.49)-.009));
+ body=mix(body,softPaper,sat(mix(translucent,lightInk,.72)*broken*1.19));
+ // Offset underprinting inside the colour, with only patches of the perimeter visible.
+ float veil=smoothstep(.08,.27, .23*stain.z+.19*wave+.21*seedval+.055*dry.x+.09*daub.x-.115*mainN.y+.03*params.y);
+ vec3 over=mix(teal,gold,smoothstep(.08,.78,blush-.28*red+.20*stain.z));
+ body=mix(body,over,veil*(.16+.292*mid));
+ float sparks=smoothstep(.86,1.14,g+.18*seedval+.19*daub.y+.14*dry.x)*mid;
+ vec3 accent=mix(coral*.49,gold,step(.36,r));
+ body=mix(body,accent,sparks*.65);
+ // Flakes of dry ink and lost edges. No registration marks, no drawn colour border.
+ float diluted=sat(.46*val+.40*wave+.53*stain.x+.27*daub.y+.11*dry.z+.06*dust.w);
+ float translucentPaper=smoothstep(.46,1.05,diluted)*smoothstep(.23,.85,val);
+ body=mix(body,paper,translucentPaper*.50);
+ vec3 shadowHue=mix(mix(ink,teal,.12),mix(ink,coral,.17),red);
+ body=mix(shadowHue,body,.66+.34*smoothstep(-.10,.29,val));
+ float pigmentBreak=smoothstep(.12,.72,.305+.30*wave+.41*stain.y+.24*daub.x+.18*dry.y+.12*dust.x+.36*val-.13*abs(bend));
+ float outline=dryEdge*pigmentBreak*mid*sat(.80+.57*lag);
+ vec3 lip=mix(shadowHue,paper,smoothstep(.03,.64,val+.28*seedval+.26*stain.x));
+ body=mix(body,lip,1.03*outline);
+ // Grain and staccato accents travel in the local tangent frame.
+ float pick=smoothstep(.39,.72,speckle+.16*seedval)*smoothstep(.08,.44,val);
+ body=mix(body,mix(paper,gold,smoothstep(.13,.74,pooled+.24)),.58*pick);
+ body*=1.-.24*smoothstep(.44,.67,-speckle);
+ float chisel=smoothstep(.49,.74,.52*dust.z+.44*dry.w+.32*daub.w)*mid;
+ body=mix(body,mix(gold,teal,red),chisel*.91);
+ // Broken engraved arcs bend across each fold. Their strength follows acceleration.
+ float ridge=relief*23.4+1.36*dot(pp,vec3(.7,.61,-.35))+1.68*bend+.18*stain.z;
+ float rf=diff(ridge);
+ float engrave=pattern(ridge, (.95+.66*lag)*resolution,rf);
+ float show=smoothstep(.01,.54, (.28+.67*micro+.4*pooled+.35*stain.w-.09*bend+.18*daub.z));
+ float viewEdge=smoothstep(.35,.92,1.-N.z+.48*abs(micro));
+ float aLine=show*engrave*sat(.82+.49*lag);
+ vec3 trace=mix(ink,paper,smoothstep(-.15,.42,micro+.24*stain.x+.13*mainN.y));
+ body=mix(body,trace,aLine*.85*params.w);
+ float twin=pattern(ridge-.115, (.44+.24*lag)*resolution,rf)*smoothstep(.1,.45,.20*stain.y+.4*mid+.3*daub.x-.16);
+ body=mix(body,gold,twin*show*.72*params.w);
+ float etch=2.76*ridge+.77*mainN.x+.024*daub.y;
+ float fineStroke=pattern(etch,.49*resolution,diff(etch));
+ float hatchArea=smoothstep(.08,.56,-micro+.46*stain.x+.3*wave+.20*daub.w+.15*viewEdge)*mid;
+ body=mix(body,mix(ink,paper,smoothstep(.56,.86,val)),fineStroke*hatchArea*.64*params.w);
+ float grazing=1.-smoothstep(.006,.036,abs(N.z-.205+micro*.26));
+ body=mix(body,ink,grazing*smoothstep(.015,.23,-micro+.17*stain.x)*.58*params.w);
+ body*=1.-.165*edge;
+ body+=grain*.080+(.039*dry.y+.049*dust.x);
+ // Matte, broken underprint. Build a fresh colour from the original planes,
+ // the broad lighting of the wash, and a dry relief-dependent key line.
+ float crisp=definition;
+ float exposed=smoothstep(.04,.40,val)*(1.-smoothstep(.72,.99,val));
+ float vkey=sat(.835*val+.127*shade+.002+.042*stain.y+.038*micro);
+ float vigour=sat(.38+.47*exposed+.29*wave+.15*stain.w-.09*abs(bend));
+ float facet=sat(.33+.49*crisp+.27*vigour);
+ float stepTone=sat(vkey+.048*wave+.028*stain.x+seedval*(.23+.225*crisp)*facet);
+ float warmSide=mix(red,smoothstep(-.012,.025,border),.56+.21*exposed);
+ vec3 carmine=mix(vec3(.228,.037,.089),vec3(.69,.100,.095),smoothstep(.012,.455,stepTone));
+ carmine=mix(carmine,vec3(.929,.25,.129),smoothstep(.40,.706,stepTone));
+ carmine=mix(carmine,vec3(1.,.72,.47),smoothstep(.68,1.055,stepTone));
+ vec3 peacock=mix(vec3(.026,.106,.147),vec3(.024,.394,.387),smoothstep(-.05,.51,stepTone));
+ peacock=mix(peacock,vec3(.205,.618,.551),smoothstep(.43,.75,stepTone));
+ peacock=mix(peacock,vec3(.86,.864,.709),smoothstep(.69,1.06,stepTone));
+ vec3 printDye=mix(pigmentScale(peacock,turquoise,teal),pigmentScale(carmine,vermilion,coral),smoothstep(.175,.79,warmSide));
+ float lift=mix(translucent,coast,sat(.49+crisp*.34+.13*stain.w));
+ vec3 ochre=mix(sand*vec3(.58,.32,.23),sand,smoothstep(.10,.79,vkey+.33*seedval));
+ vec3 buff=mix(ochre,paper,smoothstep(-.40,.24,wave+.9*seedval+.65*val-.245+.13*stain.y));
+ printDye=mix(printDye,buff,lift*sat(.79+.29*val+.12*pooled));
+ printDye=mix(printDye,ochre,(1.-smoothstep(.025,.070,g))*.92);
+ printDye=mix(printDye,ink,smoothstep(.962,.995,g)*.71);
+ printDye=mix(printDye,paper,.28*smoothstep(.78,1.04,vkey+.29*seedval+.13*pooled));
+ // Edges taper before the highlight and in deep shade, without a second contour.
+ float inkHold=clamp(.079+.44*wave+.34*stain.y+.24*vigour+.15*daub.x+.255*exposed,0.,1.);
+ float coverage=smoothstep(.035,.48,inkHold+.36*(crisp-.50));
+ float tooth=.012*dry.x+.006*daub.z+.006*dust.y;
+ float hair=.029+.060*crisp+.021*(g-.5)+.011*lag;
+ float joint=1.-smoothstep(hair-.65*aa,hair+.65*aa,d+tooth);
+ joint=mix(joint,.16,smoothstep(.22,.62,aa));
+ vec3 reserve=mix(shadowHue,paper,smoothstep(.00,.67,vkey+.044*seedval+.12*stain.z));
+ float keep=sat(.105+.205*crisp+.54*exposed+.14*lag);
+ float planes=clamp(.13+.38*crisp+.14*vigour+.20*exposed-.16*abs(bend),.18,.88);
+ vec3 painted=mix(body,printDye,planes);
+ if(byElement){
+  vec3 dye=elements[element];
+  float tone=sat(.66*val+.34*stepTone+.08*speckle);
+  vec3 pigmentBody=mix(ink,dye,.47+.53*smoothstep(.03,.53,tone));
+  pigmentBody=mix(pigmentBody,paper,.54*smoothstep(.52,.98,tone));
+  painted=mix(pigmentBody,painted,.086+.10*crisp);
+ }
+ painted=mix(painted,reserve,joint*coverage*keep);
+ // Select long, restrained strokes from the forms. Keep the more finely etched ridges beneath.
+ float drawPhase=24.2*relief+2.55*v.z+.54*v.x+.49*bend+.03+.48*turn;
+ float fw2=diff(drawPhase);
+ float primary=1.-step(.5,mod(floor(drawPhase+.5),4.));
+ float nib=(.49+.71*primary+.14*lag)*resolution;
+ float curveLine=pattern(drawPhase,nib,fw2);
+ float choose=sat(.53-.32*wave+.16*stain.z-.14*daub.x+.25*primary+.26*abs(micro));
+ vec3 keyInk=mix(ink,paper,(1.-primary)*smoothstep(.115,.53,vkey));
+ painted=mix(painted,keyInk,curveLine*choose*(.68+.31*crisp));
+ float exposedEdge=smoothstep(.07,.58,.21-.27*wave+.33*stain.x-.14*daub.z+.34*abs(micro));
+ float cut=1.-smoothstep(.23*resolution,1.48*resolution,shore);
+ painted=mix(painted,ink,cut*exposedEdge*.80);
+ painted*=1.-.109*edge*planes;
+ painted+=planes*(grain*.099+dry.y*.014+dust.x*.017);
+ tempera=vec4(clamp(painted,0.,1.),1.);
+
+}
+</script>
+<script id="temperaPost" type="x-shader/x-fragment">#version 300 es
+precision highp float;
+uniform highp sampler2D depthTex,inkTex;
+uniform vec2 size,lag;
+uniform vec3 sheet,ink,coral;
+uniform float bgAlpha;
+uniform bool solidBackground;
+out vec4 color;
+float noiseAt(vec2 p){
+ vec3 h=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
+ h+=dot(h,h.yzx+33.33);
+ return fract((h.x+h.y)*h.z);
+}
+const vec2 dirs[8]=vec2[](vec2(1,0),vec2(-1,0),vec2(0,1),vec2(0,-1),
+ vec2(.707,.707),vec2(-.707,.707),vec2(.707,-.707),vec2(-.707,-.707));
+float zAt(vec2 p){return texture(depthTex,p/size).r;}
+void main(){
+ vec2 p=gl_FragCoord.xy;
+ float sc=min(size.x,size.y)/900.;
+ float fibre=(noiseAt(p)-.5)+.57*(noiseAt(floor(p*.45))-.5);
+ vec3 paper=solidBackground?sheet:sheet+fibre*.038;
+ vec3 key=ink+fibre*.052;
+ float z=zAt(p);
+ bool bg=z>.94;
+ vec3 c=bg?paper:texture(inkTex,p/size).rgb;
+ float contour=0.,fold=0.;
+ bool offset=zAt(p+(vec2(-3.3,4.7)-lag)*sc)<.94;
+ if(bg&&offset)c=mix(c,coral,.42);
+ for(int i=0;i<8;i++){
+  float t=zAt(p+dirs[i]*max(1.,1.75*sc));
+  float d=abs(z-t);
+  if(bg!=(t>.94))contour+=1.;
+  else fold=max(fold,smoothstep(.027,.092,d));
+ }
+ float line=max(.91*fold,min(1.,contour*.67));
+ c=mix(c,key,line);
+ if(bg&&bgAlpha==0.){
+  float alpha=line+(offset?.42:0.)*(1.-line);
+  c=mix(coral,key,line/max(alpha,.001));
+  color=vec4(c,alpha);
+ }else color=vec4(c,1.);
+}
 </script>
 <script id="vert" type="x-shader/x-vertex">#version 300 es
 precision highp float;
@@ -1318,6 +1647,10 @@ const ruControls={
   gain:'Отклик',grid:'Задержка сетки',strain:'Сжатие',dye:'Задержка краски',fine:'Задержка линий',period:'Цикл, с'
 };
 const ruColours={
+  'Vermilion · Teal':'Киноварь · Бирюза','Rose · Indigo':'Роза · Индиго',
+  'Saffron · Cobalt':'Шафран · Кобальт','Quince · Pine':'Айва · Хвоя',
+  'Jade · Plum':'Нефрит · Слива','Chalk · Graphite':'Мел · Графит',
+  Seam:'Стык',Accent:'Акцент',
   Indigo:'Индиго',Jade:'Нефрит',Oxide:'Оксид','Night print':'Ночной оттиск',Graphite:'Графит',Custom:'Своя палитра',
   Outline:'Контур',Foil:'Фольга',Paper:'Бумага',Background:'Фон',Circle:'Круг',Highlights:'Свет',
   Shadows:'Тени',Warmth:'Тепло',Glint:'Блик','Glint core':'Центр блика','Ink A':'Краска A','Ink B':'Краска B',
@@ -2126,7 +2459,11 @@ const balancePalettes=[
   // Ribbon: lagoon, periwinkle and tangerine.
   {bond:'#639399',C:'#268b89',H:'#fff1d2',N:'#8688f1',O:'#fa744e',
    S:'#e6bc47',P:'#ff9c3d',CL:'#74bd61',F:'#c7e97b',BR:'#ba4b41',
-   I:'#ba65ce',B:'#fa9bc0',SI:'#e1b58a',FE:'#c57646',other:'#c37eb3'}
+   I:'#ba65ce',B:'#fa9bc0',SI:'#e1b58a',FE:'#c57646',other:'#c37eb3'},
+  // Tempera: verdigris, ultramarine and vermilion.
+  {bond:'#b29b72',C:'#087571',H:'#fff3d4',N:'#5653be',O:'#dd3220',
+   S:'#eba81b',P:'#fa7029',CL:'#609639',F:'#add45c',BR:'#933c2b',
+   I:'#884590',B:'#df87a2',SI:'#c59672',FE:'#b46648',other:'#ab7198'}
 ].map(palette=>Object.keys(cpkInks).map(el=>palette[el]));
 function atomColourMode(s){
   if(['style','balance','cpk'].includes(s.atomColours))return s.atomColours;
@@ -3000,6 +3337,343 @@ class RibbonRenderer{
   }
 }
 
+// A soft envelope for illustration. The two density scales control shape and
+// shading only. Neither is an experimental density map or a solvent surface.
+const TemperaMesh=(()=>{
+  const unit=a=>{const s=Math.hypot(...a)||1;return a.map(x=>x/s);};
+  const sub=(a,b)=>a.map((x,k)=>x-b[k]);
+  const cross=([x,y,z],[a,b,c])=>[y*c-z*b,z*a-x*c,x*b-y*a];
+  const clamp=x=>Math.max(0,Math.min(1,x));
+
+  // Splat onto a bounded grid and convolve in three passes. Cost is linear
+  // in the number of input atoms, even for large biological assemblies.
+  function density(atoms,lo,range,sigma,step){
+    const pad=Math.ceil(3*sigma/step)+2;
+    const origin=lo.map(x=>x-pad*step);
+    const dims=range.map(x=>Math.ceil(x/step)+2*pad+1);
+    const [nx,ny,nz]=dims,plane=nx*ny;
+    let field=new Float32Array(plane*nz),tmp=new Float32Array(field.length);
+    const grid=p=>p.map((x,i)=>(x-origin[i])/step);
+    function sample(p,weight){
+      const [x,y,z]=grid(p),ix=Math.floor(x),iy=Math.floor(y),iz=Math.floor(z);
+      let value=0;
+      for(let k=0;k<8;k++){
+        const a=k&1,b=(k>>1)&1,c=k>>2;
+        const i=ix+a+nx*(iy+b)+plane*(iz+c);
+        if(i<0||i>=field.length||ix+a<0||ix+a>=nx||iy+b<0||iy+b>=ny)continue;
+        const w=(a?x-ix:1-x+ix)*(b?y-iy:1-y+iy)*(c?z-iz:1-z+iz);
+        if(weight)field[i]+=w*weight;
+        else value+=w*field[i];
+      }
+      return value;
+    }
+    for(const a of atoms)sample(a.xyz,(a.radius/1.62)**2.4);
+    const width=Math.ceil(3*sigma/step);
+    const kernel=Array.from({length:width+1},(_,i)=>Math.exp(-.5*(i*step/sigma)**2));
+    for(const stride of [1,nx,plane]){
+      // Padding keeps every nonzero sample at least 'width' cells from
+      // the ends of the axis that is about to be blurred.
+      tmp.fill(0);
+      for(let i=0;i<field.length;i++){
+        const v=field[i];
+        if(!v)continue;
+        tmp[i]+=v;
+        for(let j=1;j<=width;j++){
+          tmp[i-j*stride]+=v*kernel[j];tmp[i+j*stride]+=v*kernel[j];
+        }
+      }
+      [tmp,field]=[field,tmp];
+    }
+    return {field,origin,dims,step,sample};
+  }
+
+  // Surface nets. A crossing grid edge joins the four adjacent cells.
+  function surface({field:f,dims:[nx,ny,nz],origin,step},level){
+    const points=[],indices=[],plane=nx*ny;
+    const delta=[1,nx,plane],verts=new Uint32Array(f.length);
+    const offsets=[0,1,nx,nx+1,plane,plane+1,plane+nx,plane+nx+1];
+    let peak=0;
+    for(const v of f)peak=Math.max(v,peak);
+    level=Math.min(level,.38*peak);
+    for(let z=0;z<nz-1;z++)for(let y=0;y<ny-1;y++)for(let x=0;x<nx-1;x++){
+      const i=x+y*nx+z*plane;
+      let mask=0;
+      for(let j=0;j<8;j++)if(f[i+offsets[j]]>=level)mask|=1<<j;
+      if(!mask||mask===255)continue;
+      const p=[0,0,0];
+      let cuts=0;
+      for(let a=0;a<3;a++){
+        const bit=1<<a;
+        for(let j=0;j<8;j++){
+          if((j&bit)||!(((mask>>j)^(mask>>(j+bit)))&1))continue;
+          const s=i+offsets[j];
+          p[0]+=j&1;p[1]+=(j>>1)&1;p[2]+=j>>2;
+          p[a]+=(level-f[s])/(f[s+delta[a]]-f[s]);
+          cuts++;
+        }
+        if(((mask>>bit)^mask)&1){
+          const u=delta[(a+1)%3],v=delta[(a+2)%3];
+          const A=points.length,B=verts[i-u],C=verts[i-u-v],D=verts[i-v];
+          if(mask&1)indices.push(A,B,C,A,C,D);
+          else indices.push(A,D,C,A,C,B);
+        }
+      }
+      verts[i]=points.length;
+      points.push([x,y,z].map((v,k)=>origin[k]+step*(v+p[k]/cuts)));
+    }
+    return {points,indices};
+  }
+
+  function bounds(points){
+    const lo=[Infinity,Infinity,Infinity],hi=lo.map(x=>-x);
+    for(const p of points)for(let k=0;k<3;k++){
+      lo[k]=Math.min(lo[k],p[k]);hi[k]=Math.max(hi[k],p[k]);
+    }
+    return {lo,range:sub(hi,lo)};
+  }
+  function envelope(atoms){
+    const {lo,range}=bounds(atoms.map(a=>a.xyz));
+    const extent=Math.max(...range);
+    const sigma=Math.max(extent/90,Math.min(3.2,Math.max(.82,1.31*(atoms.length/327)**.21)));
+    const step=Math.max(extent/96,sigma/3.3);
+    const level=(atoms.length>9000?.017:.019)*(2.50663*sigma)**3;
+    const {points,indices}=surface(density(atoms,lo,range,sigma,step),level);
+    const wide=density(atoms,lo,range,2.7*sigma,1.8*step);
+    const ao=points.map(p=>wide.sample(p));
+    const sorted=ao.slice().sort((a,b)=>a-b);
+    const high=sorted[Math.floor(.96*ao.length)],low=sorted[Math.floor(.04*ao.length)];
+    const {lo:min,range:span}=bounds(points);
+    const centre=min.map((x,k)=>x+.5*span[k]);
+    const xyz=points.map(p=>sub(p,centre));
+    let radius=0;
+    for(const p of xyz)radius=Math.max(radius,Math.hypot(...p));
+    const count=points.length;
+    const neighbours=Array.from({length:count},()=>[]);
+    const normals=points.map(()=>[0,0,0]);
+    for(let i=0;i<indices.length;i+=3){
+      const a=indices[i],b=indices[i+1],c=indices[i+2];
+      const n=cross(sub(xyz[b],xyz[a]),sub(xyz[c],xyz[a]));
+      for(const j of [a,b,c])for(let k=0;k<3;k++)normals[j][k]+=n[k];
+      neighbours[a].push(b);neighbours[b].push(c);neighbours[c].push(a);
+    }
+    // Diffuse normals over the mesh twice, at different scales. Their
+    // difference gives a moving highlight, the displacement gives curvature.
+    function smooth(values,times){
+      let tmp=values.map(()=>[0,0,0]);
+      for(let t=0;t<times;t++){
+        for(let i=0;i<count;i++){
+          const list=neighbours[i],w=.68/list.length;
+          for(let k=0;k<3;k++){
+            let s=0;
+            for(const j of list)s+=values[j][k];
+            tmp[i][k]=.32*values[i][k]+w*s;
+          }
+        }
+        [values,tmp]=[tmp,values];
+      }
+      return values;
+    }
+    const fine=smooth(normals.map(unit),2).map(unit);
+    const broad=smooth(fine.map(n=>n.slice()),24).map(unit);
+    const base=smooth(xyz.map(p=>p.slice()),16);
+    const bend=xyz.map((p,i)=>sub(p,base[i]).reduce((s,x,k)=>s+x*fine[i][k],0));
+    const scale=Math.max(.001,bend.map(Math.abs).sort((a,b)=>a-b)[Math.floor(.85*count)]);
+    const vertices=xyz.map((p,i)=>{
+      const pos=p.map(x=>x/radius);
+      const exposure=high-low<1e-6?.5:clamp((high-ao[i])/(high-low));
+      return [...pos,...fine[i],exposure,relief(pos,exposure),...broad[i],bend[i]/scale,0];
+    });
+    return {vertices,indices};
+  }
+  function relief([x,y,z],exposure){
+    return .55*Math.hypot(x,y,z)+.165*exposure+.014*(Math.sin(7*x+3*z)+Math.sin(7*y-3*x));
+  }
+
+  // Keep the Studio's atom radii, explicit bonds and element slots for small
+  // molecules. A density envelope would swallow hydrogens and multiple bonds.
+  function molecule(atoms,rods,extent){
+    const vertices=[],indices=[];
+    function ring(centre,r,axis,u,v,angle,slot,connect,steps){
+      const start=vertices.length;
+      for(let j=0;j<steps;j++){
+        const t=2*Math.PI*j/steps;
+        const n=axis.map((x,k)=>Math.sin(angle)*x+Math.cos(angle)*(u[k]*Math.cos(t)+v[k]*Math.sin(t)));
+        const p=centre.map((x,k)=>(x+r*n[k])/extent);
+        vertices.push([...p,...n,.57,relief(p,.57),...n,.1,slot]);
+        if(connect){
+          const a=start+j,b=start+(j+1)%steps;
+          indices.push(a-steps,b-steps,b,a-steps,b,a);
+        }
+      }
+    }
+    const slices=atoms.length>120?8:18;
+    for(const a of atoms)for(let i=0;i<=slices;i++)
+      ring(a.xyz,a.radius,[0,0,1],[1,0,0],[0,1,0],Math.PI*(i/slices-.5),cpkIndex(a.element),i,2*slices);
+    for(const rod of rods){
+      const d=unit(sub(rod.b,rod.a)),u=unit(cross(d,Math.abs(d[2])<.9?[0,0,1]:[1,0,0]));
+      const v=cross(d,u);
+      ring(rod.a,rod.r,d,u,v,0,0,false,12);
+      ring(rod.b,rod.r,d,u,v,0,0,true,12);
+    }
+    return {vertices,indices};
+  }
+
+  // Sample the surface in object space. Each 0.05-wide voxel keeps its
+  // twelve closest seeds so the shader can follow the same facets on rotation.
+  function facets(vertices){
+    const map=new Uint16Array(40**3*12),dist=new Float32Array(map.length).fill(Infinity);
+    const seeds=[8,8,8,0,1,0,0,0];
+    let state=37533;
+    function random(){
+      state=(Math.imul(state,1664525)+1013904223)>>>0;
+      return state/4294967296;
+    }
+    const order=vertices.map((_,i)=>i);
+    for(let i=order.length-1;i>0;i--){
+      const j=Math.floor(random()*(i+1));
+      [order[i],order[j]]=[order[j],order[i]];
+    }
+    for(const i of order){
+      const [x,y,z,nx,ny,nz]=vertices[i];
+      const [u,v,w]=[x,y,z].map(c=>Math.min(39,Math.max(0,Math.floor((1+c)*20))));
+      const base=12*(u+40*v+1600*w);
+      let accept=true;
+      for(let j=base;j<base+12&&map[j];j++){
+        const s=8*map[j];
+        if((seeds[s]-x)**2+(seeds[s+1]-y)**2+(seeds[s+2]-z)**2<.034**2){accept=false;break;}
+      }
+      if(!accept)continue;
+      const id=seeds.length/8;
+      if(id>65535)break;
+      const axis=unit(cross([nx,ny,nz],[x+.17,y+.12,z-.08]));
+      seeds.push(x,y,z,random(),...axis,random());
+      for(let c=Math.max(w-3,0);c<=Math.min(w+3,39);c++)
+        for(let b=Math.max(v-3,0);b<=Math.min(v+3,39);b++)
+          for(let a=Math.max(u-3,0);a<=Math.min(u+3,39);a++){
+            const r=((a+.5)*.05-1-x)**2+((b+.5)*.05-1-y)**2+((c+.5)*.05-1-z)**2;
+            if(r>.16**2)continue;
+            const start=12*(a+40*b+1600*c);
+            let j=start+11;
+            if(r>=dist[j])continue;
+            while(j>start&&r<dist[j-1]){map[j]=map[j-1];dist[j]=dist[j-1];j--;}
+            map[j]=id;dist[j]=r;
+          }
+    }
+    const data=new Float32Array(Math.ceil(seeds.length/2048)*2048);
+    data.set(seeds);
+    return {map,seeds:data};
+  }
+  function build(model,view){
+    const rotate=([x,y,z])=>[0,1,2].map(k=>x*view[k]+y*view[k+3]+z*view[k+6]);
+    const atoms=model.atoms.map(a=>({...a,xyz:rotate(a.xyz)}));
+    const rods=(model.rods||[]).map(r=>({...r,a:rotate(r.a),b:rotate(r.b)}));
+    const {vertices,indices}=model.small?molecule(atoms,rods,model.extent):envelope(atoms);
+    const data=new Float32Array(vertices.length*13);
+    vertices.forEach((v,i)=>data.set(v,13*i));
+    return {data,triangles:new Uint32Array(indices),...facets(vertices)};
+  }
+  return {build};
+})();
+
+class TemperaRenderer{
+  constructor(gl,program){
+    this.gl=gl;
+    this.paint=program($('temperaVert').textContent,$('temperaFrag').textContent);
+    this.post=program(`#version 300 es
+      void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}`,
+      $('temperaPost').textContent);
+
+    // Units 0–3 belong to the shared atom, colour, depth and lighting passes.
+    const texture=(unit,target=gl.TEXTURE_2D)=>{
+      gl.activeTexture(gl.TEXTURE0+unit);
+      gl.bindTexture(target,gl.createTexture());
+      for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(target,k,gl.NEAREST);
+    };
+    texture(5);texture(6);
+    const t=gl.TEXTURE_3D;
+    texture(4,t);
+    const rng=new Uint32Array(64**3);
+    for(let i=0;i<rng.length;i++){
+      let h=i+1;
+      h=Math.imul(h^(h>>>16),0x7feb352d);
+      h=Math.imul(h^(h>>>15),0x846ca68b);
+      rng[i]=h^(h>>>16);
+    }
+    gl.texImage3D(t,0,gl.RGBA8,64,64,64,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(rng.buffer));
+    gl.texParameteri(t,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(t,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    gl.generateMipmap(t);
+
+    this.vao=gl.createVertexArray();
+    gl.bindVertexArray(this.vao);
+    this.buffer=gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER,this.buffer);
+    let offset=0;
+    for(const [i,n] of [3,3,2,4,1].entries()){
+      gl.enableVertexAttribArray(i);
+      gl.vertexAttribPointer(i,n,gl.FLOAT,false,52,offset);
+      offset+=n*4;
+    }
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());
+    gl.bindVertexArray(null);
+  }
+  load(model,view){
+    const key=view.join(',');
+    if(this.model===model&&key===this.view)return;
+    const gl=this.gl;
+    const {data,triangles,map,seeds}=TemperaMesh.build(model,view);
+    gl.bindBuffer(gl.ARRAY_BUFFER,this.buffer);
+    gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,triangles,gl.STATIC_DRAW);
+    gl.activeTexture(gl.TEXTURE5);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16UI,120,1600,0,gl.RGBA_INTEGER,gl.UNSIGNED_SHORT,map);
+    gl.activeTexture(gl.TEXTURE6);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,512,seeds.length/2048,0,gl.RGBA,gl.FLOAT,seeds);
+    this.count=triangles.length;
+    this.model=model;
+    this.view=key;
+  }
+  draw(renderer,p,o,transparent){
+    const {gl,w,h,model,fb}=renderer;
+    const side=Math.min(w,h),fit=model.galleryID?renderer.fit:null;
+    const scale=(model.small?.89:.936)*side*p.zoom/(fit?.zoom||1);
+    const [,dye,line]=p.lag;
+    const dx=line[0]+line[2],dy=line[1]+line[3];
+    gl.bindVertexArray(this.vao);
+    this.load(model,p.view);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
+    gl.enable(gl.DEPTH_TEST);
+    gl.clearColor(0,0,0,0);
+    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    gl.useProgram(this.paint.p);
+    const u=this.paint.uniforms;
+    gl.uniform1i(u.indexMap,5);gl.uniform1i(u.seeds,6);gl.uniform1i(u.pigment,4);
+    gl.uniform4f(u.view,Math.cos(p.yaw),Math.sin(p.yaw),Math.cos(p.pitch),Math.sin(p.pitch));
+    gl.uniform2f(u.zoom,scale/w,scale/h);
+    gl.uniform2f(u.shift,2*side*p.x/w,2*side*(p.y-(fit?.y||0))/h);
+    gl.uniform4f(u.params,dx,dye[0]+dye[2]-.4*(dye[1]+dye[3]),1,1);
+    gl.uniform4f(u.style,.049,0,side,dy);
+    gl.uniform1f(u.definition,o.graphic);
+    gl.uniform1f(u.pigmentBias,o.partition*.009);
+    gl.uniform1i(u.byElement,!!model.elementPalette);
+    if(model.elementPalette)gl.uniform3fv(u['elements[0]'],elementPalette(model.elementPalette,4).flatMap(rgb));
+    for(const k of keys)gl.uniform3fv(u[k],rgb(o[k]));
+    gl.drawElements(gl.TRIANGLES,this.count,gl.UNSIGNED_INT,0);
+    gl.bindVertexArray(null);
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+    gl.disable(gl.DEPTH_TEST);
+    gl.useProgram(this.post.p);
+    const a=this.post.uniforms;
+    gl.uniform1i(a.depthTex,2);gl.uniform1i(a.inkTex,1);
+    gl.uniform2f(a.size,w,h);gl.uniform2f(a.lag,dx,dy);
+    gl.uniform3fv(a.sheet,paperRGB(o));gl.uniform3fv(a.ink,rgb(o.ink));gl.uniform3fv(a.coral,rgb(o.coral));
+    gl.uniform1i(a.solidBackground,!!o.paint.background);
+    gl.uniform1f(a.bgAlpha,transparent?0:1);
+    gl.drawArrays(gl.TRIANGLES,0,3);
+  }
+}
+
 // The transition colours for the Reef palette used in the two print finishes.
 // Other pigments fade towards a lighter version of the user's chosen colour.
 const reef = ['#e0b57c','#d85b35','#24786f'];
@@ -3015,6 +3689,15 @@ const sets={
   'Oxide':['#d1a493','#ae4240','#444e70','#231f29','#fbc796','#f5ede6'],
   'Night print':['#ebc789','#c47584','#439a9f','#211c33','#ffe798','#142328'],
   'Graphite':['#d8d6cc','#999994','#565e5e','#181a18','#d8cc99','#faf9f4']
+};
+// Seam, positive pigment, negative pigment, key, accent, paper.
+const pigments={
+  'Vermilion · Teal':['#f9bd5e','#dd3220','#087571','#10231f','#ffac38','#f8f0dd'],
+  'Rose · Indigo':['#ffac80','#eb426a','#3939a0','#231e49','#ffa538','#fff2e4'],
+  'Saffron · Cobalt':['#ede8cc','#ee9214','#1547b7','#13244c','#e94a29','#edefee'],
+  'Quince · Pine':['#ffd692','#db991d','#28563e','#162f23','#e86127','#f4f0d7'],
+  'Jade · Plum':['#ffc372','#46b997','#833b74','#241b37','#ff805d','#eae6ed'],
+  'Chalk · Graphite':['#bac0bb','#d8cdbc','#454c55','#181a20','#e44a27','#f2f0eb']
 };
 const labels={sand:'I',coral:'II',teal:'III',ink:'Outline',gold:'Foil',paper:'Paper'};
 const keys=Object.keys(labels);
@@ -3037,7 +3720,7 @@ function readMap(input){
 }
 function readPalette(s,press=0){
   const o=s&&typeof s==='object'?s:{};
-  const colours=Object.fromEntries(keys.map((k,i)=>[k,isHex(o[k])?o[k].toLowerCase():(press===3?Ribbon.ocean:sets['Glint Pixel'])[i]]));
+  const colours=Object.fromEntries(keys.map((k,i)=>[k,isHex(o[k])?o[k].toLowerCase():(press===4?pigments['Vermilion · Teal']:press===3?Ribbon.ocean:sets['Glint Pixel'])[i]]));
   const paint={};
   for(const k of [...Object.keys(stock),...Object.keys(Ribbon.fields),...fades,'background']){
     if(isHex(o.paint?.[k]))paint[k]=o.paint[k].toLowerCase();
@@ -3047,7 +3730,7 @@ function readPalette(s,press=0){
 }
 function readPalettes(s){
   // Legacy styles use one flat palette. Each finish gets an independent copy.
-  return [0,1,2,3].map(i=>readPalette(s.palettes?.[i]??(i===3?null:s),i));
+  return [0,1,2,3,4].map(i=>readPalette(s.palettes?.[i]??(i>=3?null:s),i));
 }
 function forPress(o,press=o.press){
   const saved=press===o.press?null:o.profiles?.[press];
@@ -3062,7 +3745,7 @@ function paperRGB(o){
   if(o.paint.background)return rgb(o.paint.background);
   if(o.press===3)return rgb('#f8f7f3');
   const p=rgb(o.paper);
-  if(!o.press)return p;
+  if(!o.press||o.press===4)return p;
   const sheet=o.press===1?'risoSheet':'rasterSheet';
   const base=o.paint[sheet]?rgb(o.paint[sheet]):stock[sheet];
   return p.map((v,i)=>v+(base[i]-v)*o.pressInk*o.pressMix);
@@ -3104,6 +3787,7 @@ const paintLabels={
 for(const style of ['copper','jade'])Ribbon.metalFields(style).forEach((k,i)=>paintLabels[k]='Rim '+(i+1));
 Ribbon.amberFields.forEach((k,i)=>paintLabels[k]='Metal '+(i+1));
 function paletteFields(press){
+  if(press===4)return {backdrop:['background']};
   if(press===3)return {backdrop:['background'],metalRamp:Object.keys(Ribbon.fields)};
   return {
     printInks:[[],['risoA','risoB','risoSheet'],['keyInk','rasterSheet','litPaper']][press],
@@ -3145,6 +3829,18 @@ function mountSwatch(group,k,title){
   }
 }
 function mountPalette(){
+  optionList($('pigments'),[...Object.keys(pigments),'Custom']);
+  for(const item of $('pigments').options)item.dataset.ru=ruColours[item.value];
+  $('pigments').lastElementChild.disabled=true;
+  $('pigments').onchange=()=>{
+    keys.forEach((key,i)=>opt.palettes[4][key]=pigments[$('pigments').value][i]);
+    syncColours();wake();
+  };
+  $('swapPigments').onclick=()=>{
+    const row=opt.palettes[4];
+    [row.coral,row.teal]=[row.teal,row.coral];
+    syncColours();wake();
+  };
   optionList($('preset'),[...Object.keys(sets),'Custom']);
   for(const item of $('preset').options)if(ruColours[item.value])item.dataset.ru=ruColours[item.value];
   $('preset').lastElementChild.disabled=true;
@@ -3201,7 +3897,8 @@ function updateColourLabels(o){
   $('metalOptions').querySelector('summary').textContent=model?.small?
     tr('Accent colours','Акцентные цвета'):tr('Ligand colours','Цвета лигандов');
   keys.forEach((k,i)=>{
-    const name=o.press===3?['Deep','Ink','Teal','Leaf','Light','Cream'][i]:
+    const name=o.press===4?['Seam','A','B','Ink','Accent','Paper'][i]:
+      o.press===3?['Deep','Ink','Teal','Leaf','Light','Cream'][i]:
       model?.small&&o.mode==='element'&&i<3?['Other','O','C'][i]:labels[k];
     labelSwatch(k,name);
   });
@@ -3214,7 +3911,14 @@ function syncColours(){
   $('preset').value=Object.keys(sets).find(s=>keys.every((k,i)=>o[k]===sets[s][i]))||'Custom';
   const fields=paletteFields(o.press),visible=Object.values(fields).flat();
   const ribbon=o.press===3;
-  $('printInks').hidden=!o.press||ribbon;
+  if(o.press===4){
+    $('pigments').value=Object.keys(pigments).find(s=>keys.every((k,i)=>o[k]===pigments[s][i]))||'Custom';
+    for(const node of [$('fxTempera'),$('partition')]){
+      node.style.setProperty('--chip1',o.teal);
+      node.style.setProperty('--chip2',o.coral);
+    }
+  }
+  $('printInks').hidden=!o.press||ribbon||o.press===4;
   $('metalOptions').hidden=!ribbon||(!model?.small&&o.ligands==='hidden');
   updateColourLabels(o);
   const material=model?.small?moleculeAccent(o):o.ligands;
@@ -3234,8 +3938,8 @@ function syncColours(){
   const page=paperRGB(o);
   $('stage').style.setProperty('--paper',hex(page));
   $('stage').style.setProperty('--caption',page[0]*.299+page[1]*.587+page[2]*.114>.54?'#302a25':'#fff9ec');
-  $('chains').hidden=ribbon||model?.elementPalette||o.mode!=='chains';
-  $('imports').hidden=ribbon||model?.elementPalette||o.mode!=='pymol';
+  $('chains').hidden=ribbon||o.press===4||model?.elementPalette||o.mode!=='chains';
+  $('imports').hidden=ribbon||o.press===4||model?.elementPalette||o.mode!=='pymol';
   const slot=model?.chainOrder?.indexOf($('chain').value)??$('chain').selectedIndex;
   $('chroma').value=o.overrides[$('chain').value]||o[keys[Math.max(0,slot)%3]];
   const orig=$('original').value;
@@ -3400,7 +4104,7 @@ function mountSources(){
   $('prev').onclick=()=>stepSource(-1);$('next').onclick=()=>stepSource(1);
   $('layout').onchange=()=>{
     const leavingRibbon=opt.press===3&&$('layout').value!=='single';
-    if(leavingRibbon||($('layout').value!=='single'&&!opt.press))setFinish(opt,1);
+    if($('layout').value!=='single'&&![1,2].includes(opt.press))setFinish(opt,1);
     if($('layout').value==='light')opt.autoML=true;
     if(leavingRibbon)reload();else refreshModel();
     sync();
@@ -3470,7 +4174,7 @@ function drawStage(moving){
 function finishDefaults(){
   return {press:0,pressMix:.87,pressDots:1,pressInk:1,rasterLight:2,lighting:null,autoML:true};
 }
-function activePress(o){return o.press===3||o.pressMix>0 ? o.press : 0;}
+function activePress(o){return o.press>=3||o.pressMix>0 ? o.press : 0;}
 
 function printProfile(n){
   return {
@@ -3508,6 +4212,7 @@ class Renderer{
       }
       return {p,uniforms};
     }
+    this.makeTempera=()=>new TemperaRenderer(gl,program);
     this.makeRibbon=()=>new RibbonRenderer(gl,program);
     this.depth=program($('vert').textContent,$('frag').textContent);
     this.print=program(`#version 300 es
@@ -3564,6 +4269,10 @@ class Renderer{
     this.w=w;this.h=h;
   }
   draw(p,o,transparent=false){
+    if(o.press===4){
+      this.tempera??=this.makeTempera();
+      return this.tempera.draw(this,p,o,transparent);
+    }
     if(o.press===3){
       this.ribbon??=this.makeRibbon();
       this.ribbon.load(this.model,p.view);
@@ -3827,7 +4536,7 @@ function setFinish(o,press){
 }
 function applyPreset(o,entry,modes){
   const s=entry.settings;
-  if(!o.profiles)o.profiles=[0,1,2,3].map(()=>printSettings(o));
+  if(!o.profiles)o.profiles=[0,1,2,3,4].map(()=>printSettings(o));
   setFinish(o,s.press);
   Object.assign(o,printSettings(readStyle(s,modes,false)));
   resolveMode(o,s,modes);
@@ -3915,7 +4624,7 @@ function syncStylePreset(){
   else $('stylePreset').value=presetIds.get(styleKey(opt))||'';
 }
 
-// One renderer per geometry, shared by four finishes. Allocate the extra
+// One renderer per geometry, shared by five finishes. Allocate the extra
 // WebGL contexts only when a comparison is first opened.
 function mountComparison(){
   const panel=$('compare'), select=$('substance'), angle=$('orbitAngle'), playButton=$('goOrbit');
@@ -3923,7 +4632,7 @@ function mountComparison(){
   const cfg={...defaults(),mode:'element',atomColours:'balance'};
   const tide=ribbonStyles.find(style=>style.id==='05');
   applyRibbonStyle(cfg,tide);
-  const titles=['Glint','Riso','Raster','Ribbon'],inks=['#222824','#203aa3','#211e13','#fff7e2'];
+  const titles=['Glint','Riso','Raster','Ribbon','Tempera'],inks=['#222824','#203aa3','#211e13','#fff7e2','#263637'];
   const camera={view:identity,x:0,y:-.04,yaw:0,pitch:0,zoom:.941,lag:new Inertia().sample(0)};
   const rows=[];
   let theta=0,spin=false,mark=null,request=0,dragX=null,hydrogenChanged=false;
@@ -4235,14 +4944,14 @@ function restoreScene(doc){
   const modes=['element','mono','domains'];
   if(!data?.small)modes.push('segments',print?'reference':'chains');
   if(data?.atoms.some(a=>a[11]))modes.push('pymol');
-  requireScene(record(settings)&&modes.includes(settings.mode)&&[0,1,2,3].includes(settings.press));
+  requireScene(record(settings)&&modes.includes(settings.mode)&&[0,1,2,3,4].includes(settings.press));
   const options=readStyle(settings,modes);
   // A preset may silently fall back to defaults. A scene must reproduce
   // every explicit control or fail before changing the current view.
   for(const key of Object.keys(defaults())){
     if(key!=='palettes'&&Object.hasOwn(settings,key))requireScene(settings[key]===options[key]);
   }
-  requireScene(Array.isArray(settings.palettes)&&settings.palettes.length<=4);
+  requireScene(Array.isArray(settings.palettes)&&settings.palettes.length<=5);
   settings.palettes.forEach((p,i)=>{
     requireScene(record(p));
     const palette=options.palettes[i];
@@ -4252,7 +4961,7 @@ function restoreScene(doc){
       if(k in p)requireScene(record(p[k])&&Object.values(p[k]).every(isHex));
     }
   });
-  if('profiles' in settings)requireScene(options.profiles?.length===4&&settings.profiles.length===4);
+  if('profiles' in settings)requireScene(options.profiles?.length===5&&[4,5].includes(settings.profiles.length));
   requireScene(['turn','steady','shift'].includes(track)&&
     (layout==='single'||['duet','light'].includes(layout)&&[1,2].includes(options.press)));
   const camera=doc.camera===null?null:readCamera(doc.camera);
@@ -4274,7 +4983,7 @@ async function openSceneFile(file){
   try{doc=JSON.parse(await file.text());}catch{throw Error(invalidScene);}
   if(doc?.glint===1)throw Error('This is a preset. Use Load preset.');
   requireScene(doc?.glintScene===sceneVersion&&record(doc.source)&&record(doc.structure)&&
-    record(doc.camera)&&Array.isArray(doc.settings?.palettes)&&doc.settings.palettes.length===4);
+    record(doc.camera)&&Array.isArray(doc.settings?.palettes)&&[4,5].includes(doc.settings.palettes.length));
   restoreScene(doc);
 }
 
@@ -4357,7 +5066,7 @@ const numeric=Object.values(controls).flat();
 const flags=['hetero','water','hydrogen'];
 const defaults=()=>({
   ...Object.fromEntries(numeric.map(([k,,,,,v])=>[k,v])),
-  ligands:'copper',...finishDefaults(),mode:'segments',palettes:readPalettes({}),
+  graphic:.57,partition:0,ligands:'copper',...finishDefaults(),mode:'segments',palettes:readPalettes({}),
   water:false,hydrogen:false,hetero:true,spaceFill:false,smallHydrogen:'auto',atomColours:'style'
 });
 let opt=defaults(),scene,model,renderer,pose;
@@ -4381,11 +5090,11 @@ function download(blob,name){
 function optionList(select,names){
   select.replaceChildren(...names.map(name=>new Option(name,name)));
 }
-const finishes=['fxOriginal','fxRiso','fxRaster','fxRibbon'];
+const finishes=['fxOriginal','fxRiso','fxRaster','fxRibbon','fxTempera'];
 const finishLimits={pressMix:[0,1],pressInk:[0,1],pressDots:[.45,2],lighting:[0,1]};
 function readFinish(s){
   const next=finishDefaults();
-  if([0,1,2,3].includes(s.press))next.press=s.press;
+  if([0,1,2,3,4].includes(s.press))next.press=s.press;
   if([0,1,2].includes(s.rasterLight))next.rasterLight=s.rasterLight;
   if(typeof s.autoML==='boolean')next.autoML=s.autoML;
   for(const [key,[lo,hi]] of Object.entries(finishLimits)){
@@ -4427,6 +5136,14 @@ function syncFinish(){
   const ribbon=opt.press===3;
   document.querySelector('aside').classList.toggle('ribbon',ribbon);
   $('ribbonOptions').hidden=!ribbon;
+  const tempera=opt.press===4;
+  document.querySelector('aside').classList.toggle('tempera',tempera);
+  $('temperaOptions').hidden=!tempera;
+  $('temperaNote').hidden=!!model?.small;
+  $('graphic').value=Math.round(opt.graphic*100);
+  $('graphicVal').value=$('graphic').value+'%';
+  $('partition').value=opt.partition;
+  $('partitionVal').value=(opt.partition>0?'+':'')+opt.partition;
   const small=!!model?.small;
   $('moleculeOptions').hidden=!small;
   document.querySelector('aside').classList.toggle('byElement',!!model?.elementPalette);
@@ -4441,7 +5158,7 @@ function syncFinish(){
     $('estimate').hidden=!scene.estimated;
   }
   updateFinishLabels();
-  $('finishOptions').hidden=!opt.press||ribbon;
+  $('finishOptions').hidden=!opt.press||ribbon||tempera;
   $('rasterOptions').hidden=opt.press!==2;
   $('rasterLight').value=String(opt.rasterLight);
   $('matchGallery').disabled=!model;
@@ -4456,7 +5173,7 @@ function syncFinish(){
   layoutLabels();
 }
 function choosePress(i){
-  if(!i||i===3)$('layout').value='single';
+  if(!i||i>=3)$('layout').value='single';
   const refilter=(opt.press===3)!==(i===3);
   setFinish(opt,i);
   if(refilter)reload();else refreshModel();
@@ -4486,6 +5203,8 @@ function mount(){
   for(const key of Object.keys(finishLimits))$(key).oninput=e=>{
     opt[key]=+e.target.value/100;syncColours();wake();
   };
+  $('graphic').oninput=e=>{opt.graphic=+e.target.value/100;syncFinish();wake();};
+  $('partition').oninput=e=>{opt.partition=+e.target.value;syncFinish();wake();};
   mountPalette();
   mountStylePresets();
   for(const [title,entries] of Object.entries(controls)){
@@ -4536,7 +5255,7 @@ function mount(){
       const data=JSON.parse(await f.text());
       if(data?.glint!==1||!data.settings)throw Error('Choose a Glint preset in JSON format.');
       opt=readStyle(data.settings,availableModes());
-      if(!opt.press||opt.press===3)$('layout').value='single';
+      if(!opt.press||opt.press>=3)$('layout').value='single';
       applyOptions();
     }catch(error){opt=prev;applyOptions();warn(error instanceof SyntaxError?Error('Choose a Glint preset in JSON format.'):error);}
   };
@@ -4550,6 +5269,8 @@ function styleData(o){
 function readStyle(s,modes,includeProfiles=true){
   const next=defaults();
   Object.assign(next,readFinish(s));
+  if(Number.isFinite(s.graphic))next.graphic=Math.min(1,Math.max(0,s.graphic));
+  if(Number.isFinite(s.partition))next.partition=Math.round(Math.min(100,Math.max(-100,s.partition)));
   next.spaceFill=s.spaceFill===true;
   next.atomColours=atomColourMode(s);
   if(['auto','show','hide'].includes(s.smallHydrogen))next.smallHydrogen=s.smallHydrogen;
@@ -4561,14 +5282,14 @@ function readStyle(s,modes,includeProfiles=true){
   else if(!modes.includes('segments'))next.mode='element';
   if(!s.palettes&&['element','pymol'].includes(s.mode))next.press=0;
   for(const key of flags)if(typeof s[key]==='boolean')next[key]=s[key];
-  if(includeProfiles&&Array.isArray(s.profiles)&&[3,4].includes(s.profiles.length)&&
+  if(includeProfiles&&Array.isArray(s.profiles)&&[3,4,5].includes(s.profiles.length)&&
      s.profiles.every(profile=>profile&&typeof profile==='object')){
     next.profiles=s.profiles.map((profile,i)=>{
       const clean=printSettings(readStyle({...profile,press:i,palettes:[]},modes,false));
       resolveMode(clean,profile,modes);
       return clean;
     });
-    if(next.profiles.length===3)next.profiles.push(printSettings(next));
+    while(next.profiles.length<5)next.profiles.push(printSettings(next));
     resolveMode(next,s,modes);
   }
   return next;
@@ -4781,7 +5502,7 @@ function exportUI(){
   $('format').onchange=refresh;
   $('export').onclick=()=>{
     if(!pose){warn(Error('Open a structure first.'));return;}
-    $('exportTitle').textContent=tr('Export ','Экспорт · ')+['Glint','Riso','Raster','Ribbon'][opt.press];
+    $('exportTitle').textContent=tr('Export ','Экспорт · ')+['Glint','Riso','Raster','Ribbon',tr('Tempera','Темпера')][opt.press];
     pause();refresh();dialog.showModal();
   };
   dialog.addEventListener('cancel',e=>{if(rendering){e.preventDefault();cancel=true;}});
@@ -4794,7 +5515,7 @@ function exportUI(){
     const sel=scene.selection;
     const suffix=sel?(sel.assembly?'-assembly'+sel.assembly:'')+
       (sel.names.length<sel.total?'-chains-'+sel.names.join('-'):''):'';
-    const name=(scene.name+suffix).replace(/[^a-zA-Z0-9_-]+/g,'-').slice(0,64)+'-glint'+['','-riso','-raster','-04-ribbon'][activePress(opt)];
+    const name=(scene.name+suffix).replace(/[^a-zA-Z0-9_-]+/g,'-').slice(0,64)+'-glint'+['','-riso','-raster','-04-ribbon','-05-tempera'][activePress(opt)];
     const o=forPress(opt);
     const ratio=$('shape').value==='screen'?($('layout').value==='single'?$('viewport').clientWidth/$('viewport').clientHeight:1):+$('shape').value;
     const L=+$('res').value,w=Math.max(1,Math.round(L*Math.min(ratio,1))),h=Math.max(1,Math.round(L/Math.max(ratio,1)));
@@ -4949,7 +5670,7 @@ const openLinkedPDB=renderer&&mountLookup();
 
 // Public editions only. The query also works on its own for hand-written
 // links. Camera and non-default style controls live in a versioned fragment.
-const renderNames=['glint','riso','raster','ribbon'];
+const renderNames=['glint','riso','raster','ribbon','tempera'];
 const linkLimit=8192;
 
 function changes(values,base){

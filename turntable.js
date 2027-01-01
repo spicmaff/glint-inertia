@@ -1266,6 +1266,15 @@ const sets={
   'Night print':['#ebc789','#c47584','#439a9f','#211c33','#ffe798','#142328'],
   'Graphite':['#d8d6cc','#999994','#565e5e','#181a18','#d8cc99','#faf9f4']
 };
+// Seam, positive pigment, negative pigment, key, accent, paper.
+const pigments={
+  'Vermilion · Teal':['#f9bd5e','#dd3220','#087571','#10231f','#ffac38','#f8f0dd'],
+  'Rose · Indigo':['#ffac80','#eb426a','#3939a0','#231e49','#ffa538','#fff2e4'],
+  'Saffron · Cobalt':['#ede8cc','#ee9214','#1547b7','#13244c','#e94a29','#edefee'],
+  'Quince · Pine':['#ffd692','#db991d','#28563e','#162f23','#e86127','#f4f0d7'],
+  'Jade · Plum':['#ffc372','#46b997','#833b74','#241b37','#ff805d','#eae6ed'],
+  'Chalk · Graphite':['#bac0bb','#d8cdbc','#454c55','#181a20','#e44a27','#f2f0eb']
+};
 const labels={sand:'I',coral:'II',teal:'III',ink:'Outline',gold:'Foil',paper:'Paper'};
 const keys=Object.keys(labels);
 
@@ -1287,7 +1296,7 @@ function readMap(input){
 }
 function readPalette(s,press=0){
   const o=s&&typeof s==='object'?s:{};
-  const colours=Object.fromEntries(keys.map((k,i)=>[k,isHex(o[k])?o[k].toLowerCase():(press===3?Ribbon.ocean:sets['Glint Pixel'])[i]]));
+  const colours=Object.fromEntries(keys.map((k,i)=>[k,isHex(o[k])?o[k].toLowerCase():(press===4?pigments['Vermilion · Teal']:press===3?Ribbon.ocean:sets['Glint Pixel'])[i]]));
   const paint={};
   for(const k of [...Object.keys(stock),...Object.keys(Ribbon.fields),...fades,'background']){
     if(isHex(o.paint?.[k]))paint[k]=o.paint[k].toLowerCase();
@@ -1297,7 +1306,7 @@ function readPalette(s,press=0){
 }
 function readPalettes(s){
   // Legacy styles use one flat palette. Each finish gets an independent copy.
-  return [0,1,2,3].map(i=>readPalette(s.palettes?.[i]??(i===3?null:s),i));
+  return [0,1,2,3,4].map(i=>readPalette(s.palettes?.[i]??(i>=3?null:s),i));
 }
 function forPress(o,press=o.press){
   const saved=press===o.press?null:o.profiles?.[press];
@@ -1312,7 +1321,7 @@ function paperRGB(o){
   if(o.paint.background)return rgb(o.paint.background);
   if(o.press===3)return rgb('#f8f7f3');
   const p=rgb(o.paper);
-  if(!o.press)return p;
+  if(!o.press||o.press===4)return p;
   const sheet=o.press===1?'risoSheet':'rasterSheet';
   const base=o.paint[sheet]?rgb(o.paint[sheet]):stock[sheet];
   return p.map((v,i)=>v+(base[i]-v)*o.pressInk*o.pressMix);
@@ -1354,6 +1363,7 @@ const paintLabels={
 for(const style of ['copper','jade'])Ribbon.metalFields(style).forEach((k,i)=>paintLabels[k]='Rim '+(i+1));
 Ribbon.amberFields.forEach((k,i)=>paintLabels[k]='Metal '+(i+1));
 function paletteFields(press){
+  if(press===4)return {backdrop:['background']};
   if(press===3)return {backdrop:['background'],metalRamp:Object.keys(Ribbon.fields)};
   return {
     printInks:[[],['risoA','risoB','risoSheet'],['keyInk','rasterSheet','litPaper']][press],
@@ -1395,6 +1405,18 @@ function mountSwatch(group,k,title){
   }
 }
 function mountPalette(){
+  optionList($('pigments'),[...Object.keys(pigments),'Custom']);
+  for(const item of $('pigments').options)item.dataset.ru=ruColours[item.value];
+  $('pigments').lastElementChild.disabled=true;
+  $('pigments').onchange=()=>{
+    keys.forEach((key,i)=>opt.palettes[4][key]=pigments[$('pigments').value][i]);
+    syncColours();wake();
+  };
+  $('swapPigments').onclick=()=>{
+    const row=opt.palettes[4];
+    [row.coral,row.teal]=[row.teal,row.coral];
+    syncColours();wake();
+  };
   optionList($('preset'),[...Object.keys(sets),'Custom']);
   for(const item of $('preset').options)if(ruColours[item.value])item.dataset.ru=ruColours[item.value];
   $('preset').lastElementChild.disabled=true;
@@ -1451,7 +1473,8 @@ function updateColourLabels(o){
   $('metalOptions').querySelector('summary').textContent=model?.small?
     tr('Accent colours','Акцентные цвета'):tr('Ligand colours','Цвета лигандов');
   keys.forEach((k,i)=>{
-    const name=o.press===3?['Deep','Ink','Teal','Leaf','Light','Cream'][i]:
+    const name=o.press===4?['Seam','A','B','Ink','Accent','Paper'][i]:
+      o.press===3?['Deep','Ink','Teal','Leaf','Light','Cream'][i]:
       model?.small&&o.mode==='element'&&i<3?['Other','O','C'][i]:labels[k];
     labelSwatch(k,name);
   });
@@ -1464,7 +1487,14 @@ function syncColours(){
   $('preset').value=Object.keys(sets).find(s=>keys.every((k,i)=>o[k]===sets[s][i]))||'Custom';
   const fields=paletteFields(o.press),visible=Object.values(fields).flat();
   const ribbon=o.press===3;
-  $('printInks').hidden=!o.press||ribbon;
+  if(o.press===4){
+    $('pigments').value=Object.keys(pigments).find(s=>keys.every((k,i)=>o[k]===pigments[s][i]))||'Custom';
+    for(const node of [$('fxTempera'),$('partition')]){
+      node.style.setProperty('--chip1',o.teal);
+      node.style.setProperty('--chip2',o.coral);
+    }
+  }
+  $('printInks').hidden=!o.press||ribbon||o.press===4;
   $('metalOptions').hidden=!ribbon||(!model?.small&&o.ligands==='hidden');
   updateColourLabels(o);
   const material=model?.small?moleculeAccent(o):o.ligands;
@@ -1484,8 +1514,8 @@ function syncColours(){
   const page=paperRGB(o);
   $('stage').style.setProperty('--paper',hex(page));
   $('stage').style.setProperty('--caption',page[0]*.299+page[1]*.587+page[2]*.114>.54?'#302a25':'#fff9ec');
-  $('chains').hidden=ribbon||model?.elementPalette||o.mode!=='chains';
-  $('imports').hidden=ribbon||model?.elementPalette||o.mode!=='pymol';
+  $('chains').hidden=ribbon||o.press===4||model?.elementPalette||o.mode!=='chains';
+  $('imports').hidden=ribbon||o.press===4||model?.elementPalette||o.mode!=='pymol';
   const slot=model?.chainOrder?.indexOf($('chain').value)??$('chain').selectedIndex;
   $('chroma').value=o.overrides[$('chain').value]||o[keys[Math.max(0,slot)%3]];
   const orig=$('original').value;
@@ -1650,7 +1680,7 @@ function mountSources(){
   $('prev').onclick=()=>stepSource(-1);$('next').onclick=()=>stepSource(1);
   $('layout').onchange=()=>{
     const leavingRibbon=opt.press===3&&$('layout').value!=='single';
-    if(leavingRibbon||($('layout').value!=='single'&&!opt.press))setFinish(opt,1);
+    if($('layout').value!=='single'&&![1,2].includes(opt.press))setFinish(opt,1);
     if($('layout').value==='light')opt.autoML=true;
     if(leavingRibbon)reload();else refreshModel();
     sync();
@@ -1720,7 +1750,7 @@ function drawStage(moving){
 function finishDefaults(){
   return {press:0,pressMix:.87,pressDots:1,pressInk:1,rasterLight:2,lighting:null,autoML:true};
 }
-function activePress(o){return o.press===3||o.pressMix>0 ? o.press : 0;}
+function activePress(o){return o.press>=3||o.pressMix>0 ? o.press : 0;}
 
 function printProfile(n){
   return {
@@ -1758,6 +1788,7 @@ class Renderer{
       }
       return {p,uniforms};
     }
+    this.makeTempera=()=>new TemperaRenderer(gl,program);
     this.makeRibbon=()=>new RibbonRenderer(gl,program);
     this.depth=program($('vert').textContent,$('frag').textContent);
     this.print=program(`#version 300 es
@@ -1814,6 +1845,10 @@ class Renderer{
     this.w=w;this.h=h;
   }
   draw(p,o,transparent=false){
+    if(o.press===4){
+      this.tempera??=this.makeTempera();
+      return this.tempera.draw(this,p,o,transparent);
+    }
     if(o.press===3){
       this.ribbon??=this.makeRibbon();
       this.ribbon.load(this.model,p.view);
