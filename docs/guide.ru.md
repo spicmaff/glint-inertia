@@ -216,6 +216,18 @@ glint all, 1, my-print.html, 0
 
 </details>
 
+## Цитирование
+
+[Michael Fofonov](https://orcid.org/0009-0000-3077-3344) · СПбАУ РАН им. Ж. И. Алферова · [spicmaff@gmail.com](mailto:spicmaff@gmail.com)
+
+> Fofonov, M. *Glint Inertia* (v1.0.0). [GitHub](https://github.com/spicmaff/glint-inertia).
+
+Данные для ссылки на программу приведены в [CITATION.cff](../CITATION.cff). В подписи к рисунку укажите версию программы, PDB ID и выбранную сборку или цепи. Сошлитесь на статью авторов структуры.
+
+> Гемоглобин радужной форели, [PDB 1OUT](https://www.rcsb.org/structure/1OUT), биологическая сборка 1. Белковые цепи показаны в Glint Inertia 1.0.0. Источник координат — [Tame и соавт. (1996)](https://doi.org/10.1006/jmbi.1996.0355).
+
+Данные архива PDB доступны на условиях [CC0](https://www.wwpdb.org/about/usage-policies). См. [рекомендации RCSB PDB по цитированию](https://www.rcsb.org/pages/policies) и [источники моделей галереи](../examples/orbit/README.ru.md#источники-структур). Для собственных файлов учитывайте условия их источника.
+
 ## Сборка и тесты
 
 Для сборки достаточно стандартной библиотеки Python 3.9+. Если Python может импортировать PyMOL, тесты проверят и плагин. Для тестов JavaScript нужен Node.js 18+.
@@ -230,9 +242,12 @@ node tests/molecules.cjs
 node tests/mmcif.cjs
 node tests/assemblies.cjs
 node tests/scenes.cjs
+node tests/hemoglobin.cjs
 ```
 
 Сборка создаёт файлы в `dist/`. Команда `python3 build.py --publish-files` обновляет все пять файлов в `downloads/`.
+
+Команда `python3 build.py --release` проверяет все пять файлов в `downloads/` и готовит локальную копию выпуска в `dist/v1.0.0/` вместе с контрольными суммами `SHA256SUMS`. Для проверки полного комплекта в Linux выполните `sha256sum -c SHA256SUMS` в этом каталоге.
 
 - `python3 tests/browser.py /путь/к/chrome` запускает браузер с временным профилем и сравнивает пиксели после отрисовки в WebGL 2.
 - `python3 tests/browser.py --playwright /путь/к/chrome` требует пакет Playwright для Python. Полная проверка охватывает переключение языков и 48 сочетаний четырёх рендеров, двух представлений, трёх палитр и двух вариантов видимости водорода.

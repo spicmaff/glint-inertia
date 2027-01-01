@@ -216,6 +216,18 @@ Colour bands, patches and squares are decorative. Atom radii are approximate. Th
 
 </details>
 
+## Citation
+
+[Michael Fofonov](https://orcid.org/0009-0000-3077-3344) · Alferov University · [spicmaff@gmail.com](mailto:spicmaff@gmail.com)
+
+> Fofonov, M. *Glint Inertia* (v1.0.0). [GitHub](https://github.com/spicmaff/glint-inertia).
+
+Use [CITATION.cff](../CITATION.cff) for the software. In a figure caption, include the version you used, the PDB ID and any assembly or chain selection. Credit the structure authors by citing the primary publication.
+
+> Rainbow trout hemoglobin, [PDB 1OUT](https://www.rcsb.org/structure/1OUT), biological assembly 1. Protein chains rendered in Glint Inertia 1.0.0. Coordinates from [Tame et al. (1996)](https://doi.org/10.1006/jmbi.1996.0355).
+
+PDB archive data are available under [CC0](https://www.wwpdb.org/about/usage-policies). See the [RCSB PDB citation guidance](https://www.rcsb.org/pages/policies) and the [gallery sources](../examples/orbit/README.md#structure-sources). For local models, follow the terms of the original source.
+
 ## Build and test
 
 The build uses the Python 3.9+ standard library. The Python tests include PyMOL integration when PyMOL is importable. The JavaScript tests require Node.js 18+.
@@ -230,9 +242,12 @@ node tests/molecules.cjs
 node tests/mmcif.cjs
 node tests/assemblies.cjs
 node tests/scenes.cjs
+node tests/hemoglobin.cjs
 ```
 
 The build writes to `dist/`. Run `python3 build.py --publish-files` to update all five files in `downloads/`.
+
+Run `python3 build.py --release` in a clean checkout to verify all five downloads and stage the release files with `SHA256SUMS` under `dist/v1.0.0/`. To check a complete download on Linux, run `sha256sum -c SHA256SUMS` in that directory. The command keeps all files local.
 
 - `python3 tests/browser.py /path/to/chrome` opens a temporary browser profile and compares pixels rendered in WebGL 2.
 - `python3 tests/browser.py --playwright /path/to/chrome` requires the Playwright Python package. The full suite checks language switching and 48 combinations of four renderers, two representations, three palettes and two hydrogen settings.

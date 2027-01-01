@@ -1,9 +1,11 @@
 """Reproducible, dependency-free distribution files for Glint Inertia."""
 import argparse
+from hashlib import sha256
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
-from glint_inertia import gallery_file, studio
+from glint_inertia import __version__, gallery_file, studio
 
 ROOT = Path(__file__).resolve().parent
 EXTENSIONS = {'.py', '.html', '.css', '.js', '.frag', '.vert', '.json'}
@@ -35,6 +37,8 @@ def build(out=None):
         files = {path.name: path for path in (ROOT/'glint_inertia').iterdir()
                  if path.is_file() and path.suffix in EXTENSIONS}
         files['gallery.json'] = gallery_file()
+        for name in ('LICENSE', 'LICENSES/CC-BY-4.0.txt', 'NOTICE.md', 'CITATION.cff'):
+            files[name] = ROOT / name
         for name, path in sorted(files.items()):
             entry = ZipInfo('glint_inertia/' + name)
             entry.create_system = 3
@@ -48,9 +52,45 @@ def build(out=None):
     print(out/'Glint-Balance.html')
 
 
+def release(out):
+    """Verify the published downloads, then stage the exact bytes for GitHub."""
+    out = Path(out)
+    if out.exists() and any(out.iterdir()):
+        raise FileExistsError(f'Use an empty release directory: {out}')
+    files = {}
+    with TemporaryDirectory() as work:
+        build(work)
+        for path in sorted(Path(work).iterdir()):
+            checked_in = ROOT / 'downloads' / path.name
+            data = checked_in.read_bytes()
+            if path.suffix == '.zip':
+                # Deflate output can vary with the installed zlib version.
+                with ZipFile(path) as a, ZipFile(checked_in) as b:
+                    same = a.namelist() == b.namelist() and all(
+                        a.read(name) == b.read(name) for name in a.namelist())
+            else:
+                same = path.read_bytes() == data
+            if not same:
+                raise ValueError(f'Stale download: {path.name}. Run build.py --publish-files.')
+            files[path.name] = data
+    out.mkdir(exist_ok=True, parents=True)
+    lines = []
+    for name, data in files.items():
+        (out / name).write_bytes(data)
+        lines.append(f'{sha256(data).hexdigest()}  {name}\n')
+    (out / 'SHA256SUMS').write_bytes(''.join(lines).encode('ascii'))
+    print(f'Glint Inertia v{__version__} release files: {out}')
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--publish-files', action='store_true',
-                        help='Refresh downloads/ locally instead of dist/')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--publish-files', action='store_true',
+                      help='Refresh downloads/ locally instead of dist/')
+    mode.add_argument('--release', action='store_true',
+                      help='Check downloads and prepare versioned release assets locally')
     args = parser.parse_args()
-    build(ROOT/'downloads' if args.publish_files else ROOT/'dist')
+    if args.release:
+        release(ROOT / 'dist' / f'v{__version__}')
+    else:
+        build(ROOT/'downloads' if args.publish_files else ROOT/'dist')
