@@ -4,7 +4,7 @@ precision highp int;
 uniform highp usampler2D indexMap;
 uniform highp sampler2D seeds;
 uniform vec4 params; // tracer lag, dye lag, facet weight, engraving
-uniform vec4 style; // cell width, spare, short side in pixels, vertical lag
+uniform vec4 style; // cell width, molecular facets, short side in pixels, vertical lag
 uniform vec4 view;
 in vec3 localPos,v,n;
 in vec2 fields;
@@ -12,7 +12,7 @@ in vec4 uv4;
 uniform highp sampler3D pigment;
 out vec4 tempera;
 flat in int element;
-uniform bool byElement;
+uniform bool smallMolecule,byElement,cpk;
 uniform vec3 elements[15];
 uniform vec3 paper,ink,coral,teal,sand,gold;
 uniform float pigmentBias;
@@ -104,6 +104,128 @@ void main(){
  vec4 dry=(texture(pigment,pp*1.35+daub.yzx*.014)-.5)*2.;
  vec4 dust=(texture(pigment,pp*3.93+dry.zxy*.006)-.5)*2.;
  float speckle=.31*daub.z+.55*dry.x+.46*dust.w;
+ float crisp=definition;
+ float tooth=.012*dry.x+.006*daub.z+.006*dust.y;
+ float hair=.029+.060*crisp+.021*(g-.5)+.011*lag;
+ float joint=1.-smoothstep(hair-.65*aa,hair+.65*aa,d+tooth);
+ joint=mix(joint,.16,smoothstep(.22,.62,aa));
+ if(smallMolecule){
+  // Pigment II. Anchor the strokes to each atom's frame, not the camera.
+  float a=floor(uv4.w);
+  float facets=style.y;
+  vec3 lightVec=normalize(vec3(-.57,.79,.64));
+  float sun=dot(N,lightVec);
+  vec3 pole=normalize(uv4.xyz);
+  vec3 transverse=normalize(cross(pole,abs(pole.z)>.94?vec3(0.,1.,0.):vec3(0.,0.,1.)));
+  float rot=a*2.399963+.3;
+  vec3 across=cos(rot)*transverse+sin(rot)*cross(pole,transverse);
+  vec3 dir=normalize(.85*pole+.64*across);
+  vec3 bdir=normalize(cross(dir,pole));
+  vec3 cdir=cross(dir,bdir);
+  vec3 pos=vec3(dot(dir,objn),dot(bdir,objn),dot(cdir,objn));
+  vec3 brush=pos+vec3(.030*lag+.055*params.y,.016*lag,.014*params.y);
+  brush.x+=.105*brush.z*brush.y+.038*sin(4.7*brush.y+a);
+  vec3 off=fract(vec3(a*.3887,a*.6251,a*.1256));
+  vec4 mass=texture(pigment,off+brush*vec3(.048,.025,.032))*2.-1.;
+  vec4 swipe=texture(pigment,off.gbr+brush*vec3(.126,.027,.063)+mass.xyz*.005)*2.-1.;
+  vec4 bristle=texture(pigment,off.brg+brush*vec3(.47,.043,.144)+swipe.yzw*.009)*2.-1.;
+  float grit=.51*bristle.x+.29*dry.x+.31*dust.y+.32*grain;
+  float raw=sun+.12*v.z-.52*fields.x-.08*(1.-N.z);
+  float value=sat(.407+.492*raw+.047*mass.x+.042*swipe.y+.018*grit);
+  float banding=value+.075*swipe.z+.066*mass.w+.048*bristle.y+(.04+.29*facets)*seedval;
+  float w=.095-.072*crisp;
+  float quant=.06+.145*smoothstep(.13-w,.13+w,banding)
+     +.175*smoothstep(.30-w,.30+w,banding)
+     +.22*smoothstep(.53-w,.53+w,banding)
+     +.164*smoothstep(.70-w,.70+w,banding)
+     +.168*smoothstep(.88-w,.88+w,banding);
+  float tone=sat(mix(value,quant,.29+.57*crisp)+.025*grit+.035*swipe.w+(.012+.134*facets)*seedval);
+  vec3 darkInk=vec3(.043,.134,.167);
+  vec3 deep=mix(darkInk,elements[element],.22);
+  vec3 lake=elements[element];
+  vec3 wash=mix(lake,paper,.38);
+  vec3 lightWash=mix(lake,paper,.7);
+  if(cpk){
+    deep=mix(ink,lake,.51);
+  } else if(element==1){
+    deep=vec3(.029,.144,.207);lake=vec3(.005,.404,.410);
+    wash=vec3(.16,.625,.559);lightWash=vec3(.719,.825,.647);
+  } else if(element==4){
+    deep=vec3(.47,.060,.115);lake=vec3(.881,.151,.089);
+    wash=vec3(.982,.331,.13);lightWash=vec3(1.,.701,.346);
+  } else if(element==3){
+    deep=vec3(.103,.111,.345);lake=vec3(.273,.303,.724);
+    wash=vec3(.45,.541,.889);lightWash=vec3(.79,.75,.91);
+  } else if(element==2){
+    deep=vec3(.53,.395,.262);lake=vec3(.882,.791,.608);
+    wash=vec3(.976,.921,.761);lightWash=vec3(1.,.971,.867);
+  } else if(element==5){
+    deep=vec3(.48,.239,.088);lake=vec3(.89,.59,.056);
+    wash=vec3(1.,.781,.187);lightWash=vec3(1.,.937,.546);
+  }
+  vec3 coat=mix(deep,lake,smoothstep(.01,.53,tone));
+  coat=mix(coat,wash,smoothstep(.47,.74,tone));
+  coat=mix(coat,lightWash,smoothstep(.696,.966,tone));
+  // Original follows the two editable pigments. Balance keeps the element
+  // colours, allowing a light tint when the palette is changed.
+  vec3 tint=coat;
+  if(element==1)tint=pigmentScale(coat,turquoise,teal);
+  if(element==4)tint=pigmentScale(coat,vermilion,coral);
+  if(!byElement)coat=mix(tint,element==1?teal:element==4?coral:lake,.15);
+  else if(!cpk)coat=mix(coat,tint,.24);
+  // A few matte, ragged, high-value planes. Leave the contour open on the lit edge.
+  float ground=smoothstep(.834,.954,tone+.086*swipe.y+.192*bristle.w);
+  coat=mix(coat,paper,ground*.82);
+  float veil=smoothstep(.34,.75,.49*swipe.x+.45*mass.z+.32*bristle.w);
+  coat=mix(coat,mix(lightWash,paper,.4),veil*(.20+.23*crisp));
+  float fell=smoothstep(.42,.91,.75*swipe.w+.31*bristle.y+.22*mass.z-.21);
+  coat=mix(coat,deep,.55*fell);
+  // Dry transverse strokes cut across the shaded planes. Controlled loss of edges
+  // on the curvature keeps these strokes away from silhouettes.
+  float phase=brush.x*(2.87+.34*sin(rot*1.6))+.052*swipe.w+.137*mass.x+.10*sin(pos.z*3.1+rot)+.20*sin(rot+1.62*pos.z)+a*.13;
+  float grad=diff(phase);
+  float sharp=smoothstep(.04,.40,N.z);
+  float hold=smoothstep(-.22,.47,swipe.z*.51+mass.y*.70+.34*bristle.z+.12*grain);
+  float scratch=pattern(phase,(.40+1.46*crisp)*resolution*(1.+.46*mass.z),grad);
+  float inner=pattern(phase-.118,(.34+.42*crisp)*resolution,grad);
+  float arcs=scratch*(.88+.08*grit)+inner*.56;
+  float show=sharp*hold*(1.-smoothstep(.17,.43,grad));
+  vec3 reserve=mix(lightWash,paper,.8);
+  coat=mix(coat,reserve,arcs*show*(.39+.61*crisp)*(1.-.75*facets));
+  float hatch=pattern(phase*3.4+.03*bristle.w,(.36+.44*crisp)*resolution,grad*3.4);
+  coat=mix(coat,deep,hatch*show*(1.-smoothstep(.41,.70,tone))*.75*crisp);
+  // The interaction between grain, thin washes and one broken edge remains visible up close.
+  float broken=joint*smoothstep(-.48,.61,.1+.53*mass.x+.30*bristle.w-.22*swipe.x+.20*crisp);
+  coat=mix(coat,mix(deep,reserve,smoothstep(.04,.44,value)),broken*(.15+.81*crisp)*facets);
+  float swipeEdge=pattern(phase+.19,(.78+1.65*crisp)*resolution,grad);
+  float tilt=smoothstep(.12,.77,.41*swipe.w+.41*mass.z+.38*bristle.y+.12*dry.y);
+  coat=mix(coat,mix(lightWash,paper,.32),swipeEdge*tilt*(.66-.38*facets)*sharp);
+  float toothy=smoothstep(.32,.68,.59*mass.w+.53*swipe.y+.36*bristle.z);
+  coat=mix(coat,deep,toothy*crisp*.27);
+  float flecks=smoothstep(.78,.93,g)*smoothstep(.17,.61,.49*mass.y+.34*swipe.z+.4*bristle.z+.12*grain+.075+.135*facets);
+  coat=mix(coat,mix(gold,sand,.37),flecks*(.61+.28*crisp));
+  float ridge=.30+.066*mass.z+.02*grit+.038*lag;
+  float grazing=1.-smoothstep(.005,.065+.24*diff(N.z),abs(N.z-ridge));
+  coat=mix(coat,mix(sand,paper,.5),grazing*sat(.28-.55*sun+.42*swipe.y)*(.24+.54*crisp));
+  coat=mix(coat,deep,smoothstep(.16,.9,fields.x)*.58);
+  coat+=.028*grit+.064*grain+.022*dust.w;
+  if (element==0){
+    // A narrow, matte stroke with darker ends. The double bond retains a paper gap.
+    float along=fields.y;
+    float socket=smoothstep(.06,.27,min(along,1.-along)+.029*daub.x);
+    float lum=.42+.29*sun+.065*stain.z+.055*swipe.x+.032*grit;
+    float paint=smoothstep(.20,.72,lum);
+    vec3 stroke=mix(vec3(.111,.235,.213),vec3(.76,.696,.515),paint);
+    stroke=mix(stroke,vec3(.927,.84,.654),smoothstep(.64,.74,lum)*.72);
+    coat=mix(vec3(.082,.154,.157),stroke,(.38+.62*socket));
+    if(cpk)coat=mix(coat,mix(teal,coral,paint),.17);
+    if(cpk)coat=mix(coat,vec3(lum),.68);
+    coat+=.065*grain+.04*dry.x;
+  }
+  // Nonzero object IDs separate touching atoms in the outline pass.
+  tempera=vec4(clamp(coat,0.,1.),(1.+mod(a-1.,255.))/255.);
+  return;
+ }
  vec3 seed=best.xyz;
  float territory=latitude(pp)+.053;
  float pooled=.38*wave+.39*stain.z+.19*daub.x;
@@ -174,7 +296,6 @@ void main(){
  body+=grain*.080+(.039*dry.y+.049*dust.x);
  // Matte, broken underprint. Build a fresh colour from the original planes,
  // the broad lighting of the wash, and a dry relief-dependent key line.
- float crisp=definition;
  float exposed=smoothstep(.04,.40,val)*(1.-smoothstep(.72,.99,val));
  float vkey=sat(.835*val+.127*shade+.002+.042*stain.y+.038*micro);
  float vigour=sat(.38+.47*exposed+.29*wave+.15*stain.w-.09*abs(bend));
@@ -198,21 +319,10 @@ void main(){
  // Edges taper before the highlight and in deep shade, without a second contour.
  float inkHold=clamp(.079+.44*wave+.34*stain.y+.24*vigour+.15*daub.x+.255*exposed,0.,1.);
  float coverage=smoothstep(.035,.48,inkHold+.36*(crisp-.50));
- float tooth=.012*dry.x+.006*daub.z+.006*dust.y;
- float hair=.029+.060*crisp+.021*(g-.5)+.011*lag;
- float joint=1.-smoothstep(hair-.65*aa,hair+.65*aa,d+tooth);
- joint=mix(joint,.16,smoothstep(.22,.62,aa));
  vec3 reserve=mix(shadowHue,paper,smoothstep(.00,.67,vkey+.044*seedval+.12*stain.z));
  float keep=sat(.105+.205*crisp+.54*exposed+.14*lag);
  float planes=clamp(.13+.38*crisp+.14*vigour+.20*exposed-.16*abs(bend),.18,.88);
  vec3 painted=mix(body,printDye,planes);
- if(byElement){
-  vec3 dye=elements[element];
-  float tone=sat(.66*val+.34*stepTone+.08*speckle);
-  vec3 pigmentBody=mix(ink,dye,.47+.53*smoothstep(.03,.53,tone));
-  pigmentBody=mix(pigmentBody,paper,.54*smoothstep(.52,.98,tone));
-  painted=mix(pigmentBody,painted,.086+.10*crisp);
- }
  painted=mix(painted,reserve,joint*coverage*keep);
  // Select long, restrained strokes from the forms. Keep the more finely etched ridges beneath.
  float drawPhase=24.2*relief+2.55*v.z+.54*v.x+.49*bend+.03+.48*turn;

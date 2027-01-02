@@ -59,7 +59,7 @@ class TemperaRenderer{
   draw(renderer,p,o,transparent){
     const {gl,w,h,model,fb}=renderer;
     const side=Math.min(w,h),fit=model.galleryID?renderer.fit:null;
-    const scale=(model.small?.89:.936)*side*p.zoom/(fit?.zoom||1);
+    const scale=(model.small?.9701:.936)*side*p.zoom/(fit?.zoom||1);
     const [,dye,line]=p.lag;
     const dx=line[0]+line[2],dy=line[1]+line[3];
     gl.bindVertexArray(this.vao);
@@ -75,11 +75,13 @@ class TemperaRenderer{
     gl.uniform2f(u.zoom,scale/w,scale/h);
     gl.uniform2f(u.shift,2*side*p.x/w,2*side*(p.y-(fit?.y||0))/h);
     gl.uniform4f(u.params,dx,dye[0]+dye[2]-.4*(dye[1]+dye[3]),1,1);
-    gl.uniform4f(u.style,.049,0,side,dy);
-    gl.uniform1f(u.definition,o.graphic);
+    gl.uniform1i(u.smallMolecule,!!model.small);
+    gl.uniform4f(u.style,.049,o.facets,side,dy);
+    gl.uniform1f(u.definition,model.small?o.moleculeGraphic:o.graphic);
     gl.uniform1f(u.pigmentBias,o.partition*.009);
     gl.uniform1i(u.byElement,!!model.elementPalette);
-    if(model.elementPalette)gl.uniform3fv(u['elements[0]'],elementPalette(model.elementPalette,4).flatMap(rgb));
+    gl.uniform1i(u.cpk,model.elementPalette==='cpk');
+    if(model.small)gl.uniform3fv(u['elements[0]'],elementPalette(model.elementPalette||'balance',4).flatMap(rgb));
     for(const k of keys)gl.uniform3fv(u[k],rgb(o[k]));
     gl.drawElements(gl.TRIANGLES,this.count,gl.UNSIGNED_INT,0);
     gl.bindVertexArray(null);
@@ -88,6 +90,7 @@ class TemperaRenderer{
     gl.disable(gl.DEPTH_TEST);
     gl.useProgram(this.post.p);
     const a=this.post.uniforms;
+    gl.uniform1i(a.smallMolecule,!!model.small);
     gl.uniform1i(a.depthTex,2);gl.uniform1i(a.inkTex,1);
     gl.uniform2f(a.size,w,h);gl.uniform2f(a.lag,dx,dy);
     gl.uniform3fv(a.sheet,paperRGB(o));gl.uniform3fv(a.ink,rgb(o.ink));gl.uniform3fv(a.coral,rgb(o.coral));

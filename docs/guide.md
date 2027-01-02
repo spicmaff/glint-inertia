@@ -57,7 +57,7 @@ To reproduce a [home page](../README.md) example, select the structure first, th
 | Riso | Calmodulin · [1CLL](https://www.rcsb.org/structure/1CLL) | DMSO | Space filling · Balance · Show H |
 | Raster | IgG2a · [1IGT](https://www.rcsb.org/structure/1IGT) | Aspirin | Ball and stick · Original · Hide H |
 | Ribbon · Tide | Myoglobin · [1A6M](https://www.rcsb.org/structure/1A6M) | Adamantane | Ball and stick · Original · Hide H |
-| Tempera | Crambin · [1CRN](https://www.rcsb.org/structure/1CRN) | [Vanillin](https://spicmaff.github.io/glint-inertia/studio/?scene=vanillin&lang=en) | Space filling · Original · Hide H |
+| Tempera | Crambin · [1CRN](https://www.rcsb.org/structure/1CRN) | [Vanillin](https://spicmaff.github.io/glint-inertia/studio/?scene=vanillin&lang=en) | Ball and stick · Balance · H on O, N, S |
 
 Each turn in the [protein](prints/proteins.webp) and [small molecule](prints/molecules.webp) animations takes six seconds (100 frames). Choose **Steady spin** for the same motion. Each structure has its own scale.
 
@@ -141,7 +141,11 @@ Open [crambin in Tempera](https://spicmaff.github.io/glint-inertia/studio/?galle
 
 Choose a palette and move **Pigment balance** to the right to give A more space, or left to favour B. **Swap pigments** exchanges the two colours without moving the boundary. The other swatches control the seam, ink, accents and paper. A custom background stays in place until you click **Automatic background**.
 
-The protein surface is a smoothed envelope of the visible atoms. Fine features can merge or disappear. The colour boundary and lines are decorative and carry no information about domains or experimental density. For small molecules, choose ball and stick to see the bonds or space filling to see how the atoms fit together. Select **Balance** or **CPK** to distinguish elements.
+The protein surface is a smoothed envelope of the visible atoms. Fine features can merge or disappear. The colour boundary and lines are decorative and carry no information about domains or experimental density.
+
+For small molecules, **Tempera** switches to **Pigment II**. Open [vanillin](https://spicmaff.github.io/glint-inertia/studio/?scene=vanillin&lang=en) and turn the model. The brushstrokes turn with each atom. **Facets** (26%) controls how distinct the patches of colour are. **Graphic detail** (73%) sharpens the transitions between light and shadow and brings out the fine strokes. The protein slider keeps its own setting.
+
+In **Ball and stick**, the two lines of each double bond stay separate. **Space filling** shows how the atoms fit together. **H on O, N, S** keeps only the hydrogen or deuterium sites bonded to those elements. In vanillin this leaves the H in the OH group visible. The molecular formula still includes all eight hydrogens.
 
 ## Riso and Raster
 

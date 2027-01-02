@@ -7,15 +7,19 @@
 
 [Glint-Molecules.html](../../downloads/Glint-Molecules.html?raw=true) contains 16 molecules and opens on caffeine. Select a molecule by name or use the arrows to step through the list.
 
+## Vanillin in Tempera
+
+[Open vanillin in Pigment II](https://spicmaff.github.io/glint-inertia/studio/?scene=vanillin&lang=en). **Facets** and **Graphic detail** control the paint on the atoms. The H in the OH group is visible. Choose **Hydrogen → Show** to see all eight.
+
 ## Caffeine in motion
 
-[Glint-Balance.html](../../downloads/Glint-Balance.html?raw=true) shows one molecule in all four renderers. The ball-and-stick models in the top row rotate in sync with the space-filling models below.
+[Glint-Balance.html](../../downloads/Glint-Balance.html?raw=true) shows one molecule in all five renderers. The ball-and-stick models in the top row rotate in sync with the space-filling models below.
 
-**Original** keeps each renderer’s inks. **Balance** picks distinct element colours from each renderer’s palette. **CPK** uses the same base colours across all four.
+**Original** keeps each renderer’s inks. **Balance** picks distinct element colours from each renderer’s palette. **CPK** uses the same base colours across all five.
 
 [![Caffeine in three palettes](caffeine-palettes.jpg)](../../downloads/Glint-Balance.html?raw=true)
 
-Each clip shows caffeine making one full turn in eight seconds (H.264, 30 fps). Hiding hydrogen leaves the formula and coordinates unchanged.
+The clips below show the first four renderers, with caffeine making one full turn in eight seconds (H.264, 30 fps). Hiding hydrogen leaves the formula and coordinates unchanged.
 
 | Palette | Hydrogen shown | Hydrogen hidden |
 | --- | --- | --- |

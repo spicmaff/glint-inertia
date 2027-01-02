@@ -115,6 +115,7 @@ function moleculeModel(model,scene,indices,settings){
     if(indices.has(a)&&indices.has(b))bonds.push([indices.get(a),indices.get(b),order]);
   }
   model.small=true;
+  model.spaceFill=!!spaceFill;
   const mode=atomColourMode(settings);
   model.elementPalette=mode==='style'?null:mode;
   model.bonds=bonds;
@@ -135,7 +136,7 @@ function bondRods(atoms,bonds){
     const a=atoms[i].xyz,b=atoms[j].xyz,d=diff(b,a);
     if(Math.hypot(...d)<1e-5)continue;
     if(order===1){
-      rods.push({a,b,r:.128});continue;
+      rods.push({a,b,r:.128,i,j});continue;
     }
     // Place multiple bonds in the local molecular plane. Offsets rotate with
     // the molecule, including when a bond is seen end-on.
@@ -154,7 +155,7 @@ function bondRods(atoms,bonds){
     if(!normal)normal=Math.hypot(axis[0],axis[1])>.01?unit([-axis[1],axis[0],0]):[1,0,0];
     function rod(offset,r,start=0,end=1){
       const p=t=>a.map((x,k)=>x+t*d[k]+offset*normal[k]);
-      rods.push({a:p(start),b:p(end),r});
+      rods.push({a:p(start),b:p(end),r,i,j});
     }
     if(order===3){
       for(const shift of [-.24,0,.24])rod(shift,.062);

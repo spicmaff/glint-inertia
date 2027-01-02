@@ -164,6 +164,14 @@ STUDIO = COMMON + """
   if(!same(original,draw()))throw Error('WebGL state after Tempera');
   change('protein','mol2');
   if(!model.small||model.atoms.length!==12||opt.mode!=='element')throw Error('Benzene');
+  $('fxTempera').click();
+  edit('facets','0');edit('graphic','82');
+  change('protein','initial');
+  if($('facets').offsetWidth||!$('partition').offsetWidth||$('graphic').value!=='57')
+    throw Error('Protein controls after Pigment II');
+  change('protein','mol2');
+  if($('facets').value!=='0'||$('graphic').value!=='82')throw Error('Pigment II settings lost');
+  $('fxOriginal').click();
   change('showH','hide');
   change('protein','initial');
   if(model.small||opt.hydrogen||opt.mode!=='segments'||!same(original,draw()))throw Error('Return to GFP');
@@ -266,6 +274,17 @@ MOLECULES = COMMON + """
     edit('angle','0');
   }
   if(prints.size!==5||!renderer.ribbon.body)throw Error('Five finishes');
+  $('fxTempera').click();
+  if(!$('facets').offsetWidth||$('partition').offsetWidth||$('graphic').value!=='73'||
+     $('facets').value!=='26')throw Error('Pigment II controls');
+  const coat=draw();
+  edit('facets','95');
+  const planes=draw();
+  edit('graphic','10');
+  if(same(coat,planes)||same(planes,draw())||opt.graphic!==.57)throw Error('Pigment II sliders');
+  edit('facets','26');
+  edit('graphic','73');
+  if(!same(coat,draw()))throw Error('Pigment II restore');
   $('fxRibbon').click();
   change('ribbonStyle','05');
   $('prev').click();

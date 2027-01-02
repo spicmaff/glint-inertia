@@ -37,8 +37,14 @@ def examples(page, root, images):
         print(key, actual)
         assert actual[:2] == [name, number] and actual[-1] == 0
         if key.islower():
-            assert actual[2] == (key in ('dmso', 'vanillin'))
+            assert actual[2] == (key == 'dmso')
             expected = ['balance', 'show'] if key in ['caffeine', 'dmso'] else ['style', 'hide']
+            if key == 'vanillin':
+                expected = ['balance', 'polar']
+                assert page.evaluate('''() => [
+                    model.atoms.length, model.rods.length, $('facets').value, $('graphic').value,
+                    $('partition').offsetWidth, $('pigmentII').textContent
+                ]''') == [12, 16, '26', '73', 0, 'Pigment II' if page.locator('html').get_attribute('lang') == 'en' else 'Пигмент II']
             assert actual[3:5] == expected
         if number == 3:
             assert actual[5] == '05'

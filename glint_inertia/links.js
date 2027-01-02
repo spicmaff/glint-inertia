@@ -24,6 +24,8 @@ function sceneLink(doc){
   const allowed=new Set(model.chains);
   const base=defaults(),style=changes(settings,base);
   delete style.press;delete style.mode;
+  // Distinguish an independent default from the old shared graphic slider.
+  if('graphic' in style)style.moleculeGraphic=settings.moleculeGraphic;
   if(style.palettes){
     style.palettes=style.palettes.map((p,i)=>{
       const overrides=Object.fromEntries(Object.entries(p.overrides).filter(([name])=>allowed.has(name)));

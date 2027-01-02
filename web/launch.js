@@ -40,7 +40,7 @@
     dmso: { render: 1, name: 'DMSO', balance: true, fill: true },
     aspirin: { render: 2, name: 'Aspirin' },
     adamantane: { render: 3, name: 'Adamantane' },
-    vanillin: { render: 4, name: 'Vanillin', fill: true },
+    vanillin: { render: 4, name: 'Vanillin', balance: true, hydrogen: 'polar' },
     compare: { render: 0, name: 'Caffeine', balance: true }
   }
   if (!Object.hasOwn(examples, key)) return
@@ -51,7 +51,7 @@
   if (index < 0) return
   if (example.name) {
     opt.atomColours = example.balance ? 'balance' : 'style'
-    opt.smallHydrogen = example.balance ? 'show' : 'hide'
+    opt.smallHydrogen = example.hydrogen || (example.balance ? 'show' : 'hide')
     opt.spaceFill = !!example.fill
   }
   pickSource((example.name ? 'mol' : '') + index)
