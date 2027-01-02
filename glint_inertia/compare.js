@@ -56,7 +56,8 @@ function mountComparison(){
     const hasH=input.atoms.some(a=>/^[HD]$/.test(a[3]));
     const allH=input.atoms.every(a=>/^[HD]$/.test(a[3]));
     hydrogen.disabled=!hasH||allH;
-    hydrogen.checked=hasH&&showHydrogens(input,cfg.smallHydrogen);
+    hydrogen.indeterminate=hasH&&!allH&&cfg.smallHydrogen==='polar';
+    hydrogen.checked=hasH&&!hydrogen.indeterminate&&showHydrogens(input,cfg.smallHydrogen);
     camera.view=input.view||identity;
     rows.forEach(({draw,tiles},i)=>{
       const mol=filterAtoms(input,{...cfg,spaceFill:!!i});

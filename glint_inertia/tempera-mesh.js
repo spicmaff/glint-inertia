@@ -150,31 +150,63 @@ const TemperaMesh=(()=>{
     return .55*Math.hypot(x,y,z)+.165*exposure+.014*(Math.sin(7*x+3*z)+Math.sin(7*y-3*x));
   }
 
-  // Keep the Studio's atom radii, explicit bonds and element slots for small
-  // molecules. A density envelope would swallow hydrogens and multiple bonds.
-  function molecule(atoms,rods,extent){
-    const vertices=[],indices=[];
-    function ring(centre,r,axis,u,v,angle,slot,connect,steps){
+  // Pigment II. Work on the rotated copy so this finish cannot change the
+  // atom radii or line weights of the other views in the comparison.
+  function molecule(atoms,rods,model){
+    const vertices=[],indices=[],contacts=atoms.map(()=>[]);
+    const isH=a=>/^[HD]$/.test(a.element);
+    let extent=0;
+    for(const a of atoms){
+      if(!model.spaceFill)a.radius*=isH(a)?.83:1.14;
+      extent=Math.max(extent,Math.hypot(...a.xyz)+a.radius);
+    }
+    // A single local brush direction per atom, away from its neighbours.
+    // Use the bond table once, even for double and triple bonds.
+    for(const [i,j] of model.bonds){
+      const ray=sub(atoms[j].xyz,atoms[i].xyz),dist=Math.hypot(...ray);
+      if(dist<1e-5)continue;
+      const v=unit(ray);
+      contacts[i].push({v,dist,r:atoms[j].radius});
+      contacts[j].push({v:v.map(x=>-x),dist,r:atoms[i].radius});
+    }
+    let flow,near,index=0;
+    function ring(centre,r,axis,u,v,angle,slot,connect,steps,along=0){
       const start=vertices.length;
       for(let j=0;j<steps;j++){
         const t=2*Math.PI*j/steps;
         const n=axis.map((x,k)=>Math.sin(angle)*x+Math.cos(angle)*(u[k]*Math.cos(t)+v[k]*Math.sin(t)));
         const p=centre.map((x,k)=>(x+r*n[k])/extent);
-        vertices.push([...p,...n,.57,relief(p,.57),...n,.1,slot]);
+        let contact=0;
+        if(slot)for(const e of near){
+          const dot=n[0]*e.v[0]+n[1]*e.v[1]+n[2]*e.v[2];
+          const weight=Math.max(0,(dot-.39)/.61);
+          contact+=weight*weight*(.24+.54*e.r/e.dist);
+        }
+        vertices.push([...p,...n,contact,along,...flow,.1+index,slot]);
         if(connect){
           const a=start+j,b=start+(j+1)%steps;
           indices.push(a-steps,b-steps,b,a-steps,b,a);
         }
       }
     }
-    const slices=atoms.length>120?8:18;
-    for(const a of atoms)for(let i=0;i<=slices;i++)
-      ring(a.xyz,a.radius,[0,0,1],[1,0,0],[0,1,0],Math.PI*(i/slices-.5),cpkIndex(a.element),i,2*slices);
-    for(const rod of rods){
-      const d=unit(sub(rod.b,rod.a)),u=unit(cross(d,Math.abs(d[2])<.9?[0,0,1]:[1,0,0]));
-      const v=cross(d,u);
-      ring(rod.a,rod.r,d,u,v,0,0,false,12);
-      ring(rod.b,rod.r,d,u,v,0,0,true,12);
+    const slices=atoms.length>120?8:24;
+    for(const a of atoms){
+      near=contacts[index++];
+      const dir=[0,0,0];
+      for(const c of near)for(let k=0;k<3;k++)dir[k]-=c.v[k]*c.r/(c.dist*c.dist);
+      flow=Math.hypot(...dir)>.02?unit(dir):(near[0]?.v||[0,1,0]);
+      for(let i=0;i<=slices;i++)
+        ring(a.xyz,a.radius,[0,0,1],[1,0,0],[0,1,0],Math.PI*(i/slices-.5),cpkIndex(a.element),i,2*slices);
+    }
+    for(const {a,b,r,i,j} of rods){
+      index++;
+      const d=unit(sub(b,a)),u=unit(cross(d,Math.abs(d[2])<.9?[0,0,1]:[1,0,0]));
+      const v=cross(d,u),len=Math.hypot(...sub(b,a));
+      const radius=r*(isH(atoms[i])||isH(atoms[j]) ? .54 : r<.10 ? .74 : .82);
+      const left=atoms[i].radius,visible=Math.max(.15,len-left-atoms[j].radius);
+      flow=d;
+      ring(a,radius,d,u,v,0,0,false,18,-left/visible);
+      ring(b,radius,d,u,v,0,0,true,18,(len-left)/visible);
     }
     return {vertices,indices};
   }
@@ -228,7 +260,7 @@ const TemperaMesh=(()=>{
     const rotate=([x,y,z])=>[0,1,2].map(k=>x*view[k]+y*view[k+3]+z*view[k+6]);
     const atoms=model.atoms.map(a=>({...a,xyz:rotate(a.xyz)}));
     const rods=(model.rods||[]).map(r=>({...r,a:rotate(r.a),b:rotate(r.b)}));
-    const {vertices,indices}=model.small?molecule(atoms,rods,model.extent):envelope(atoms);
+    const {vertices,indices}=model.small?molecule(atoms,rods,model):envelope(atoms);
     const data=new Float32Array(vertices.length*13);
     vertices.forEach((v,i)=>data.set(v,13*i));
     return {data,triangles:new Uint32Array(indices),...facets(vertices)};

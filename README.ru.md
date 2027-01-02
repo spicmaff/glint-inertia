@@ -38,11 +38,11 @@
   <a href="https://spicmaff.github.io/glint-inertia/studio/?scene=compare&amp;lang=ru"><picture>
     <source media="(max-width: 700px)" srcset="docs/prints/ru/molecules-mobile.jpg">
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/prints/ru/molecules.jpg">
-    <img width="100%" src="docs/prints/ru/molecules.webp" alt="Glint · кофеин, Riso · пространственная модель ДМСО, Raster · аспирин, Ribbon · адамантан, Темпера · ванилин. Сравнить десять вариантов кофеина.">
+    <img width="100%" src="docs/prints/ru/molecules.webp" alt="Glint · кофеин, Riso · пространственная модель ДМСО, Raster · аспирин, Ribbon · адамантан, Темпера · шаростержневая модель ванилина в «Пигменте II». Сравнить десять вариантов кофеина.">
   </picture></a>
 </p>
 
-**Glint** обводит каждый атом тонким контуром. В **Riso** оттенки получаются при наложении двух красок, а в **Raster** тени складываются из точек. В **Ribbon** лента повторяет изгибы белковой цепи. Малые молекулы этот рендер строит из вокселей. В **Темпере** две краски подчёркивают рельеф. Тонкие штрихи повторяют изгибы [крамбина](https://spicmaff.github.io/glint-inertia/studio/?scene=1CRN&lang=ru) и контуры отдельных атомов [ванилина](https://spicmaff.github.io/glint-inertia/studio/?scene=vanillin&lang=ru).
+**Glint** обводит каждый атом тонким контуром. В **Riso** оттенки получаются при наложении двух красок, а в **Raster** тени складываются из точек. В **Ribbon** лента повторяет изгибы белковой цепи. Малые молекулы этот рендер строит из вокселей. В **Темпере** две краски подчёркивают рельеф [крамбина](https://spicmaff.github.io/glint-inertia/studio/?scene=1CRN&lang=ru). Для малых молекул включается **«Пигмент II»**. У [ванилина](https://spicmaff.github.io/glint-inertia/studio/?scene=vanillin&lang=ru) короткие мазки огибают каждый атом, а в кольце хорошо видны двойные связи.
 
 [**Кофеин в десяти вариантах**](https://spicmaff.github.io/glint-inertia/studio/?scene=compare&lang=ru) — интерактивное сравнение пяти рендеров. Шаростержневые и пространственные модели вращаются синхронно. В режиме **Баланс** углерод в Glint тёмно-бирюзовый, в Riso — цвета индиго. В режиме **CPK** базовый цвет каждого элемента одинаков во всех десяти окнах.
 

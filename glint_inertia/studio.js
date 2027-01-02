@@ -26,7 +26,7 @@ const numeric=Object.values(controls).flat();
 const flags=['hetero','water','hydrogen'];
 const defaults=()=>({
   ...Object.fromEntries(numeric.map(([k,,,,,v])=>[k,v])),
-  graphic:.57,partition:0,ligands:'copper',...finishDefaults(),mode:'segments',palettes:readPalettes({}),
+  graphic:.57,moleculeGraphic:.73,facets:.26,partition:0,ligands:'copper',...finishDefaults(),mode:'segments',palettes:readPalettes({}),
   water:false,hydrogen:false,hetero:true,spaceFill:false,smallHydrogen:'auto',atomColours:'style'
 });
 let opt=defaults(),scene,model,renderer,pose;
@@ -99,12 +99,17 @@ function syncFinish(){
   const tempera=opt.press===4;
   document.querySelector('aside').classList.toggle('tempera',tempera);
   $('temperaOptions').hidden=!tempera;
-  $('temperaNote').hidden=!!model?.small;
-  $('graphic').value=Math.round(opt.graphic*100);
+  const small=!!model?.small;
+  $('temperaNote').hidden=small;
+  $('pigmentII').hidden=!small;
+  $('partition').parentElement.hidden=small;
+  $('facets').parentElement.hidden=!small;
+  $('facets').value=Math.round(opt.facets*100);
+  $('facetsVal').value=$('facets').value+'%';
+  $('graphic').value=Math.round((small?opt.moleculeGraphic:opt.graphic)*100);
   $('graphicVal').value=$('graphic').value+'%';
   $('partition').value=opt.partition;
   $('partitionVal').value=(opt.partition>0?'+':'')+opt.partition;
-  const small=!!model?.small;
   $('moleculeOptions').hidden=!small;
   document.querySelector('aside').classList.toggle('byElement',!!model?.elementPalette);
   $('atomColours').value=opt.atomColours;
@@ -163,7 +168,8 @@ function mount(){
   for(const key of Object.keys(finishLimits))$(key).oninput=e=>{
     opt[key]=+e.target.value/100;syncColours();wake();
   };
-  $('graphic').oninput=e=>{opt.graphic=+e.target.value/100;syncFinish();wake();};
+  $('graphic').oninput=e=>{opt[model?.small?'moleculeGraphic':'graphic']=+e.target.value/100;syncFinish();wake();};
+  $('facets').oninput=e=>{opt.facets=+e.target.value/100;syncFinish();wake();};
   $('partition').oninput=e=>{opt.partition=+e.target.value;syncFinish();wake();};
   mountPalette();
   mountStylePresets();
@@ -229,11 +235,15 @@ function styleData(o){
 function readStyle(s,modes,includeProfiles=true){
   const next=defaults();
   Object.assign(next,readFinish(s));
-  if(Number.isFinite(s.graphic))next.graphic=Math.min(1,Math.max(0,s.graphic));
+  for(const key of ['graphic','moleculeGraphic','facets']){
+    if(Number.isFinite(s[key]))next[key]=Math.min(1,Math.max(0,s[key]));
+  }
+  // Old styles shared one detail slider. Keep explicitly adjusted values.
+  if(!('moleculeGraphic' in s)&&next.graphic!==.57)next.moleculeGraphic=next.graphic;
   if(Number.isFinite(s.partition))next.partition=Math.round(Math.min(100,Math.max(-100,s.partition)));
   next.spaceFill=s.spaceFill===true;
   next.atomColours=atomColourMode(s);
-  if(['auto','show','hide'].includes(s.smallHydrogen))next.smallHydrogen=s.smallHydrogen;
+  if(['auto','show','hide','polar'].includes(s.smallHydrogen))next.smallHydrogen=s.smallHydrogen;
   if(['copper','jade','hidden'].includes(s.ligands))next.ligands=s.ligands;
   next.palettes=readPalettes(s);
   for(const [key,,min,max,step] of numeric)if(Number.isFinite(s[key]))next[key]=+Math.max(min,Math.min(max,Math.round(s[key]/step)*step)).toFixed(3);

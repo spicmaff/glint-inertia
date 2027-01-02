@@ -80,12 +80,14 @@
      <select id="geometry"><option value="sticks" data-ru="Шаростержневая">Ball and stick</option><option value="fill" data-ru="Пространственная">Space filling</option></select>
     </div>
     <div class="row"><label for="showH" data-ru="Водород">Hydrogen</label>
-     <select id="showH"><option value="auto">Auto</option><option value="show" data-ru="Показать">Show</option><option value="hide" data-ru="Скрыть">Hide</option></select>
+     <select id="showH"><option value="auto">Auto</option><option value="polar" data-ru="H при O, N, S">H on O, N, S</option><option value="show" data-ru="Показать">Show</option><option value="hide" data-ru="Скрыть">Hide</option></select>
     </div>
     <button id="goCompare" data-ru="Сравнить 10 вариантов">Compare 10 views</button>
     <small id="estimate" hidden data-ru="В файле нет таблицы связей. Редактор определил связи по расстояниям между атомами и показал их как одинарные.">The file has no bond table. The editor inferred bonds from interatomic distances and drew them as single bonds.</small>
    </div>
    <div id="temperaOptions" hidden>
+    <strong id="pigmentII" data-ru="Пигмент II">Pigment II</strong>
+    <div class="slider"><label for="facets" data-ru="Грани">Facets <output id="facetsVal" for="facets"></output></label><input id="facets" type="range" min="0" max="100" step="1"></div>
     <div class="slider"><label for="graphic" data-ru="Графичность">Graphic detail <output id="graphicVal" for="graphic"></output></label><input id="graphic" type="range" min="0" max="100" step="1"></div>
     <div class="row"><label for="pigments" data-ru="Палитра">Palette</label><select id="pigments"></select></div>
     <div class="slider"><label for="partition" data-ru="Баланс красок">Pigment balance <output id="partitionVal" for="partition"></output></label><input id="partition" type="range" min="-100" max="100" step="1"></div>

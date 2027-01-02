@@ -51,6 +51,8 @@ const run=new Function('document','location','assert','gallery','builtins','raw'
     for(const [i,m] of molecules.entries()){
       scene=moleculeScene(m);
       opt={...defaults(),press:i%5,atomColours:'balance',spaceFill:!!(i%2),mode:'element',smallHydrogen:'show'};
+      if(m.name==='Vanillin')Object.assign(opt,{press:4,spaceFill:false,smallHydrogen:'polar',
+        facets:.82,moleculeGraphic:.31,graphic:.56});
       model=filterAtoms(scene,opt);
       await roundtrip('mol'+i);
     }
