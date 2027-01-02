@@ -75,22 +75,38 @@
     if (!nav.contains(e.target) && !menu.contains(e.target)) showMenu(false)
   })
 
-  document.getElementById('watch').onclick = event => {
+  const watch = document.getElementById('watch')
+  watch.onclick = event => {
     if (!film.showModal || event.ctrlKey || event.metaKey || event.shiftKey) return
     event.preventDefault()
     film.showModal()
     video.play().catch(() => {})
   }
-  // The README links directly to the player. Keep sound under user control.
-  if (entry.searchParams.get('demo') === '1' && film.showModal) {
-    video.poster = 'assets/Five-renderers.jpg'
+  // The README links to the five-renderer reel. The homepage always plays the original.
+  const demo = entry.searchParams.get('demo')
+  const linkedFilm = demo === 'original' || demo === '1'
+  if (linkedFilm && film.showModal) {
+    if (demo === '1') {
+      const label = video.getAttribute('aria-label')
+      video.src = 'assets/Glint-Inertia-Web.mp4'
+      video.poster = 'assets/Five-renderers.jpg'
+      video.setAttribute('aria-label', document.documentElement.lang === 'ru'
+        ? 'Пять рендеров от Glint до «Темперы»' : 'Five renderers from Glint to Tempera')
+      film.addEventListener('close', () => {
+        video.src = watch.href
+        video.setAttribute('aria-label', label)
+      }, { once: true })
+    } else {
+      video.poster = 'assets/Glint-Inertia-Original.jpg'
+    }
     film.showModal()
   }
   document.getElementById('close').onclick = () => film.close()
   film.addEventListener('click', e => { if (e.target === film) film.close() })
   film.addEventListener('close', () => {
     const current = new URL(location.href)
-    if (current.searchParams.get('demo') === '1') {
+    if (linkedFilm && current.searchParams.get('demo') === demo) {
+      video.removeAttribute('poster')
       current.searchParams.delete('demo')
       history.replaceState(null, '', current)
     }
