@@ -23,8 +23,8 @@ When the model stops turning, the ink and fine lines drift across the atoms for 
 
 <p align="center">
   <a href="https://spicmaff.github.io/glint-inertia/?demo=1&amp;lang=en"><strong>Watch with sound · 20 s</strong></a> &emsp;
-  <a href="docs/media/Glint-Inertia.mp4?raw=true">Download 1080p</a> &ensp;
-  <a href="docs/media/Glint-Inertia-Web.mp4?raw=true">720p</a>
+  <a href="docs/media/Glint-Inertia.mp4?raw=true">Download 1080p · 60 fps</a> &ensp;
+  <a href="docs/media/Glint-Inertia-Web.mp4?raw=true">720p · 60 fps</a>
 </p>
 
 ## Proteins and small molecules
@@ -42,7 +42,7 @@ When the model stops turning, the ink and fine lines drift across the atoms for 
   </picture></a>
 </p>
 
-**Glint** draws a fine outline around each atom. **Riso** layers two inks, while **Raster** uses halftone dots for shadows. **Ribbon** traces the fold of a protein chain and uses voxels to draw small molecules. **Tempera** lays two colours over the folds of [crambin](https://spicmaff.github.io/glint-inertia/studio/?scene=1CRN&lang=en). For small molecules it switches to **Pigment II**. In [vanillin](https://spicmaff.github.io/glint-inertia/studio/?scene=vanillin&lang=en), short strokes follow the curve of each atom. The double bonds stay visible.
+**Glint** draws a fine outline around each atom. **Riso** layers two inks, while [**Raster**](https://spicmaff.github.io/glint-inertia/studio/?gallery=4AKE&render=raster&lang=en) uses halftone dots in the midtones. **Ribbon** traces the fold of a protein chain and uses voxels to draw small molecules. **Tempera** lays two colours over the folds of [crambin](https://spicmaff.github.io/glint-inertia/studio/?scene=1CRN&lang=en). For small molecules it switches to **Pigment II**. In [vanillin](https://spicmaff.github.io/glint-inertia/studio/?scene=vanillin&lang=en), short strokes follow the curve of each atom. The double bonds stay visible.
 
 [**Compare all five renderers on caffeine**](https://spicmaff.github.io/glint-inertia/studio/?scene=compare&lang=en). The ball-and-stick and space-filling models rotate in sync. With **Balance**, carbon is deep teal in Glint and indigo in Riso. Switch to **CPK** to give each element the same base colour in all ten views.
 

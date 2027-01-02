@@ -155,13 +155,17 @@ In **Ball and stick**, the two lines of each double bond stay separate. **Space 
 
 ### Ink and paper
 
-**Riso** starts with indigo and rose. A third colour appears where the two inks overlap. **Raster** builds shadows from dots. Change their size under **Colour and lighting**.
+**Riso** starts with indigo and rose. A third colour appears where the two inks overlap.
+
+Turn [adenylate kinase in Raster](https://spicmaff.github.io/glint-inertia/studio/?gallery=4AKE&render=raster&lang=en). The highlights stay clear, dots appear in the midtones, and the deepest shadows fill with navy ink. The dot grid stays still as the protein turns. Gold and blue bring out the surface relief. They do not mark protein domains. Adjust **Dot size** under **Colour and lighting**.
+
+Small molecules appear on navy paper in **Original**. **Balance** and **CPK** use lighter paper so dark carbon atoms stand out. A background you choose stays in place when you switch modes.
 
 | Control | Effect |
 | --- | --- |
 | **Effect strength** | At zero you see the underlying shading. Increase the value to bring out the print texture. |
 | **Ink mix** | Sets how much the Riso or Raster inks change the base colours. |
-| **Highlights** in Raster | **Paper** shrinks dots in bright areas, **Matte** removes the glint and **Gloss** adds a reflection. |
+| **Highlights** in Raster | **Paper** leaves the highlights clear of dots, **Matte** removes the glint and **Gloss** adds a reflection. |
 | **Background** | Sets the colour outside the model. In Raster, turn off **Circle** and **Paper grain** for a flat background. **Automatic background** matches the paper again and restores the default circle and grain. |
 
 ### Lighting correction
@@ -276,8 +280,8 @@ Run `python3 build.py --release` in a clean checkout to verify all five download
 
 <p align="center">
   <a href="https://spicmaff.github.io/glint-inertia/?demo=1&amp;lang=en"><strong>Watch with sound · 20 s</strong></a> &emsp;
-  <a href="media/Glint-Inertia.mp4?raw=true">Download 1080p · 48 fps</a> &ensp;
-  <a href="media/Glint-Inertia-Web.mp4?raw=true">720p · 48 fps</a>
+  <a href="media/Glint-Inertia.mp4?raw=true">Download 1080p · 60 fps</a> &ensp;
+  <a href="media/Glint-Inertia-Web.mp4?raw=true">720p · 60 fps</a>
 </p>
 
 ---

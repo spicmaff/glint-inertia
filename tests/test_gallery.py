@@ -41,6 +41,7 @@ class GalleryTests(unittest.TestCase):
                 self.assertIn(f'src="{folder}Five-renderers.webp"', page)
                 self.assertIn(f'srcset="{folder}Five-renderers.jpg"', page)
                 self.assertIn('20 с</strong>' if lang == 'ru' else '20 s</strong>', page)
+                self.assertEqual(page.count('60 кадров/с' if lang == 'ru' else '60 fps'), 2)
                 for video in ('Glint-Inertia.mp4', 'Glint-Inertia-Web.mp4'):
                     self.assertIn(f'href="{folder}{video}?raw=true"', page)
                     self.assertTrue((ROOT / 'docs/media' / video).is_file())

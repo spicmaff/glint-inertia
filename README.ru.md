@@ -23,8 +23,8 @@
 
 <p align="center">
   <a href="https://spicmaff.github.io/glint-inertia/?demo=1&amp;lang=ru"><strong>Смотреть со звуком · 20 с</strong></a> &emsp;
-  <a href="docs/media/Glint-Inertia.mp4?raw=true">Скачать 1080p</a> &ensp;
-  <a href="docs/media/Glint-Inertia-Web.mp4?raw=true">720p</a>
+  <a href="docs/media/Glint-Inertia.mp4?raw=true">Скачать 1080p · 60 кадров/с</a> &ensp;
+  <a href="docs/media/Glint-Inertia-Web.mp4?raw=true">720p · 60 кадров/с</a>
 </p>
 
 ## Белки и малые молекулы
@@ -42,7 +42,7 @@
   </picture></a>
 </p>
 
-**Glint** обводит каждый атом тонким контуром. В **Riso** оттенки получаются при наложении двух красок, а в **Raster** тени складываются из точек. В **Ribbon** лента повторяет изгибы белковой цепи. Малые молекулы этот рендер строит из вокселей. В **Темпере** две краски подчёркивают рельеф [крамбина](https://spicmaff.github.io/glint-inertia/studio/?scene=1CRN&lang=ru). Для малых молекул включается **«Пигмент II»**. У [ванилина](https://spicmaff.github.io/glint-inertia/studio/?scene=vanillin&lang=ru) короткие мазки огибают каждый атом, а в кольце хорошо видны двойные связи.
+**Glint** обводит каждый атом тонким контуром. В **Riso** оттенки получаются при наложении двух красок, а в [**Raster**](https://spicmaff.github.io/glint-inertia/studio/?gallery=4AKE&render=raster&lang=ru) мелкие точки видны в полутенях. В **Ribbon** лента повторяет изгибы белковой цепи. Малые молекулы этот рендер строит из вокселей. В **Темпере** две краски подчёркивают рельеф [крамбина](https://spicmaff.github.io/glint-inertia/studio/?scene=1CRN&lang=ru). Для малых молекул включается **«Пигмент II»**. У [ванилина](https://spicmaff.github.io/glint-inertia/studio/?scene=vanillin&lang=ru) короткие мазки огибают каждый атом, а в кольце хорошо видны двойные связи.
 
 [**Кофеин в десяти вариантах**](https://spicmaff.github.io/glint-inertia/studio/?scene=compare&lang=ru) — интерактивное сравнение пяти рендеров. Шаростержневые и пространственные модели вращаются синхронно. В режиме **Баланс** углерод в Glint тёмно-бирюзовый, в Riso — цвета индиго. В режиме **CPK** базовый цвет каждого элемента одинаков во всех десяти окнах.
 

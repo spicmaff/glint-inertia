@@ -75,6 +75,22 @@ custom.palettes[2].showGrain=false;
 custom.palettes[2].remap['#000000']='#ffffff';
 custom.palettes[1].overrides.A='#654321';
 custom.press=2;
+// The same Raster palette is portable between models. Only the automatic
+// background changes. User-selected stock, background and circle win.
+const plate=studio.forPress(config,2);
+assert.equal(studio.swatch(plate,'keyInk'),'#131f2b');
+assert.equal(studio.swatch(plate,'rasterSheet'),'#f5c152');
+assert.equal(studio.swatch(plate,'litPaper'),'#fdf4cc');
+const stockOf=(o,small)=>studio.swatch(o,'background',small);
+const lightStock=stockOf(plate,false);
+assert.notEqual(stockOf(plate,true),lightStock);
+for(const atomColours of ['cpk','balance'])assert.equal(stockOf({...plate,atomColours},true),lightStock);
+assert.equal(stockOf({...plate,pressMix:0},true),plate.paper);
+for(const paint of [{background:'#123abc'},{rasterSheet:'#dec123'}]){
+  const edited={...plate,paint};
+  assert.equal(stockOf(edited,true),stockOf(edited,false));
+}
+assert.equal(studio.swatch({...plate,paint:{disc:'#abcdef'}},'disc',true),'#abcdef');
 const stored=JSON.parse(JSON.stringify(studio.styleData(custom))).settings;
 assert.deepEqual(studio.readStyle(stored,modes),custom);
 const [a,b]=studio.paneOptions(custom,'duet');

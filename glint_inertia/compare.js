@@ -6,7 +6,7 @@ function mountComparison(){
   const cfg={...defaults(),mode:'element',atomColours:'balance'};
   const tide=ribbonStyles.find(style=>style.id==='05');
   applyRibbonStyle(cfg,tide);
-  const titles=['Glint','Riso','Raster','Ribbon','Tempera'],inks=['#222824','#203aa3','#211e13','#fff7e2','#263637'];
+  const titles=['Glint','Riso','Raster','Ribbon','Tempera'],inks=['#222824','#203aa3','#fdf4cc','#fff7e2','#263637'];
   const camera={view:identity,x:0,y:-.04,yaw:0,pitch:0,zoom:.941,lag:new Inertia().sample(0)};
   const rows=[];
   let theta=0,spin=false,mark=null,request=0,dragX=null,hydrogenChanged=false;
@@ -22,7 +22,7 @@ function mountComparison(){
       key.className='localKey';key.style.color=inks[i];
       div.append(canvas,label,key);
       $('grid'+index).append(div);
-      return {ctx:canvas.getContext('2d',{alpha:false}),key};
+      return {ctx:canvas.getContext('2d',{alpha:false}),key,label};
     });
     return {draw,tiles};
   }
@@ -74,7 +74,10 @@ function mountComparison(){
         }
       }
       chips($('key'+i),cfg.atomColours==='cpk'?cpkPalette:null);
-      tiles.forEach(({key},j)=>chips(key,cfg.atomColours==='balance'?balancePalettes[j]:null));
+      tiles.forEach(({key,label},j)=>{
+        if(j===2)label.style.color=key.style.color=darkStock(forPress(cfg,j),true)?inks[j]:'#131f2b';
+        chips(key,cfg.atomColours==='balance'?balancePalettes[j]:null);
+      });
     });
     mark=null;update();
   }

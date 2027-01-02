@@ -45,6 +45,15 @@ STUDIO = COMMON + """
   $('autoML').click();
   if (same(paper,draw())) throw Error('Raster ML toggle');
   $('autoML').click();
+  for (const mode of ['1','0']) {
+    change('rasterLight',mode);
+    if(same(paper,draw()))throw Error('Raster highlight '+mode);
+  }
+  change('rasterLight','2');
+  edit('pressDots',185);
+  if(same(paper,draw()))throw Error('Raster dot size');
+  edit('pressDots',100);
+  if(!same(paper,draw()))throw Error('Raster settings restore');
   edit('keyInk','#449922');
   if (same(paper,draw())) throw Error('Raster ink');
   for(const name of finishes){
