@@ -98,36 +98,47 @@ def landing(page, root):
     page.wait_for_function("() => Number(document.querySelector('#angle').value) > 5")
     print('GFP motion, keyboard and drag passed')
     video = page.locator('#film video')
-    original = 'assets/Glint-Inertia-Original.mp4'
-    assert page.get_attribute('#watch', 'href') == video.get_attribute('src') == original
+    current = 'assets/Glint-Inertia-Web.mp4?v=print-cut'
+    cover = 'assets/Five-renderers.jpg?v=print-cut'
+    assert page.get_attribute('#watch', 'href') == video.get_attribute('src') == current
+    assert page.locator('#watch small').text_content() == '0:20'
+    assert not video.get_attribute('poster')
+    assert 'caffeine' in video.get_attribute('aria-label')
     page.click('#watch')
     page.wait_for_selector('dialog[open]')
-    if video.evaluate("""v => !!v.canPlayType('video/mp4; codecs="avc1.42E01E"')"""):
+    assert video.get_attribute('poster') == cover
+    if video.evaluate("""v => !!v.canPlayType('video/mp4; codecs="avc1.640029"')"""):
         page.wait_for_function("() => document.querySelector('video').currentTime > 0")
+        assert video.evaluate('v => [v.duration, v.videoWidth, v.videoHeight]') == [20, 1280, 720]
         print('MP4 playback passed')
     else:
         print('This Chromium build does not support H.264')
     page.keyboard.press('Escape')
     page.wait_for_function("() => document.querySelector('video').paused")
-    for demo, src, poster, title in [
-        ('original', original, 'Glint-Inertia-Original.jpg', 'гемоглобин'),
-        ('1', 'assets/Glint-Inertia-Web.mp4', 'Five-renderers.jpg', 'Темперы'),
+    for demo, lang, src, poster, title in [
+        ('1', 'en', current, cover, 'caffeine'),
+        ('1', 'ru', current, cover, 'кофеина'),
+        ('original', 'ru', 'assets/Glint-Inertia-Original.mp4',
+         'assets/Glint-Inertia-Original.jpg', 'гемоглобин'),
     ]:
-        page.goto(root + f'?demo={demo}&lang=ru')
+        page.goto(root + f'?demo={demo}&lang={lang}')
         page.wait_for_selector('#film[open]')
         assert video.evaluate('v => v.paused')
         assert video.get_attribute('src') == src
-        assert video.get_attribute('poster') == 'assets/' + poster
+        assert video.get_attribute('poster') == poster
         assert title in video.get_attribute('aria-label')
-        assert page.locator('#proteins .tempera .cap span').text_content() == 'Темпера'
+        if lang == 'ru':
+            assert page.locator('#proteins .tempera .cap span').text_content() == 'Темпера'
         page.click('#close')
-        page.wait_for_url(root + '?lang=ru')
+        page.wait_for_url(root + '?lang=' + lang)
+        assert not video.get_attribute('poster')
         page.click('#watch')
         page.wait_for_selector('#film[open]')
-        assert video.evaluate('v => v.src') == root + original
-        assert not video.get_attribute('poster')
-        assert 'гемоглобин' in video.get_attribute('aria-label')
+        assert video.evaluate('v => v.src') == root + current
+        assert video.get_attribute('poster') == cover
+        assert ('кофеина' if lang == 'ru' else 'caffeine') in video.get_attribute('aria-label')
         page.keyboard.press('Escape')
+    print('Demo links, languages and return to the 20-second film passed')
     page.goto(root)
     page.click('.launch')
     page.wait_for_url('**/studio/')

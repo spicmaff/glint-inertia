@@ -17,12 +17,12 @@ When the model stops turning, the ink and fine lines drift across the atoms for 
 <p align="center">
   <a href="https://spicmaff.github.io/glint-inertia/?demo=1&amp;lang=en"><picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/Five-renderers.jpg">
-    <img width="100%" src="docs/media/Five-renderers.webp" alt="Five renderers in motion. GFP, calmodulin, immunoglobulin G2a, myoglobin and crambin.">
+    <img width="100%" src="docs/media/Five-renderers.webp" alt="GFP and caffeine in Glint, four more pairs in Riso, Raster, Ribbon and Tempera, then a flight through the GroEL ring.">
   </picture></a>
 </p>
 
 <p align="center">
-  <a href="https://spicmaff.github.io/glint-inertia/?demo=1&amp;lang=en"><strong>Watch with sound · 15 s</strong></a> &emsp;
+  <a href="https://spicmaff.github.io/glint-inertia/?demo=1&amp;lang=en"><strong>Watch with sound · 20 s</strong></a> &emsp;
   <a href="docs/media/Glint-Inertia.mp4?raw=true">Download 1080p</a> &ensp;
   <a href="docs/media/Glint-Inertia-Web.mp4?raw=true">720p</a>
 </p>

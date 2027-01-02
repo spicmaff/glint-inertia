@@ -17,12 +17,12 @@
 <p align="center">
   <a href="https://spicmaff.github.io/glint-inertia/?demo=1&amp;lang=ru"><picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/Five-renderers.jpg">
-    <img width="100%" src="docs/media/Five-renderers.webp" alt="Пять рендеров в движении. GFP, кальмодулин, иммуноглобулин G2a, миоглобин и крамбин.">
+    <img width="100%" src="docs/media/Five-renderers.webp" alt="GFP и кофеин в Glint, ещё четыре пары в Riso, Raster, Ribbon и «Темпере», затем пролёт сквозь кольцо GroEL.">
   </picture></a>
 </p>
 
 <p align="center">
-  <a href="https://spicmaff.github.io/glint-inertia/?demo=1&amp;lang=ru"><strong>Смотреть со звуком · 15 с</strong></a> &emsp;
+  <a href="https://spicmaff.github.io/glint-inertia/?demo=1&amp;lang=ru"><strong>Смотреть со звуком · 20 с</strong></a> &emsp;
   <a href="docs/media/Glint-Inertia.mp4?raw=true">Скачать 1080p</a> &ensp;
   <a href="docs/media/Glint-Inertia-Web.mp4?raw=true">720p</a>
 </p>

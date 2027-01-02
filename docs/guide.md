@@ -270,14 +270,14 @@ Run `python3 build.py --release` in a clean checkout to verify all five download
 <p align="center">
   <a href="https://spicmaff.github.io/glint-inertia/?demo=1&amp;lang=en"><picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="media/Five-renderers.jpg">
-    <img width="100%" src="media/Five-renderers.webp" alt="Five renderers in motion. GFP, calmodulin, immunoglobulin G2a, myoglobin and crambin.">
+    <img width="100%" src="media/Five-renderers.webp" alt="GFP and caffeine in Glint, four more pairs in Riso, Raster, Ribbon and Tempera, then a flight through the GroEL ring.">
   </picture></a>
 </p>
 
 <p align="center">
-  <a href="https://spicmaff.github.io/glint-inertia/?demo=1&amp;lang=en"><strong>Watch with sound · 15 s</strong></a> &emsp;
+  <a href="https://spicmaff.github.io/glint-inertia/?demo=1&amp;lang=en"><strong>Watch with sound · 20 s</strong></a> &emsp;
   <a href="media/Glint-Inertia.mp4?raw=true">Download 1080p · 48 fps</a> &ensp;
-  <a href="media/Glint-Inertia-Web.mp4?raw=true">720p · 24 fps</a>
+  <a href="media/Glint-Inertia-Web.mp4?raw=true">720p · 48 fps</a>
 </p>
 
 ---

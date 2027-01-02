@@ -270,14 +270,14 @@ node tests/hemoglobin.cjs
 <p align="center">
   <a href="https://spicmaff.github.io/glint-inertia/?demo=1&amp;lang=ru"><picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="media/Five-renderers.jpg">
-    <img width="100%" src="media/Five-renderers.webp" alt="Пять рендеров в движении. GFP, кальмодулин, иммуноглобулин G2a, миоглобин и крамбин.">
+    <img width="100%" src="media/Five-renderers.webp" alt="GFP и кофеин в Glint, ещё четыре пары в Riso, Raster, Ribbon и «Темпере», затем пролёт сквозь кольцо GroEL.">
   </picture></a>
 </p>
 
 <p align="center">
-  <a href="https://spicmaff.github.io/glint-inertia/?demo=1&amp;lang=ru"><strong>Смотреть со звуком · 15 с</strong></a> &emsp;
+  <a href="https://spicmaff.github.io/glint-inertia/?demo=1&amp;lang=ru"><strong>Смотреть со звуком · 20 с</strong></a> &emsp;
   <a href="media/Glint-Inertia.mp4?raw=true">Скачать 1080p · 48 кадров/с</a> &ensp;
-  <a href="media/Glint-Inertia-Web.mp4?raw=true">720p · 24 кадра/с</a>
+  <a href="media/Glint-Inertia-Web.mp4?raw=true">720p · 48 кадров/с</a>
 </p>
 
 ---

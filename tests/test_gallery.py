@@ -40,12 +40,22 @@ class GalleryTests(unittest.TestCase):
                 self.assertIn(f'<a href="{player}"><picture>', page)
                 self.assertIn(f'src="{folder}Five-renderers.webp"', page)
                 self.assertIn(f'srcset="{folder}Five-renderers.jpg"', page)
+                self.assertIn('20 с</strong>' if lang == 'ru' else '20 s</strong>', page)
                 for video in ('Glint-Inertia.mp4', 'Glint-Inertia-Web.mp4'):
                     self.assertIn(f'href="{folder}{video}?raw=true"', page)
                     self.assertTrue((ROOT / 'docs/media' / video).is_file())
             preview = (ROOT / 'docs/media/Five-renderers.webp').read_bytes()
             self.assertIn(b'ANIM', preview)
             self.assertIn(b'ANMF', preview)
+            # WebP animation frame durations are 24-bit millisecond counts.
+            pos = 12
+            duration = 0
+            while pos + 8 <= len(preview):
+                size = int.from_bytes(preview[pos+4:pos+8], 'little')
+                if preview[pos:pos+4] == b'ANMF':
+                    duration += int.from_bytes(preview[pos+20:pos+23], 'little')
+                pos += 8 + size + size % 2
+            self.assertEqual(duration, 20_000)
 
     def test_selected_prints(self):
         for suffix in ('.md', '.ru.md'):
