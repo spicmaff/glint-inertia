@@ -91,9 +91,11 @@ def landing(page, root):
     page.mouse.up()
     page.wait_for_function("() => Number(document.querySelector('#angle').value) > 5")
     print('GFP motion, keyboard and drag passed')
+    video = page.locator('#film video')
+    original = 'assets/Glint-Inertia-Original.mp4'
+    assert page.get_attribute('#watch', 'href') == video.get_attribute('src') == original
     page.click('#watch')
     page.wait_for_selector('dialog[open]')
-    video = page.locator('video')
     if video.evaluate("""v => !!v.canPlayType('video/mp4; codecs="avc1.42E01E"')"""):
         page.wait_for_function("() => document.querySelector('video').currentTime > 0")
         print('MP4 playback passed')
@@ -101,12 +103,25 @@ def landing(page, root):
         print('This Chromium build does not support H.264')
     page.keyboard.press('Escape')
     page.wait_for_function("() => document.querySelector('video').paused")
-    page.goto(root + '?demo=1&lang=ru')
-    page.wait_for_selector('#film[open]')
-    assert video.evaluate('v => v.paused && v.poster.endsWith("/assets/Five-renderers.jpg")')
-    assert page.locator('#proteins .tempera .cap span').text_content() == 'Темпера'
-    page.click('#close')
-    page.wait_for_url(root + '?lang=ru')
+    for demo, src, poster, title in [
+        ('original', original, 'Glint-Inertia-Original.jpg', 'гемоглобин'),
+        ('1', 'assets/Glint-Inertia-Web.mp4', 'Five-renderers.jpg', 'Темперы'),
+    ]:
+        page.goto(root + f'?demo={demo}&lang=ru')
+        page.wait_for_selector('#film[open]')
+        assert video.evaluate('v => v.paused')
+        assert video.get_attribute('src') == src
+        assert video.get_attribute('poster') == 'assets/' + poster
+        assert title in video.get_attribute('aria-label')
+        assert page.locator('#proteins .tempera .cap span').text_content() == 'Темпера'
+        page.click('#close')
+        page.wait_for_url(root + '?lang=ru')
+        page.click('#watch')
+        page.wait_for_selector('#film[open]')
+        assert video.evaluate('v => v.src') == root + original
+        assert not video.get_attribute('poster')
+        assert 'гемоглобин' in video.get_attribute('aria-label')
+        page.keyboard.press('Escape')
     page.goto(root)
     page.click('.launch')
     page.wait_for_url('**/studio/')
