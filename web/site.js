@@ -79,25 +79,26 @@
   watch.onclick = event => {
     if (!film.showModal || event.ctrlKey || event.metaKey || event.shiftKey) return
     event.preventDefault()
+    video.poster = video.dataset.poster
     film.showModal()
     video.play().catch(() => {})
   }
-  // The README links to the five-renderer reel. The homepage always plays the original.
+  // Shared links open paused. Load the poster only when the player opens.
   const demo = entry.searchParams.get('demo')
   const linkedFilm = demo === 'original' || demo === '1'
   if (linkedFilm && film.showModal) {
-    if (demo === '1') {
+    if (demo === 'original') {
       const label = video.getAttribute('aria-label')
-      video.src = 'assets/Glint-Inertia-Web.mp4'
-      video.poster = 'assets/Five-renderers.jpg'
+      video.src = 'assets/Glint-Inertia-Original.mp4'
+      video.poster = 'assets/Glint-Inertia-Original.jpg'
       video.setAttribute('aria-label', document.documentElement.lang === 'ru'
-        ? 'Пять рендеров от Glint до «Темперы»' : 'Five renderers from Glint to Tempera')
+        ? 'GFP, гемоглобин, нуклеосома и GroEL' : 'GFP, haemoglobin, nucleosome and GroEL')
       film.addEventListener('close', () => {
-        video.src = watch.href
+        video.setAttribute('src', watch.getAttribute('href'))
         video.setAttribute('aria-label', label)
       }, { once: true })
     } else {
-      video.poster = 'assets/Glint-Inertia-Original.jpg'
+      video.poster = video.dataset.poster
     }
     film.showModal()
   }
@@ -106,10 +107,10 @@
   film.addEventListener('close', () => {
     const current = new URL(location.href)
     if (linkedFilm && current.searchParams.get('demo') === demo) {
-      video.removeAttribute('poster')
       current.searchParams.delete('demo')
       history.replaceState(null, '', current)
     }
+    video.removeAttribute('poster')
     video.pause()
     video.currentTime = 0
   })
