@@ -96,11 +96,11 @@ dialog::backdrop{background:#271e1250}
 #finishes button::after{content:"";margin-left:auto;width:8px;height:8px;background:var(--chip2);box-shadow:-10px 0 var(--chip1)}
 #fxOriginal{--chip1:#408d80;--chip2:#e56b40}
 #fxRiso{--chip1:#5b69d2;--chip2:#fb517e}
-#fxRaster{--chip1:#282218;--chip2:#ffcb18}
+#fxRaster{--chip1:#131f2b;--chip2:#f5c152}
 #fxRibbon{--chip1:#319893;--chip2:#a9e3ce}
 #finishes [aria-pressed=true]{background:var(--ink);color:white;border-color:transparent}
 #fxRiso[aria-pressed=true]{background:#233d9b;--chip1:#a8b7ff}
-#fxRaster[aria-pressed=true]{background:#ffcb18;color:#181917;--chip2:#fffbeb}
+#fxRaster[aria-pressed=true]{background:#f5c152;color:#131f2b;--chip2:#fdf4cc}
 #fxRibbon[aria-pressed=true]{background:#101b2c;color:#fcf5dd}
 #finishOptions{display:grid;gap:11px;padding-bottom:14px;border-bottom:1px solid var(--border)}
 #finishOptions .row{justify-content:space-between}

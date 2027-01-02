@@ -32,8 +32,8 @@ const stock={
   cream:[1,.945,.812], shadeTint:[.52,.46,.44], warmth:[.05,.024,0],
   risoA:[.108,.203,.70], risoB:[1,.165,.485], risoSheet:[.978,.947,.877],
   screenA:[.21,.105,.03], screenB:[.01,.21,.115],
-  keyInk:[.05,.041,.032], rasterSheet:[.996,.775,.015], disc:[.994,.971,.865],
-  litPaper:[1,.982,.87], glossTint:[1,.815,.32], glossCore:[1,.982,.866]
+  keyInk:rgb('#131f2b'), rasterSheet:rgb('#f5c152'), disc:rgb('#ffe4a0'),
+  litPaper:rgb('#fdf4cc'), glossTint:[1,.815,.32], glossCore:[1,.982,.866]
 };
 const fades=['fade0','fade1','fade2'];
 const isHex=s=>typeof s==='string'&&/^#[a-f0-9]{6}$/i.test(s);
@@ -65,28 +65,38 @@ function transitionRGB(o,i){
   if(!o.press)return rgb(o[keys[(i+1)%3]]);
   return transitionColour(key,i);
 }
-function paperRGB(o){
+// The molecule sits on the dark half of the Raster print. The ink swatch
+// remains gold. A saved stock or background takes precedence on either side.
+function darkStock(o,small){
+  return small&&o.press===2&&o.atomColours==='style'&&!o.paint.rasterSheet&&!o.paint.background;
+}
+function paperRGB(o,small=false){
   if(o.paint.background)return rgb(o.paint.background);
   if(o.press===3)return rgb('#f8f7f3');
   const p=rgb(o.paper);
   if(!o.press||o.press===4)return p;
   const sheet=o.press===1?'risoSheet':'rasterSheet';
-  const base=o.paint[sheet]?rgb(o.paint[sheet]):stock[sheet];
-  return p.map((v,i)=>v+(base[i]-v)*o.pressInk*o.pressMix);
+  const base=darkStock(o,small)?rgb('#152635'):o.paint[sheet]?rgb(o.paint[sheet]):stock[sheet];
+  const amount=o.pressInk*o.pressMix;
+  const coverage=o.press===2?amount*(2-amount):amount;
+  return p.map((v,i)=>v+(base[i]-v)*coverage);
 }
-function swatch(o,k){
-  if(k==='background')return hex(paperRGB(o));
+function swatch(o,k,small=false){
+  if(k==='background')return hex(paperRGB(o,small));
   if(keys.includes(k))return o[k];
   if(o.paint[k])return o.paint[k];
+  if(k==='disc'&&darkStock(o,small))return '#203a4b';
   if(Ribbon.fields[k])return Ribbon.fields[k];
   if(fades.includes(k))return hex(transitionRGB(o,fades.indexOf(k)));
   return hex(stock[k]);
 }
-function applyColours(gl,u,o){
+function applyColours(gl,u,o,small=false){
   const paint=o.paint;
   for(const k of keys)gl.uniform3fv(u[k],rgb(o[k]));
   for(const k of Object.keys(stock))gl.uniform3fv(u[k],paint[k]?rgb(paint[k]):stock[k]);
-  gl.uniform3fv(u.background,paperRGB(o));
+  if(darkStock(o,small)&&!paint.disc)gl.uniform3fv(u.disc,rgb(swatch(o,'disc',small)));
+  gl.uniform1i(u.customRaster,['keyInk','rasterSheet','litPaper'].some(k=>paint[k]&&paint[k]!==hex(stock[k])));
+  gl.uniform3fv(u.background,paperRGB(o,small));
   gl.uniform1i(u.customBackground,!!paint.background);
   gl.uniform1i(u.customDisc,!!paint.disc);
   gl.uniform1i(u.showDisc,o.showDisc);
@@ -252,14 +262,14 @@ function syncColours(){
   for(const k of Object.keys(paintLabels)){
     $(k).parentNode.hidden=!visible.includes(k);
     if(!visible.includes(k))continue;
-    const value=swatch(o,k);
+    const value=swatch(o,k,model?.small);
     $(k).value=value;
     if(document.activeElement!==$(k+'Hex'))$(k+'Hex').value=value;
   }
   $('paperOptions').hidden=o.press!==2;
   for(const k of ['showDisc','showGrain'])$(k).checked=o[k];
   for(const k of ['disc','discHex'])$(k).disabled=!o.showDisc;
-  const page=paperRGB(o);
+  const page=paperRGB(o,model?.small);
   $('stage').style.setProperty('--paper',hex(page));
   $('stage').style.setProperty('--caption',page[0]*.299+page[1]*.587+page[2]*.114>.54?'#302a25':'#fff9ec');
   $('chains').hidden=ribbon||o.press===4||model?.elementPalette||o.mode!=='chains';

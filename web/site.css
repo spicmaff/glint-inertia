@@ -112,7 +112,8 @@ h2{font-size:clamp(34px,3.05vw,48px);font-weight:600;letter-spacing:-.058em;line
 .print img{display:block;width:100%;max-width:none;transform-origin:center}
 .glint{background:#f0eadc}
 .riso{background:#f5e9d8;color:#242061;--a:#1c36ad;--b:#ff327f;--c:#65316b}
-.raster{background:#ffcc22;--a:#231f1b;--b:#fff8df;--c:#dda000}
+.raster{background:#f5c255;color:#131f2b;--a:#131f2b;--b:#fdf4cc;--c:#cd852c}
+#molecules .raster{background:#192a38;color:#fdf4cc;--a:#618f96;--c:#f5c152}
 .ribbon{background:#0d1726;color:#fff4d8;--a:#23858a;--b:#81e7c2;--c:#fff3be}
 .ribbon small{color:#b4dcd9}
 .tempera{background:#f8f0dd;color:#10231f;--a:#dd3220;--b:#087571;--c:#f9bd5e}

@@ -56,6 +56,9 @@ def examples(page, root, images):
                 renderer.draw({...pose, zoom: pose.zoom * zoom}, forPress(opt), !wide)
                 return renderer.canvas.toDataURL('image/webp', .94)
             }""")
+    page.goto(root + 'studio/?gallery=4AKE&render=raster&lang=en')
+    assert page.evaluate('() => [reference.id, opt.press, $("keyInk").value, renderer.gl.getError()]') == [
+        '4AKE', 2, '#131f2b', 0]
     page.goto(root + 'studio/?gallery=1CRN&render=tempera&lang=ru')
     page.wait_for_function('renderer.tempera?.count > 0')
     assert page.evaluate("() => [reference.id, opt.press, opt.graphic, $('fxTempera').textContent]") == [
@@ -79,7 +82,8 @@ def landing(page, root):
         for i, key in enumerate(keys):
             card = cards.nth(i)
             assert card.get_attribute('href').endswith('?scene=' + key)
-            assert card.locator('img').get_attribute('src') == 'assets/' + key + '.webp'
+            version = '?v=raster-c' if key in ('1IGT', 'aspirin') else ''
+            assert card.locator('img').get_attribute('src') == 'assets/' + key + '.webp' + version
             assert card.locator('.cap small').text_content() == f'{i+1:02d}'
     page.click('#spin')
     page.wait_for_function("() => Number(document.querySelector('#angle').value) > 1")
@@ -98,8 +102,8 @@ def landing(page, root):
     page.wait_for_function("() => Number(document.querySelector('#angle').value) > 5")
     print('GFP motion, keyboard and drag passed')
     video = page.locator('#film video')
-    current = 'assets/Glint-Inertia-Web.mp4?v=print-cut'
-    cover = 'assets/Five-renderers.jpg?v=print-cut'
+    current = 'assets/Glint-Inertia-Web.mp4?v=raster-c'
+    cover = 'assets/Five-renderers.jpg?v=raster-c'
     assert page.get_attribute('#watch', 'href') == video.get_attribute('src') == current
     assert page.locator('#watch small').text_content() == '0:20'
     assert not video.get_attribute('poster')

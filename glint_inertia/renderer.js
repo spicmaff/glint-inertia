@@ -139,7 +139,7 @@ class Renderer{
         gl.uniform1f(u.pressDots,o.pressDots);
         gl.uniform1f(u.pressInk,o.pressInk);
         gl.uniform1i(u.rasterLight,o.rasterLight);
-        applyColours(gl,u,o);
+        applyColours(gl,u,o,this.model.small);
         gl.uniform1i(u.lightMap,3);
         const power=press && o.autoML ? (o.lighting ?? lightStrength(this.model.atoms.length)) : 0;
         gl.uniform1f(u.neuralLight,power);
