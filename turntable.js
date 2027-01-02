@@ -579,9 +579,18 @@ function filterAtoms(scene,opts){
   const atoms=scene.selection?.atoms||scene.atoms;
   const alternates=scene.small?new Set(scene.atoms.filter(a=>a[8]).map(a=>a[7])):null;
   const hydrogen=scene.small?showHydrogens(scene,opts.smallHydrogen):opts.hydrogen;
+  // Filter supplied H/D sites before remapping bond endpoints. Never add atoms.
+  let polar;
+  if(scene.small&&opts.smallHydrogen==='polar'&&!atoms.every(a=>/^[HD]$/.test(a[3]))){
+    polar=new Set();
+    for(const [i,j] of scene.bonds){
+      if(/^[ONS]$/.test(atoms[i][3]))polar.add(j);
+      if(/^[ONS]$/.test(atoms[j][3]))polar.add(i);
+    }
+  }
   for(const [index,a] of atoms.entries()){
     if(!opts.water && /^(HOH|WAT|DOD|H2O)$/.test(a[6]))continue;
-    if(!hydrogen && (a[3]==='H'||a[3]==='D'))continue;
+    if(/^[HD]$/.test(a[3])&&(polar?!polar.has(index):!hydrogen))continue;
     if(!scene.small && !opts.hetero && a[9] && !/^(MSE|CRO|SEC|SEP|TPO|PTR)$/.test(a[6]))continue;
     // MOL and PyMOL may repeat unlabelled names in the same residue.
     const k=scene.small&&!alternates.has(a[7])?index:JSON.stringify([a[10],a[12],a[4],a[5],a[6],a[7]]);
