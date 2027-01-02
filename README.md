@@ -14,11 +14,16 @@
 
 When the model stops turning, the ink and fine lines drift across the atoms for a fraction of a second. The ink settles just before the lines do. The atomic coordinates stay fixed.
 
-https://github.com/user-attachments/assets/6e6e16ef-a401-4500-ac7c-bd51f69643b5
+<p align="center">
+  <a href="https://spicmaff.github.io/glint-inertia/?demo=1&amp;lang=en"><picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/Five-renderers.jpg">
+    <img width="100%" src="docs/media/Five-renderers.webp" alt="Five renderers in motion. GFP, calmodulin, immunoglobulin G2a, myoglobin and crambin.">
+  </picture></a>
+</p>
 
 <p align="center">
-  GFP, haemoglobin, the nucleosome and GroEL &nbsp;·&nbsp; 15 s<br>
-  <a href="docs/media/Glint-Inertia.mp4?raw=true">Download video in 1080p</a> &emsp;
+  <a href="https://spicmaff.github.io/glint-inertia/?demo=1&amp;lang=en"><strong>Watch with sound · 15 s</strong></a> &emsp;
+  <a href="docs/media/Glint-Inertia.mp4?raw=true">Download 1080p</a> &ensp;
   <a href="docs/media/Glint-Inertia-Web.mp4?raw=true">720p</a>
 </p>
 
@@ -28,16 +33,16 @@ https://github.com/user-attachments/assets/6e6e16ef-a401-4500-ac7c-bd51f69643b5
   <a href="docs/guide.md#selected-prints"><picture>
     <source media="(max-width: 700px)" srcset="docs/prints/proteins-mobile.jpg">
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/prints/proteins.jpg">
-    <img width="100%" src="docs/prints/proteins.webp" alt="Glint · GFP (1EMA), Riso · calmodulin (1CLL), Raster · IgG2a (1IGT), Ribbon · myoglobin (1A6M).">
+    <img width="100%" src="docs/prints/proteins.webp" alt="Glint · GFP (1EMA), Riso · calmodulin (1CLL), Raster · IgG2a (1IGT), Ribbon · myoglobin (1A6M), Tempera · crambin (1CRN).">
   </picture></a><br>
   <a href="https://spicmaff.github.io/glint-inertia/studio/?scene=compare&amp;lang=en"><picture>
     <source media="(max-width: 700px)" srcset="docs/prints/molecules-mobile.jpg">
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/prints/molecules.jpg">
-    <img width="100%" src="docs/prints/molecules.webp" alt="Glint · caffeine, Riso · space-filling DMSO, Raster · aspirin, Ribbon · adamantane. Compare ten views of caffeine.">
+    <img width="100%" src="docs/prints/molecules.webp" alt="Glint · caffeine, Riso · space-filling DMSO, Raster · aspirin, Ribbon · adamantane, Tempera · space-filling vanillin. Compare ten views of caffeine.">
   </picture></a>
 </p>
 
-**Glint** draws a fine outline around each atom. **Riso** layers two inks, while **Raster** uses halftone dots for shadows. **Ribbon** traces the fold of a protein chain and uses voxels to draw small molecules. [**Tempera**](https://spicmaff.github.io/glint-inertia/studio/?gallery=1CRN&render=tempera&lang=en) follows the ridges of a smooth surface with fine strokes and two layers of colour.
+**Glint** draws a fine outline around each atom. **Riso** layers two inks, while **Raster** uses halftone dots for shadows. **Ribbon** traces the fold of a protein chain and uses voxels to draw small molecules. **Tempera** uses two pigments to bring out the relief. Fine strokes follow the folds of [crambin](https://spicmaff.github.io/glint-inertia/studio/?scene=1CRN&lang=en) and the curves of individual atoms in [vanillin](https://spicmaff.github.io/glint-inertia/studio/?scene=vanillin&lang=en).
 
 [**Compare all five renderers on caffeine**](https://spicmaff.github.io/glint-inertia/studio/?scene=compare&lang=en). The ball-and-stick and space-filling models rotate in sync. With **Balance**, carbon is deep teal in Glint and indigo in Riso. Switch to **CPK** to give each element the same base colour in all ten views.
 

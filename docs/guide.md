@@ -57,6 +57,7 @@ To reproduce a [home page](../README.md) example, select the structure first, th
 | Riso | Calmodulin · [1CLL](https://www.rcsb.org/structure/1CLL) | DMSO | Space filling · Balance · Show H |
 | Raster | IgG2a · [1IGT](https://www.rcsb.org/structure/1IGT) | Aspirin | Ball and stick · Original · Hide H |
 | Ribbon · Tide | Myoglobin · [1A6M](https://www.rcsb.org/structure/1A6M) | Adamantane | Ball and stick · Original · Hide H |
+| Tempera | Crambin · [1CRN](https://www.rcsb.org/structure/1CRN) | [Vanillin](https://spicmaff.github.io/glint-inertia/studio/?scene=vanillin&lang=en) | Space filling · Original · Hide H |
 
 Each turn in the [protein](prints/proteins.webp) and [small molecule](prints/molecules.webp) animations takes six seconds (100 frames). Choose **Steady spin** for the same motion. Each structure has its own scale.
 
@@ -140,7 +141,7 @@ Open [crambin in Tempera](https://spicmaff.github.io/glint-inertia/studio/?galle
 
 Choose a palette and move **Pigment balance** to the right to give A more space, or left to favour B. **Swap pigments** exchanges the two colours without moving the boundary. The other swatches control the seam, ink, accents and paper. A custom background stays in place until you click **Automatic background**.
 
-The protein surface is a smoothed envelope of the visible atoms. Fine features can merge or disappear. The colour boundary and lines are decorative and carry no information about domains or experimental density. Small molecules retain their spheres and explicit bond geometry. Select **Balance** or **CPK** to distinguish elements.
+The protein surface is a smoothed envelope of the visible atoms. Fine features can merge or disappear. The colour boundary and lines are decorative and carry no information about domains or experimental density. For small molecules, choose ball and stick to see the bonds or space filling to see how the atoms fit together. Select **Balance** or **CPK** to distinguish elements.
 
 ## Riso and Raster
 
@@ -262,11 +263,17 @@ Run `python3 build.py --release` in a clean checkout to verify all five download
 
 ## Video
 
-https://github.com/user-attachments/assets/6e6e16ef-a401-4500-ac7c-bd51f69643b5
+<p align="center">
+  <a href="https://spicmaff.github.io/glint-inertia/?demo=1&amp;lang=en"><picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="media/Five-renderers.jpg">
+    <img width="100%" src="media/Five-renderers.webp" alt="Five renderers in motion. GFP, calmodulin, immunoglobulin G2a, myoglobin and crambin.">
+  </picture></a>
+</p>
 
 <p align="center">
-  <a href="https://github.com/spicmaff/glint-inertia/raw/refs/heads/main/docs/media/Glint-Inertia.mp4"><strong>Download Full HD</strong></a> &nbsp; 1080p · 48 fps · 22.4 MB<br>
-  <a href="https://github.com/spicmaff/glint-inertia/raw/refs/heads/main/docs/media/Glint-Inertia-Web.mp4">Smaller file</a> &nbsp; 720p · 24 fps · 9.3 MB
+  <a href="https://spicmaff.github.io/glint-inertia/?demo=1&amp;lang=en"><strong>Watch with sound · 15 s</strong></a> &emsp;
+  <a href="media/Glint-Inertia.mp4?raw=true">Download 1080p · 48 fps</a> &ensp;
+  <a href="media/Glint-Inertia-Web.mp4?raw=true">720p · 24 fps</a>
 </p>
 
 ---

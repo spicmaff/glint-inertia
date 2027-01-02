@@ -59,7 +59,7 @@ def build_site(out):
         shutil.copyfile(WEB / filename, out / filename)
     shutil.copytree(WEB / 'assets', out / 'assets', dirs_exist_ok=True)
     shutil.copyfile(ROOT / 'docs/social.png', out / 'assets/social.png')
-    for filename in ['Glint-Inertia.svg', 'Glint-Inertia-Web.mp4']:
+    for filename in ['Glint-Inertia.svg', 'Glint-Inertia-Web.mp4', 'Five-renderers.jpg']:
         shutil.copyfile(ROOT / 'docs/media' / filename, out / 'assets' / filename)
 
 

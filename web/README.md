@@ -14,7 +14,8 @@ Open [the project page](http://127.0.0.1:8000/pages/) or [the studio](http://127
 - `turntable.js` is a build template. It uses the studio’s renderer, shaders, inertia code and the 1EMA gallery record. The illustration stays static if WebGL 2 is unavailable. The page respects reduced motion and suspends the animation off screen.
 - `studio/` contains the complete editor. `launch.js` adds a home link and handles the predefined scenes on the project page. The hosted studio and the four public HTML builds allow connections only to `https://files.rcsb.org/download/`. An explicit PDB ID or a valid `?pdb=` launch link requests one entry. Opening a scene JSON never makes a request. The editor parses the response and local files on the device. Assembly operators and chain selection use this same data locally. On a gallery print the picker first asks the user to load the full entry by ID. Private PyMOL snapshots omit the lookup code and keep `connect-src 'none'`.
 - `?lang=ru` and `?lang=en` set the language. Without a parameter the site and editor use the same local preference.
-- `studio/?scene=1CLL` opens calmodulin in Riso. Other scene keys are `1EMA`, `1IGT`, `1A6M`, `caffeine`, `dmso`, `aspirin`, `adamantane` and `compare`. The last one opens ten caffeine views. Use `studio/?gallery=1CRN&render=tempera` to open crambin in Tempera.
+- `studio/?scene=1CLL` opens calmodulin in Riso. The two Tempera prints use `studio/?scene=1CRN` for crambin and `studio/?scene=vanillin` for space-filling vanillin. Other scene keys are `1EMA`, `1IGT`, `1A6M`, `caffeine`, `dmso`, `aspirin`, `adamantane` and `compare`. The last one opens ten caffeine views.
+- `?demo=1` opens the film on the project page. The player waits for a click before playing with sound.
 - Scene links take one source (`pdb`, `gallery`, `molecule` or `demo`). For example, `studio/?pdb=1OUT&assembly=1&chain=A&chain=A-2&render=glint&color=chains` shows two copies from assembly 1. Repeat `chain` for each additional copy. The `#v1=` fragment holds the camera, motion, layout and custom settings as base64url-encoded UTF-8 JSON. Links over 8192 characters and local sources use the JSON file instead.
 - The MP4 loads on demand. The offline HTML files and ZIP in `downloads/` come from the normal release build.
 
@@ -56,7 +57,7 @@ With the Playwright Python package and a WebGL 2 browser installed, run the foll
 python3 web/check_site.py /path/to/chromium
 ```
 
-The check starts a local HTTP server. It covers language switching, touch-sized layouts, gallery links, animation, downloads, the fallback image, PDB ID requests with a synthetic response, assembly and chain selection, cancellation, local mmCIF imports with and without gzip, scene links and offline JSON restoration. The atlas checks cover linked rotation, the two assembly views, highlights, scene URLs, the symmetry diagram and both languages from 320 to 1920 pixels. Add `--images` to regenerate the eight gallery prints in `web/assets` and the five Glint stills and social card in `web/hemoglobin`. Build again to include updated illustrations.
+The check starts a local HTTP server. It covers language switching, touch-sized layouts, gallery links, animation, downloads, the fallback image, PDB ID requests with a synthetic response, assembly and chain selection, cancellation, local mmCIF imports with and without gzip, scene links and offline JSON restoration. The atlas checks cover linked rotation, the two assembly views, highlights, scene URLs, the symmetry diagram and both languages from 320 to 1920 pixels. Add `--images` to regenerate the ten gallery prints in `web/assets` and the five Glint stills and social card in `web/hemoglobin`. Build again to include updated illustrations.
 
 ## Publishing
 

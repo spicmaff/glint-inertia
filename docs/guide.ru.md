@@ -57,6 +57,7 @@
 | Riso | Кальмодулин · [1CLL](https://www.rcsb.org/structure/1CLL) | ДМСО | Пространственная · Баланс · с H |
 | Raster | Иммуноглобулин G2a · [1IGT](https://www.rcsb.org/structure/1IGT) | Аспирин | Шаростержневая · Исходная · без H |
 | Ribbon · Прилив | Миоглобин · [1A6M](https://www.rcsb.org/structure/1A6M) | Адамантан | Шаростержневая · Исходная · без H |
+| Темпера | Крамбин · [1CRN](https://www.rcsb.org/structure/1CRN) | [Ванилин](https://spicmaff.github.io/glint-inertia/studio/?scene=vanillin&lang=ru) | Пространственная · Исходная · без H |
 
 В [галерее белков](prints/ru/proteins.webp) и [галерее малых молекул](prints/ru/molecules.webp) один оборот занимает 6 секунд (100 кадров). В редакторе такому движению соответствует режим **Без остановок**. Масштаб для каждой структуры подобран отдельно.
 
@@ -140,7 +141,7 @@
 
 Выберите палитру. Сдвиг **Баланса красок** вправо отводит больше места краске A, влево — краске B. Кнопка **Поменять краски местами** сохраняет границу между ними. Остальные образцы задают цвет стыка, туши, акцентов и бумаги. Если задать фон вручную, он сохранится при смене палитры. Кнопка **Автоматический фон** вернёт цвет бумаги.
 
-Для белков студия строит сглаженную оболочку по видимым атомам. Мелкие детали могут слиться или исчезнуть. Граница красок и штрихи декоративны. По ним нельзя судить о доменах или экспериментальной плотности. У малых молекул сохраняются шары и стержни. Для различения элементов выберите **Баланс** или **CPK**.
+Для белков студия строит сглаженную оболочку по видимым атомам. Мелкие детали могут слиться или исчезнуть. Граница красок и штрихи декоративны. По ним нельзя судить о доменах или экспериментальной плотности. У малых молекул шаростержневая модель показывает связи, а пространственная — как атомы прилегают друг к другу. Для различения элементов выберите **Баланс** или **CPK**.
 
 ## Riso и Raster
 
@@ -262,11 +263,17 @@ node tests/hemoglobin.cjs
 
 ## Видео
 
-https://github.com/user-attachments/assets/6e6e16ef-a401-4500-ac7c-bd51f69643b5
+<p align="center">
+  <a href="https://spicmaff.github.io/glint-inertia/?demo=1&amp;lang=ru"><picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="media/Five-renderers.jpg">
+    <img width="100%" src="media/Five-renderers.webp" alt="Пять рендеров в движении. GFP, кальмодулин, иммуноглобулин G2a, миоглобин и крамбин.">
+  </picture></a>
+</p>
 
 <p align="center">
-  <a href="https://github.com/spicmaff/glint-inertia/raw/refs/heads/main/docs/media/Glint-Inertia.mp4"><strong>Скачать Full HD</strong></a> &nbsp; 1080p · 48 кадров/с · 22,4 МБ<br>
-  <a href="https://github.com/spicmaff/glint-inertia/raw/refs/heads/main/docs/media/Glint-Inertia-Web.mp4">Скачать 720p</a> &nbsp; 24 кадра/с · 9,3 МБ
+  <a href="https://spicmaff.github.io/glint-inertia/?demo=1&amp;lang=ru"><strong>Смотреть со звуком · 15 с</strong></a> &emsp;
+  <a href="media/Glint-Inertia.mp4?raw=true">Скачать 1080p · 48 кадров/с</a> &ensp;
+  <a href="media/Glint-Inertia-Web.mp4?raw=true">720p · 24 кадра/с</a>
 </p>
 
 ---
