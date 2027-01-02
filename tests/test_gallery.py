@@ -34,19 +34,25 @@ class GalleryTests(unittest.TestCase):
         for suffix in ('.md', '.ru.md'):
             home = (ROOT / ('README' + suffix)).read_text('utf-8')
             guide = (ROOT / 'docs' / ('guide' + suffix)).read_text('utf-8')
-            # GitHub embeds the uploaded video when its URL stands alone.
-            film = re.findall(r'^https://github.com/user-attachments/assets/[\da-f-]+$', guide, re.M)
-            self.assertEqual(len(film), 1)
-            self.assertIn('\n\n' + film[0] + '\n\n', home.split('docs/prints/')[0])
-            for video in ('Glint-Inertia.mp4', 'Glint-Inertia-Web.mp4'):
-                path = 'docs/media/' + video
-                self.assertIn(path, home)
-                self.assertTrue((ROOT / path).is_file())
+            lang = 'ru' if suffix == '.ru.md' else 'en'
+            player = f'https://spicmaff.github.io/glint-inertia/?demo=1&amp;lang={lang}'
+            for page, folder in [(home.split('docs/prints/')[0], 'docs/media/'), (guide, 'media/')]:
+                self.assertIn(f'<a href="{player}"><picture>', page)
+                self.assertIn(f'src="{folder}Five-renderers.webp"', page)
+                self.assertIn(f'srcset="{folder}Five-renderers.jpg"', page)
+                for video in ('Glint-Inertia.mp4', 'Glint-Inertia-Web.mp4'):
+                    self.assertIn(f'href="{folder}{video}?raw=true"', page)
+                    self.assertTrue((ROOT / 'docs/media' / video).is_file())
+            preview = (ROOT / 'docs/media/Five-renderers.webp').read_bytes()
+            self.assertIn(b'ANIM', preview)
+            self.assertIn(b'ANMF', preview)
 
     def test_selected_prints(self):
         for suffix in ('.md', '.ru.md'):
             home = (ROOT / ('README' + suffix)).read_text('utf-8')
             self.assertIn('docs/guide' + suffix, home)
+            for key in ('1CRN', 'vanillin'):
+                self.assertIn('/studio/?scene=' + key + '&', home)
             folder = 'docs/prints/ru/' if suffix == '.ru.md' else 'docs/prints/'
             for name in ('proteins', 'molecules'):
                 for ending in ('.webp', '.jpg', '-mobile.jpg'):
@@ -55,6 +61,9 @@ class GalleryTests(unittest.TestCase):
                     image = (ROOT / path).read_bytes()
                     if ending == '.webp':
                         self.assertEqual(image[8:12], b'WEBP')
+                        # Five 284-pixel cards in the animated WebP canvas.
+                        self.assertEqual(image[12:16], b'VP8X')
+                        self.assertEqual(int.from_bytes(image[24:27], 'little') + 1, 5 * 284)
                         self.assertIn(b'ANIM', image)
                         self.assertIn(b'ANMF', image)
                     else:

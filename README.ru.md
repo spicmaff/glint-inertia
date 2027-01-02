@@ -14,11 +14,16 @@
 
 Когда модель останавливается, краска и тонкие линии ещё долю секунды скользят по поверхности атомов. Линии замирают чуть позже краски. Сами атомы остаются на своих местах.
 
-https://github.com/user-attachments/assets/6e6e16ef-a401-4500-ac7c-bd51f69643b5
+<p align="center">
+  <a href="https://spicmaff.github.io/glint-inertia/?demo=1&amp;lang=ru"><picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/Five-renderers.jpg">
+    <img width="100%" src="docs/media/Five-renderers.webp" alt="Пять рендеров в движении. GFP, кальмодулин, иммуноглобулин G2a, миоглобин и крамбин.">
+  </picture></a>
+</p>
 
 <p align="center">
-  GFP, гемоглобин, нуклеосома и GroEL &nbsp;·&nbsp; 15 с<br>
-  <a href="docs/media/Glint-Inertia.mp4?raw=true">Скачать видео в 1080p</a> &emsp;
+  <a href="https://spicmaff.github.io/glint-inertia/?demo=1&amp;lang=ru"><strong>Смотреть со звуком · 15 с</strong></a> &emsp;
+  <a href="docs/media/Glint-Inertia.mp4?raw=true">Скачать 1080p</a> &ensp;
   <a href="docs/media/Glint-Inertia-Web.mp4?raw=true">720p</a>
 </p>
 
@@ -28,16 +33,16 @@ https://github.com/user-attachments/assets/6e6e16ef-a401-4500-ac7c-bd51f69643b5
   <a href="docs/guide.ru.md#подборка"><picture>
     <source media="(max-width: 700px)" srcset="docs/prints/ru/proteins-mobile.jpg">
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/prints/ru/proteins.jpg">
-    <img width="100%" src="docs/prints/ru/proteins.webp" alt="Glint · GFP (1EMA), Riso · кальмодулин (1CLL), Raster · иммуноглобулин G2a (1IGT), Ribbon · миоглобин (1A6M).">
+    <img width="100%" src="docs/prints/ru/proteins.webp" alt="Glint · GFP (1EMA), Riso · кальмодулин (1CLL), Raster · иммуноглобулин G2a (1IGT), Ribbon · миоглобин (1A6M), Темпера · крамбин (1CRN).">
   </picture></a><br>
   <a href="https://spicmaff.github.io/glint-inertia/studio/?scene=compare&amp;lang=ru"><picture>
     <source media="(max-width: 700px)" srcset="docs/prints/ru/molecules-mobile.jpg">
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/prints/ru/molecules.jpg">
-    <img width="100%" src="docs/prints/ru/molecules.webp" alt="Glint · кофеин, Riso · пространственная модель ДМСО, Raster · аспирин, Ribbon · адамантан. Сравнить десять вариантов кофеина.">
+    <img width="100%" src="docs/prints/ru/molecules.webp" alt="Glint · кофеин, Riso · пространственная модель ДМСО, Raster · аспирин, Ribbon · адамантан, Темпера · ванилин. Сравнить десять вариантов кофеина.">
   </picture></a>
 </p>
 
-**Glint** обводит каждый атом тонким контуром. В **Riso** оттенки получаются при наложении двух красок, а в **Raster** тени складываются из точек. В **Ribbon** лента повторяет изгибы белковой цепи. Малые молекулы этот рендер строит из вокселей. В [**Темпере**](https://spicmaff.github.io/glint-inertia/studio/?gallery=1CRN&render=tempera&lang=ru) две краски ложатся на сглаженную поверхность, а тонкие штрихи повторяют её рельеф.
+**Glint** обводит каждый атом тонким контуром. В **Riso** оттенки получаются при наложении двух красок, а в **Raster** тени складываются из точек. В **Ribbon** лента повторяет изгибы белковой цепи. Малые молекулы этот рендер строит из вокселей. В **Темпере** две краски подчёркивают рельеф. Тонкие штрихи повторяют изгибы [крамбина](https://spicmaff.github.io/glint-inertia/studio/?scene=1CRN&lang=ru) и контуры отдельных атомов [ванилина](https://spicmaff.github.io/glint-inertia/studio/?scene=vanillin&lang=ru).
 
 [**Кофеин в десяти вариантах**](https://spicmaff.github.io/glint-inertia/studio/?scene=compare&lang=ru) — интерактивное сравнение пяти рендеров. Шаростержневые и пространственные модели вращаются синхронно. В режиме **Баланс** углерод в Glint тёмно-бирюзовый, в Riso — цвета индиго. В режиме **CPK** базовый цвет каждого элемента одинаков во всех десяти окнах.
 

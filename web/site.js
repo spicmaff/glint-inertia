@@ -81,9 +81,19 @@
     film.showModal()
     video.play().catch(() => {})
   }
+  // The README links directly to the player. Keep sound under user control.
+  if (entry.searchParams.get('demo') === '1' && film.showModal) {
+    video.poster = 'assets/Five-renderers.jpg'
+    film.showModal()
+  }
   document.getElementById('close').onclick = () => film.close()
   film.addEventListener('click', e => { if (e.target === film) film.close() })
   film.addEventListener('close', () => {
+    const current = new URL(location.href)
+    if (current.searchParams.get('demo') === '1') {
+      current.searchParams.delete('demo')
+      history.replaceState(null, '', current)
+    }
     video.pause()
     video.currentTime = 0
   })

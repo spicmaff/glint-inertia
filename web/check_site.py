@@ -15,8 +15,9 @@ WEB = Path(__file__).resolve().parent
 SITE = WEB.parent / 'dist/pages'
 EXAMPLES = {
     '1EMA': ('1EMA', 0), '1CLL': ('1CLL', 1), '1IGT': ('1IGT', 2), '1A6M': ('1A6M', 3),
+    '1CRN': ('1CRN', 4),
     'caffeine': ('Caffeine', 0), 'dmso': ('DMSO', 1),
-    'aspirin': ('Aspirin', 2), 'adamantane': ('Adamantane', 3),
+    'aspirin': ('Aspirin', 2), 'adamantane': ('Adamantane', 3), 'vanillin': ('Vanillin', 4),
 }
 
 
@@ -36,7 +37,7 @@ def examples(page, root, images):
         print(key, actual)
         assert actual[:2] == [name, number] and actual[-1] == 0
         if key.islower():
-            assert actual[2] == (key == 'dmso')
+            assert actual[2] == (key in ('dmso', 'vanillin'))
             expected = ['balance', 'show'] if key in ['caffeine', 'dmso'] else ['style', 'hide']
             assert actual[3:5] == expected
         if number == 3:
@@ -65,6 +66,15 @@ def landing(page, root):
     page.wait_for_selector('#figure.live')
     assert page.get_attribute('#spin','data-running') == 'false'
     assert page.locator('#film video').evaluate('v => v.networkState !== 2')
+    for group in ('proteins', 'molecules'):
+        cards = page.locator('#' + group + ' .print')
+        keys = [key for key in EXAMPLES if key.islower() == (group == 'molecules')]
+        assert cards.count() == len(keys) == 5
+        for i, key in enumerate(keys):
+            card = cards.nth(i)
+            assert card.get_attribute('href').endswith('?scene=' + key)
+            assert card.locator('img').get_attribute('src') == 'assets/' + key + '.webp'
+            assert card.locator('.cap small').text_content() == f'{i+1:02d}'
     page.click('#spin')
     page.wait_for_function("() => Number(document.querySelector('#angle').value) > 1")
     page.click('#spin')
@@ -91,7 +101,13 @@ def landing(page, root):
         print('This Chromium build does not support H.264')
     page.keyboard.press('Escape')
     page.wait_for_function("() => document.querySelector('video').paused")
-    page.click('.language [lang=ru]')
+    page.goto(root + '?demo=1&lang=ru')
+    page.wait_for_selector('#film[open]')
+    assert video.evaluate('v => v.paused && v.poster.endsWith("/assets/Five-renderers.jpg")')
+    assert page.locator('#proteins .tempera .cap span').text_content() == 'Темпера'
+    page.click('#close')
+    page.wait_for_url(root + '?lang=ru')
+    page.goto(root)
     page.click('.launch')
     page.wait_for_url('**/studio/')
     assert page.evaluate("() => [document.documentElement.lang, model.atoms.length, opt.press]") == ['ru',1771,0]
@@ -339,6 +355,7 @@ def fallback(page,root):
             page.set_viewport_size({'width': width, 'height':800})
             issues = page.evaluate("""() => {
               const bad = []
+              document.getElementById('molecules').hidden = false
               for (const selector of ['.wrap','.actions','.cap','.foot','h1','figcaption','body']) {
                 for (const el of document.querySelectorAll(selector)) {
                   if (el.scrollWidth > el.clientWidth + 2) bad.push(selector)
